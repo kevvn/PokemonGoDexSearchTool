@@ -594,8 +594,7 @@ export function generateSearchString(selectedIds, filters = {}) {
 }
 
 /**
- * Declarative active filter counter derived directly from `ATTRIBUTES` & `RANGE_OPERATORS`
- * (replaces the brittle `SKIP_FILTER_COUNT_KEYS` denylist).
+ * Declarative active filter counter derived directly from `ATTRIBUTES` & `RANGE_OPERATORS`.
  */
 export function countActiveFilters(filters) {
   if (!filters) return 0;

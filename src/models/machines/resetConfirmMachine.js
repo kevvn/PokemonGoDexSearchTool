@@ -1,6 +1,5 @@
 /**
- * Explicit Two-Step Destructive Reset Confirmation Machine + Self-Cleaning External Store.
- * Replaces component-local `confirmReset` + `resetTimerRef` + unmount `useEffect`.
+ * Explicit Two-Step Destructive Reset Confirmation Machine and Self-Cleaning External Store.
  */
 
 export const INITIAL_RESET_CONFIRM_STATE = 'idle';

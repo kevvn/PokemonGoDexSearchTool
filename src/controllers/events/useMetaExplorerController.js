@@ -25,7 +25,7 @@ export function useMetaExplorerController({ pokemonList }) {
   const [metaSearchFilter, setMetaSearchFilter] = useState('');
   const syncAbortRef = useRef(null);
 
-  // Zero-useEffect unmount abort cleanup via React 19 ref callback
+  // Abort any in-flight sync when the panel unmounts.
   const panelRef = useCallback((node) => {
     if (!node) return undefined;
     return () => {

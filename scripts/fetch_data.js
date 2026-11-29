@@ -235,7 +235,7 @@ export function transformPokedexData(rawData) {
     throw new Error('Upstream pokedex payload is not an array');
   }
 
-  // Deduplicate by dexNr within 1..1025
+  // Deduplicate by dexNr within 1..EXPECTED_POKEDEX_COUNT
   const byDex = new Map();
   for (const entry of rawData) {
     const dex = Number(entry?.dexNr);
@@ -244,7 +244,7 @@ export function transformPokedexData(rawData) {
     }
   }
 
-  // Patch missing #902 Basculegion cleanly
+  // Include fallback entry for #902 Basculegion when omitted from the upstream feed
   if (!byDex.has(902)) {
     byDex.set(902, BASCULEGION_FALLBACK);
   }

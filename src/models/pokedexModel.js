@@ -64,9 +64,8 @@ export const filtersStore = createPersistentStore({
 });
 
 /**
- * Ephemeral workspace UI store coordinating dock ownership and mobile filter drawer state.
- * Backed by `workspaceMachine` and synchronized with `viewModeStore` so cross-tab tab switches
- * and external services (`copyService`) stay coherent without `useEffect`.
+ * Ephemeral workspace UI store coordinating dock ownership and mobile filter drawer state,
+ * synchronized with `viewModeStore` across tabs and external services (`copyService`).
  */
 function createWorkspaceUiStore() {
   let state = {

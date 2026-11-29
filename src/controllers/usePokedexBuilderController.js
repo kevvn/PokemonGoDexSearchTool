@@ -104,8 +104,8 @@ export function usePokedexBuilderController({
     onReplaceSelection?.([]);
   }, [onReplaceSelection]);
 
-  // Zero-useEffect Shift+Click range selection: reads current stores directly on click
-  // so `handleToggleCard` stays referentially stable for `RegionSection` memoization.
+  // Reads current stores directly on click so `handleToggleCard` stays referentially stable
+  // for `RegionSection` memoization.
   const handleToggleCard = useCallback(
     (id, event) => {
       if (
@@ -145,8 +145,8 @@ export function usePokedexBuilderController({
     [pokemonList, togglePokemon, handleRegionSelection]
   );
 
-  // Zero-useEffect IntersectionObserver via React 19 ref cleanup callback.
-  // Writes only to `activeRegionStore` so scrolling never re-renders `PokemonGrid`!
+  // Observes region headings via a ref cleanup callback and writes only to `activeRegionStore`
+  // so scrolling never re-renders `PokemonGrid`.
   const observeRegionRef = useCallback((el) => {
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
 

@@ -1,5 +1,6 @@
-import React, { useCallback, useSyncExternalStore } from 'react';
+import React, { useMemo, useSyncExternalStore } from 'react';
 import { usePokedexBuilderController } from '../../controllers/usePokedexBuilderController';
+import { createEscapeDismissRef } from '../shared/dialogRef';
 import FilterPanel from './FilterPanel';
 import PokemonGrid from './PokemonGrid';
 
@@ -56,34 +57,30 @@ function PokedexBuilderView({
   );
 
   const isMobileDrawerHidden = !isDesktop && !isFilterModalOpen;
-
-  const handleDrawerKeyDown = useCallback(
-    (e) => {
-      if (e.key === 'Escape' && isFilterModalOpen && !isDesktop) {
-        e.preventDefault();
-        closeFilterDrawer();
-      }
-    },
+  const attachDrawerEscapeRef = useMemo(
+    () => createEscapeDismissRef(isFilterModalOpen && !isDesktop, closeFilterDrawer),
     [isFilterModalOpen, isDesktop, closeFilterDrawer]
   );
 
   return (
-    <main className="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full relative">
+    <main id="main-content" className="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full relative">
       {isFilterModalOpen && !isDesktop && (
-        <div
-          className="fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs z-[50] lg:hidden transition-opacity overscroll-contain"
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close filter drawer"
+          className="fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs z-[50] lg:hidden transition-opacity overscroll-contain border-0 p-0 appearance-none"
           onClick={closeFilterDrawer}
-          aria-hidden="true"
         />
       )}
 
       <aside
+        ref={attachDrawerEscapeRef}
         role={!isDesktop && isFilterModalOpen ? 'dialog' : undefined}
         aria-modal={!isDesktop && isFilterModalOpen ? 'true' : undefined}
         aria-label="Pokédex Filter By Controls"
         aria-hidden={isMobileDrawerHidden || undefined}
         inert={isMobileDrawerHidden || undefined}
-        onKeyDown={handleDrawerKeyDown}
         className={`
           fixed inset-y-0 left-0 z-[60] w-full max-w-sm transform transition-transform duration-300 ease-in-out overflow-y-auto overscroll-contain shadow-2xl
           ${isFilterModalOpen ? 'translate-x-0 visible' : '-translate-x-full invisible pointer-events-none'}

@@ -2,8 +2,6 @@ import React, { useId } from 'react';
 
 /**
  * Unified declarative copy trigger consuming `copyService` (`command="--copy"` + `commandfor`).
- * Eliminates per-component clipboard state machines, timers, and `useEffect` hooks.
- * Keeps visible text labels exposed to assistive tech (never wraps labels in `aria-hidden="true"`).
  */
 function CopyActionButton({
   text = '',

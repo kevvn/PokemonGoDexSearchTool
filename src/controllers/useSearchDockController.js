@@ -102,16 +102,6 @@ export function useSearchDockController({ searchString, onSearchUpdate }) {
     [commitDraft, cancelDraft]
   );
 
-  const handleDockContainerKeyDown = useCallback(
-    (e) => {
-      if (e.key === 'Escape' && state.overlay.type === 'saved-menu') {
-        e.stopPropagation();
-        dispatch({ type: 'CLOSE_OVERLAY' });
-      }
-    },
-    [state.overlay.type]
-  );
-
   return {
     dockInputId,
     qrHeadingId,
@@ -131,6 +121,5 @@ export function useSearchDockController({ searchString, onSearchUpdate }) {
     openQrModal,
     closeQrModal,
     handleDockInputKeyDown,
-    handleDockContainerKeyDown,
   };
 }

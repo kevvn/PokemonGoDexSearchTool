@@ -244,7 +244,7 @@
 
 /* Selected tab styled strictly from aria-selected with zero dimension change (mwg: tabs) */
 .mwg-tablist [role="tab"][aria-selected="true"] {
-  background: linear-gradient(180deg, #1189b8 0%, #0b749e 100%);
+  background: linear-gradient(180deg, #0d7da8 0%, #096083 100%);
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.94);
   box-shadow: 0 4px 12px rgba(9, 108, 146, 0.28);
@@ -277,7 +277,7 @@
 }
 
 .mwg-copy-btn[data-copied] {
-  background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+  background: linear-gradient(180deg, #1d7a4d 0%, #15633d 100%) !important;
   color: #ffffff !important;
   border-color: #ffffff !important;
 }

@@ -363,7 +363,7 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
               onKeyDown={(e) => handleModeTabKeyDown(e, idx)}
               className={`rounded-2xl px-4 py-3 text-left border-2 transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-b from-[#1189b8] to-[#0b749e] text-white border-white shadow-[0_6px_16px_rgba(9,108,146,0.28)]'
+                  ? 'bg-gradient-to-b from-[#0d7da8] to-[#096083] text-white border-white shadow-[0_6px_16px_rgba(9,108,146,0.28)]'
                   : 'pogo-glass-card text-[#123c4d] hover:bg-white'
               }`}
             >

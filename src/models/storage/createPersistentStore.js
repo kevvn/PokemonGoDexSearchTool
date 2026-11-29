@@ -4,7 +4,7 @@
  * Guarantees:
  * - Cached snapshot references (`getSnapshot` and `getServerSnapshot` never allocate fresh objects)
  * - Schema-versioned envelope (`{ __v, data }`) + legacy key fallback & forward migration
- * - Synchronous localStorage persistence inside `setState` / `reset` (zero `useEffect`)
+ * - Synchronous localStorage persistence inside `setState` / `reset`
  * - Ref-counted `window` `'storage'` listener for multi-tab synchronization (including `localStorage.clear()`)
  * - Refresh on 0 -> 1 subscriber transitions if external storage changed while unsubscribed
  * - Surfacing write errors (`QuotaExceededError`, private browsing) via `getLastWriteError()` / `onStorageError`

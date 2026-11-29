@@ -82,7 +82,7 @@ function MajorEventCard({
               type="button"
               onClick={() => onDelete(ev.id)}
               aria-label={`Delete ${ev.name}`}
-              className="compact-inline-chip mwg-icon-hit w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs cursor-pointer"
+              className="compact-inline-chip mwg-icon-hit w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-xs cursor-pointer"
             >
               🗑️
             </button>

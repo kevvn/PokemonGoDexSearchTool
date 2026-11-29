@@ -50,6 +50,13 @@ function App() {
 
   return (
     <div className="mwg-touch-scope min-h-screen flex flex-col font-sans bg-[#bfeaf6] text-[#123c4d]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] pogo-pill-active px-4 py-2 text-xs uppercase"
+      >
+        Skip to main content
+      </a>
+
       <AppHeader
         activeTab={workspace.activeTab}
         selectedIds={workspace.selectedIds}
@@ -63,7 +70,7 @@ function App() {
 
       <ErrorBoundary key={workspace.activeTab} title="This panel hit an unexpected error">
         {workspace.activeTab === 'triage' && (
-          <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
+          <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
             <TriageFunnelsView
               metaSnapshot={activeMetaSnapshot}
               customTagMap={tagSummary.tagMap}
@@ -73,7 +80,7 @@ function App() {
         )}
 
         {workspace.activeTab === 'events' && (
-          <main className="flex-1 w-full">
+          <main id="main-content" className="flex-1 w-full">
             <Suspense fallback={<TabLoadingFallback label="Events & Trips" />}>
               <EventsHubView
                 pokemonList={pokemonData}
@@ -86,7 +93,7 @@ function App() {
         )}
 
         {workspace.activeTab === 'tags' && (
-          <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
+          <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
             <Suspense fallback={<TabLoadingFallback label="Tag System" />}>
               <TagSystemView
                 metaSnapshot={activeMetaSnapshot}
@@ -97,7 +104,7 @@ function App() {
         )}
 
         {workspace.activeTab === 'trades' && (
-          <main className="flex-1 w-full">
+          <main id="main-content" className="flex-1 w-full">
             <Suspense fallback={<TabLoadingFallback label="Trades Hub" />}>
               <TradesHubView
                 pokemonList={pokemonData}

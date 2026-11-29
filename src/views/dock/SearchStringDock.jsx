@@ -34,7 +34,6 @@ function SearchStringDock({
     openQrModal,
     closeQrModal,
     handleDockInputKeyDown,
-    handleDockContainerKeyDown,
   } = useSearchDockController({ searchString, onSearchUpdate });
 
   const attachQrDialogRef = useMemo(
@@ -107,10 +106,7 @@ function SearchStringDock({
       </dialog>
 
       {/* Frosted Sky-Glass Bottom Dock */}
-      <div
-        onKeyDown={handleDockContainerKeyDown}
-        className="bg-[#d7f3fc]/92 border-t-2 border-white/85 pt-2 sticky bottom-0 z-40 shadow-[0_-6px_22px_rgba(8,82,114,0.14)] backdrop-blur-lg safe-bottom-dock"
-      >
+      <div className="bg-[#d7f3fc]/92 border-t-2 border-white/85 pt-2 sticky bottom-0 z-40 shadow-[0_-6px_22px_rgba(8,82,114,0.14)] backdrop-blur-lg safe-bottom-dock">
         <div className="max-w-7xl mx-auto flex flex-col gap-1.5">
           {precedenceCheck.hasPrecedenceTrap && (
             <div className="flex items-center justify-between gap-2 bg-amber-50/95 border border-amber-300 rounded-2xl px-3 py-1 text-[11px]">
@@ -236,7 +232,7 @@ function SearchStringDock({
                 onBlur={commitDraft}
                 aria-label="Active Pokémon GO search string"
                 placeholder="Tap Pokémon, #tags, or paste any PoGO query..."
-                className="w-full pr-20 py-2 bg-transparent text-base sm:text-xs text-[#123c4d] placeholder-[#28708c]/70 font-mono focus:outline-none truncate font-bold"
+                className="w-full pr-20 py-2 bg-transparent text-base sm:text-xs text-[#123c4d] placeholder-[#28708c]/70 font-mono truncate font-bold"
               />
               {displayValue && (
                 <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1 select-none">

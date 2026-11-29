@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { FALLBACK_SPRITE } from '../../models/spriteUrls';
 
 /**
- * Offline-resilient CORS-safe sprite renderer:
- * - Uses `crossOrigin="anonymous"` so Workbox `CacheFirst` stores verified `200` responses
- *   (avoiding 7 MB opaque-response quota bloat on iOS Safari).
- * - Uses pure React derived fallback state (resets cleanly whenever `src` changes; zero DOM mutation).
+ * Offline-resilient sprite renderer with CORS-safe image loading and multi-step fallback state.
  */
 function PokemonSprite({
   src,
