@@ -58,7 +58,7 @@ const PokemonCard = React.memo(function PokemonCard({
             <span
               key={t}
               title={t}
-              className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-white border border-white/75 shadow-2xs bg-type-${t}`}
+              className={`w-4 h-4 rounded-full inline-flex items-center justify-center border border-white/75 shadow-2xs bg-type-${t}`}
             >
               <PogoTypeIcon type={t} className="w-2.5 h-2.5" />
             </span>
@@ -319,7 +319,7 @@ function PokemonGrid({
             </span>
             <div className="flex items-center gap-2">
               {activeMetaLabel && selectedIds.size > 0 && (
-                <span className="text-[11px] font-extrabold text-[#0d7da8]">
+                <span className="text-[11px] font-extrabold text-[#0b698e]">
                   Loaded: {activeMetaLabel} ({selectedIds.size})
                 </span>
               )}

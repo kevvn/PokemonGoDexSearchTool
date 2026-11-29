@@ -495,7 +495,7 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                       }`}
                     >
                       <span
-                        className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-white bg-type-${typeName}`}
+                        className={`w-4 h-4 rounded-full inline-flex items-center justify-center bg-type-${typeName}`}
                       >
                         <PogoTypeIcon type={typeName} className="w-2.5 h-2.5" />
                       </span>

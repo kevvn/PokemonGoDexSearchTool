@@ -283,7 +283,7 @@ const MVC_FORBIDDEN_BY_LAYER = {
 };
 
 function getSrcLayerInfo(filename) {
-  const normalized = filename.replaceAll('\\', '/');
+  const normalized = path.resolve(filename).replaceAll('\\', '/');
   const marker = '/src/';
   const idx = normalized.lastIndexOf(marker);
   if (idx === -1) return null;
@@ -311,13 +311,14 @@ const OFFLINE_BREAKING_CDN_RE =
 const VIEWPORT_ZOOM_LOCK_RE = /(?:user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?(?:\D|$))/i;
 const WORKAROUND_COMMENT_PATTERNS = [
   {
-    regex: /\b(?:HACK|KLUDGE|WORKAROUND|FIXME|XXX|TEMP\s+FIX|QUICK\s+FIX|ONE-OFF|BAND-?AID)\b/i,
+    regex:
+      /\b(?:HACK|KLUDGE|WORKAROUND|FIXME|XXX|TEMP\s+FIX|QUICK\s+FIX|ONE-OFF\s+(?:FIX|HACK|PATCH|WORKAROUND|EXCEPTION|OVERRIDE|COMMENT)|BAND-?AID)\b/i,
     message:
       'Do not leave workaround/hack/one-off justification comments in production code. Fix the underlying code or encode the invariant in tests/ESLint.',
   },
   {
     regex:
-      /\b(?:zero[- ]`?useEffect`?|without\s+`?useEffect`?|no\s+`?useEffect`?|eliminates\b[^.\n]*`?useEffect`?)\b/i,
+      /\b(?:zero[- ]`?useEffect|without\s+`?useEffect|no\s+`?useEffect|eliminates\b[^.\n]*`?useEffect)\b/i,
     message:
       'Zero-useEffect is enforced mechanically by ESLint (`pokesearch/no-use-effect`). Describe what the code does instead of justifying the absence of useEffect.',
   },
@@ -333,6 +334,16 @@ const WORKAROUND_COMMENT_PATTERNS = [
       'This invariant is enforced mechanically by ESLint rather than one-off inline comments. Remove the rule-restatement comment.',
   },
 ];
+
+function getStaticPropertyName(node) {
+  if (!node) return null;
+  if (node.type === 'Identifier') return node.name;
+  if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
+  if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
+    return node.quasis[0]?.value?.cooked ?? null;
+  }
+  return null;
+}
 
 const rules = {
   'no-use-effect': {
@@ -351,21 +362,22 @@ const rules = {
         ImportDeclaration(node) {
           if (node.source.value !== 'react') return;
           for (const spec of node.specifiers) {
-            if (
-              spec.type === 'ImportSpecifier' &&
-              spec.imported.type === 'Identifier' &&
-              BANNED_EFFECT_NAMES.has(spec.imported.name)
-            ) {
+            if (spec.type !== 'ImportSpecifier') continue;
+            const importedName = getStaticPropertyName(spec.imported);
+            if (importedName && BANNED_EFFECT_NAMES.has(importedName)) {
               context.report({ node: spec, message });
             }
           }
         },
         MemberExpression(node) {
-          if (
-            !node.computed &&
-            node.property.type === 'Identifier' &&
-            BANNED_EFFECT_NAMES.has(node.property.name)
-          ) {
+          const propName = node.computed
+            ? node.property.type === 'Literal' || node.property.type === 'TemplateLiteral'
+              ? getStaticPropertyName(node.property)
+              : null
+            : node.property.type === 'Identifier'
+              ? node.property.name
+              : null;
+          if (propName && BANNED_EFFECT_NAMES.has(propName)) {
             context.report({ node: node.property, message });
           }
         },
@@ -379,12 +391,13 @@ const rules = {
         },
         ObjectPattern(node) {
           for (const prop of node.properties) {
-            if (
-              prop.type === 'Property' &&
-              !prop.computed &&
-              prop.key.type === 'Identifier' &&
-              BANNED_EFFECT_NAMES.has(prop.key.name)
-            ) {
+            if (prop.type !== 'Property') continue;
+            const keyName = prop.computed
+              ? prop.key.type === 'Literal' || prop.key.type === 'TemplateLiteral'
+                ? getStaticPropertyName(prop.key)
+                : null
+              : getStaticPropertyName(prop.key);
+            if (keyName && BANNED_EFFECT_NAMES.has(keyName)) {
               context.report({ node: prop.key, message });
             }
           }
@@ -405,7 +418,8 @@ const rules = {
     create(context) {
       const filename = context.filename || context.getFilename?.();
       if (!filename || filename === '<input>') return {};
-      const layerInfo = getSrcLayerInfo(filename);
+      const resolvedFilename = path.resolve(filename);
+      const layerInfo = getSrcLayerInfo(resolvedFilename);
       if (!layerInfo || !MVC_FORBIDDEN_BY_LAYER[layerInfo.layer]) return {};
       const policy = MVC_FORBIDDEN_BY_LAYER[layerInfo.layer];
 
@@ -424,7 +438,9 @@ const rules = {
           return;
         }
 
-        const resolved = path.resolve(path.dirname(filename), specifier).replaceAll('\\', '/');
+        const resolved = path
+          .resolve(path.dirname(resolvedFilename), specifier)
+          .replaceAll('\\', '/');
         const rel = path.relative(layerInfo.srcRoot, resolved).replaceAll('\\', '/');
         if (rel.startsWith('..')) return;
         const targetLayer = rel.split('/')[0];
@@ -447,8 +463,9 @@ const rules = {
           if (node.source) checkSpecifier(node.source, node.source.value);
         },
         ImportExpression(node) {
-          if (node.source?.type === 'Literal') {
-            checkSpecifier(node.source, node.source.value);
+          const spec = getStaticPropertyName(node.source);
+          if (spec) {
+            checkSpecifier(node.source, spec);
           }
         },
       };
@@ -574,9 +591,13 @@ const rules = {
         }
 
         const tokens = frag.split(/\s+/).filter(Boolean);
-        const isLargeText = tokens.some((t) =>
-          /^(?:text-(?:lg|xl|2xl|3xl|4xl|5xl)|text-\[(?:1[89]|[2-9]\d)px\])$/.test(t)
+        const isBoldText = tokens.some((t) =>
+          /^font-(?:semibold|bold|extrabold|black)$/.test(t)
         );
+        const isLargeText =
+          tokens.some((t) => /^(?:text-(?:2xl|3xl|4xl|5xl)|text-\[(?:2[4-9]|[3-9]\d)px\])$/.test(t)) ||
+          (isBoldText &&
+            tokens.some((t) => /^(?:text-(?:lg|xl)|text-\[(?:19|2[0-3])px\])$/.test(t)));
         const minRatio = isLargeText ? 3.0 : 4.5;
 
         const states = ['', 'hover:'];
@@ -727,13 +748,16 @@ const rules = {
         if (crossOriginAttr.value?.type === 'JSXExpressionContainer') {
           const expr = crossOriginAttr.value.expression;
           if (expr.type === 'ConditionalExpression') {
-            const testText = context.sourceCode.getText(expr.test);
+            const testText = context.sourceCode.getText(expr.test).trim();
             const consequentIsAnonymous =
               expr.consequent.type === 'Literal' && expr.consequent.value === 'anonymous';
             const alternateIsAnonymous =
               expr.alternate.type === 'Literal' && expr.alternate.value === 'anonymous';
-            if (/startsWith\(\s*['"]data:/.test(testText) && (consequentIsAnonymous || alternateIsAnonymous)) {
-              return true;
+            if (/startsWith\(\s*['"]data:/.test(testText)) {
+              const isNegated = testText.startsWith('!');
+              if (isNegated ? consequentIsAnonymous : alternateIsAnonymous) {
+                return true;
+              }
             }
           }
         }
@@ -746,7 +770,10 @@ const rules = {
           const srcAttr = getJsxAttribute(node, 'src');
           if (!srcAttr) return;
           const staticSrc = getStaticAttrString(srcAttr);
-          if (staticSrc && (staticSrc.startsWith('data:') || staticSrc.startsWith('/'))) {
+          if (
+            staticSrc &&
+            (staticSrc.startsWith('data:') || (staticSrc.startsWith('/') && !staticSrc.startsWith('//')))
+          ) {
             return;
           }
           if (isLocalDataUrlExpression(srcAttr)) return;
@@ -774,6 +801,16 @@ const rules = {
     create(context) {
       const interactiveAncestorStack = [];
 
+      function hasNonEmptyAttr(openingElement, attrName) {
+        const attr = getJsxAttribute(openingElement, attrName);
+        if (!attr || !attr.value) return false;
+        const staticStr = getStaticAttrString(attr);
+        if (staticStr !== null) {
+          return staticStr.trim().length > 0;
+        }
+        return true;
+      }
+
       return {
         JSXElement(node) {
           const tag = getJsxTagName(node.openingElement.name);
@@ -789,8 +826,8 @@ const rules = {
 
           if (tag === 'button') {
             const hasAriaName =
-              Boolean(getJsxAttribute(node.openingElement, 'aria-label')) ||
-              Boolean(getJsxAttribute(node.openingElement, 'aria-labelledby'));
+              hasNonEmptyAttr(node.openingElement, 'aria-label') ||
+              hasNonEmptyAttr(node.openingElement, 'aria-labelledby');
             const hasVisibleText = hasVisibleAccessibleContent(node.children);
             if (!hasAriaName && !hasVisibleText) {
               context.report({
@@ -802,7 +839,7 @@ const rules = {
           }
 
           if (tag === 'CopyActionButton') {
-            const hasAriaLabel = Boolean(getJsxAttribute(node.openingElement, 'ariaLabel'));
+            const hasAriaLabel = hasNonEmptyAttr(node.openingElement, 'ariaLabel');
             const idleAttr = getJsxAttribute(node.openingElement, 'idleContent');
             let hasIdleText = false;
             if (idleAttr?.value) {
@@ -873,9 +910,24 @@ const rules = {
       const filename = (context.filename || context.getFilename?.() || '').replaceAll('\\', '/');
       if (filename.endsWith('/src/data/speciesConstants.js')) return {};
 
+      function isYearLiteral(el) {
+        if (!el || el.type !== 'Literal') return false;
+        if (typeof el.value === 'number') {
+          return Number.isInteger(el.value) && el.value >= 2016 && el.value <= 2035;
+        }
+        if (typeof el.value === 'string' && /^\d{4}$/.test(el.value)) {
+          const n = Number(el.value);
+          return n >= 2016 && n <= 2035;
+        }
+        return false;
+      }
+
       return {
         Literal(node) {
-          if (node.value === 1025) {
+          if (
+            node.value === 1025 ||
+            (typeof node.value === 'string' && /(?:^|[^\d])1-1025(?=$|[^\d])/.test(node.value))
+          ) {
             context.report({
               node,
               message:
@@ -885,15 +937,7 @@ const rules = {
         },
         ArrayExpression(node) {
           if (node.elements.length < 3) return;
-          const yearLiterals = node.elements.filter(
-            (el) =>
-              el &&
-              el.type === 'Literal' &&
-              typeof el.value === 'number' &&
-              Number.isInteger(el.value) &&
-              el.value >= 2016 &&
-              el.value <= 2035
-          );
+          const yearLiterals = node.elements.filter(isYearLiteral);
           if (yearLiterals.length >= 3 && yearLiterals.length === node.elements.length) {
             context.report({
               node,

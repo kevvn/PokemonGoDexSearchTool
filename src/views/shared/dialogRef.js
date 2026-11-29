@@ -74,11 +74,11 @@ export function createEscapeDismissRef(active, onDismiss) {
   return (node) => {
     if (!node || !active || typeof window === 'undefined') return undefined;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        onDismiss?.();
-      }
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      if (typeof document !== 'undefined' && document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onDismiss?.();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);

@@ -63,13 +63,13 @@ function PokedexBuilderView({
   );
 
   return (
-    <main id="main-content" className="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full relative">
+    <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full relative">
       {isFilterModalOpen && !isDesktop && (
         <button
           type="button"
           tabIndex={-1}
           aria-label="Close filter drawer"
-          className="fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs z-[50] lg:hidden transition-opacity overscroll-contain border-0 p-0 appearance-none"
+          className="pogo-backdrop-btn fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs z-[50] lg:hidden transition-opacity overscroll-contain border-0 p-0 appearance-none"
           onClick={closeFilterDrawer}
         />
       )}

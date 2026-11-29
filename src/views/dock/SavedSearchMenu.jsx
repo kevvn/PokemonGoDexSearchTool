@@ -97,7 +97,7 @@ function SavedSearchMenu({ currentSearch, onSelect, onClose }) {
         type="button"
         tabIndex={-1}
         aria-label="Close saved searches menu"
-        className="fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs sm:bg-transparent sm:backdrop-blur-none z-40 border-0 p-0 appearance-none"
+        className="pogo-backdrop-btn fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs sm:bg-transparent sm:backdrop-blur-none z-40 border-0 p-0 appearance-none"
         onClick={onClose}
       />
 

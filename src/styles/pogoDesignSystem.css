@@ -122,7 +122,7 @@ body {
       color 150ms ease-out;
   }
 
-  :where(button:not(:disabled)):active {
+  :where(button:not(:disabled):not(.pogo-backdrop-btn):not(.pogo-region-banner-stage)):active {
     scale: 0.97;
   }
 }
@@ -373,7 +373,7 @@ body {
 }
 
 .pogo-search-pill input:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
 }
 
 /* ============================================================================
@@ -444,6 +444,7 @@ body {
 }
 
 /* Authentic Pokémon GO Circular Type Colors */
+[class*="bg-type-"] { color: #ffffff; }
 .bg-type-normal { background-color: var(--pogo-type-normal); }
 .bg-type-fighting { background-color: var(--pogo-type-fighting); }
 .bg-type-flying { background-color: var(--pogo-type-flying); }
@@ -480,6 +481,11 @@ body {
   .pogo-pill-active,
   .pogo-medallion-btn[aria-pressed="true"] .pogo-medallion-circle {
     outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .pogo-search-pill:focus-within {
+    outline: 2px solid Highlight;
     outline-offset: 2px;
   }
 

@@ -40,6 +40,18 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
           code: 'const { useLayoutEffect } = React;',
           errors: [{ message: /useEffect and useLayoutEffect are forbidden/ }],
         },
+        {
+          code: "React['useEffect'](() => {}, []);",
+          errors: [{ message: /useEffect and useLayoutEffect are forbidden/ }],
+        },
+        {
+          code: "const { 'useEffect': fx } = React;",
+          errors: [{ message: /useEffect and useLayoutEffect are forbidden/ }],
+        },
+        {
+          code: "const { ['useLayoutEffect']: fx } = React;",
+          errors: [{ message: /useEffect and useLayoutEffect are forbidden/ }],
+        },
       ],
     });
   });
@@ -65,6 +77,11 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
         {
           filename: path.join(ROOT_DIR, 'src/views/badView.jsx'),
           code: "import { writeClipboardText } from '../services/copyService';",
+          errors: [{ message: /MVC boundary violation: layer "views" cannot import from layer "services"/ }],
+        },
+        {
+          filename: path.join(ROOT_DIR, 'src/views/badDynamicView.jsx'),
+          code: 'const svc = import(`../services/copyService`);',
           errors: [{ message: /MVC boundary violation: layer "views" cannot import from layer "services"/ }],
         },
         {
@@ -187,6 +204,7 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
         valid: [
           '<img src={spriteUrl} crossOrigin="anonymous" alt="Pikachu" />',
           '<img src={resolvedSrc} crossOrigin={resolvedSrc.startsWith("data:") ? undefined : "anonymous"} alt="" />',
+          '<img src={resolvedSrc} crossOrigin={!resolvedSrc.startsWith("data:") ? "anonymous" : undefined} alt="" />',
           '<img src={qrState.dataUrl} alt="QR" />',
           '<img src="/pwa-192x192.png" alt="Icon" />',
         ],
@@ -197,6 +215,14 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
           },
           {
             code: '<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" alt="Pikachu" />',
+            errors: [{ message: /must specify crossOrigin="anonymous"/ }],
+          },
+          {
+            code: '<img src={resolvedSrc} crossOrigin={resolvedSrc.startsWith("data:") ? "anonymous" : undefined} alt="" />',
+            errors: [{ message: /must specify crossOrigin="anonymous"/ }],
+          },
+          {
+            code: '<img src="//cdn.example.com/sprite.png" alt="Pikachu" />',
             errors: [{ message: /must specify crossOrigin="anonymous"/ }],
           },
         ],
@@ -224,7 +250,15 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
             errors: [{ message: /Icon-only or symbol-only <button> must provide a real accessible name/ }],
           },
           {
+            code: '<button type="button" aria-label=""><svg /></button>',
+            errors: [{ message: /Icon-only or symbol-only <button> must provide a real accessible name/ }],
+          },
+          {
             code: '<CopyActionButton text="shiny" idleContent={<span aria-hidden="true">📋</span>} />',
+            errors: [{ message: /<CopyActionButton> must expose an accessible name/ }],
+          },
+          {
+            code: '<CopyActionButton text="shiny" ariaLabel="" idleContent={<span aria-hidden="true">📋</span>} />',
             errors: [{ message: /<CopyActionButton> must expose an accessible name/ }],
           },
           {
@@ -262,8 +296,18 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
             errors: [{ message: /Do not hardcode the 1025 Pokédex ceiling/ }],
           },
           {
+            filename: path.join(ROOT_DIR, 'src/models/badRange.js'),
+            code: "const allRange = '1-1025';",
+            errors: [{ message: /Do not hardcode the 1025 Pokédex ceiling/ }],
+          },
+          {
             filename: path.join(ROOT_DIR, 'src/views/bad.jsx'),
             code: 'const YEARS = [2026, 2025, 2024, 2023];',
+            errors: [{ message: /Do not hardcode year arrays/ }],
+          },
+          {
+            filename: path.join(ROOT_DIR, 'src/views/badStrYears.jsx'),
+            code: "const YEARS = ['2026', '2025', '2024'];",
             errors: [{ message: /Do not hardcode year arrays/ }],
           },
         ],
@@ -276,10 +320,15 @@ describe('eslint/pokesearchPlugin custom review guardrails', () => {
       valid: [
         '// Precompute action strings once per filter change.',
         '/* Frosted Sky-Glass Bottom Dock */',
+        '// One-off raid day events use single-day age windows.',
       ],
       invalid: [
         {
           code: '// HACK: temporary patch for broken state\nconst x = 1;',
+          errors: [{ message: /Do not leave workaround\/hack\/one-off justification comments/ }],
+        },
+        {
+          code: '// ONE-OFF FIX for broken state\nconst x = 1;',
           errors: [{ message: /Do not leave workaround\/hack\/one-off justification comments/ }],
         },
         {

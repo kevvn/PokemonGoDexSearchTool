@@ -432,7 +432,7 @@ export function PogoRegionBanner({
           </button>
 
           {allSelected ? (
-            <div className="text-xs font-bold text-[#1584ae] mt-1 leading-tight">
+            <div className="text-xs font-bold text-[#0b698e] mt-1 leading-tight">
               Complete!
             </div>
           ) : (
@@ -494,6 +494,8 @@ export function PogoRegionBanner({
       <button
         type="button"
         tabIndex={-1}
+        aria-expanded={!isCollapsed}
+        aria-controls={`region-grid-${region}`}
         aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${region} section`}
         onClick={onToggleCollapse}
         className="pogo-region-banner-stage w-[44%] sm:w-[46%] max-w-[290px] flex items-end justify-end pr-2 sm:pr-4 pb-1 cursor-pointer shrink-0 border-0 bg-transparent text-left"
