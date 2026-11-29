@@ -16,21 +16,23 @@ function PokemonSprite({
   height,
   loading = 'lazy',
 }) {
-  const [fallbackState, setFallbackState] = useState({ forSrc: src, step: 0 });
-  const activeStep = fallbackState.forSrc === src ? fallbackState.step : 0;
+  const safeSrc = typeof src === 'string' ? src : '';
+  const safeFallback = typeof fallbackSrc === 'string' ? fallbackSrc : '';
+  const [fallbackState, setFallbackState] = useState({ forSrc: safeSrc, step: 0 });
+  const activeStep = fallbackState.forSrc === safeSrc ? fallbackState.step : 0;
 
-  let resolvedSrc = src || FALLBACK_SPRITE;
-  if (activeStep === 1 && fallbackSrc && fallbackSrc !== src) {
-    resolvedSrc = fallbackSrc;
-  } else if (activeStep >= 2 || (activeStep === 1 && (!fallbackSrc || fallbackSrc === src))) {
+  let resolvedSrc = safeSrc || FALLBACK_SPRITE;
+  if (activeStep === 1 && safeFallback && safeFallback !== safeSrc) {
+    resolvedSrc = safeFallback;
+  } else if (activeStep >= 2 || (activeStep === 1 && (!safeFallback || safeFallback === safeSrc))) {
     resolvedSrc = FALLBACK_SPRITE;
   }
 
   const handleError = () => {
     if (resolvedSrc === FALLBACK_SPRITE) return;
     setFallbackState({
-      forSrc: src,
-      step: activeStep === 0 && fallbackSrc && fallbackSrc !== src ? 1 : 2,
+      forSrc: safeSrc,
+      step: activeStep === 0 && safeFallback && safeFallback !== safeSrc ? 1 : 2,
     });
   };
 

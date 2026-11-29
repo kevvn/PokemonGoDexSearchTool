@@ -3,6 +3,7 @@ import { getTodayPlainDateString } from '../models/eventArchiveModel';
 import { createDefaultTagMap, mergeTagMap } from '../models/tagModel';
 
 export const EVENT_HUB_TABS = [
+  { id: 'upcoming', icon: '📆', label: 'Upcoming (14d)' },
   { id: 'events-db', icon: '🎟️', label: 'Events' },
   { id: 'year-slicer', icon: '🗓️', label: 'Timeline' },
   { id: 'community-days', icon: '✨', label: 'Comm Days' },
@@ -14,16 +15,18 @@ export const EVENT_HUB_TABS = [
  * Lean Events Hub coordinator owning only shared temporal options (`referenceDate`,
  * `bufferMode`, `untaggedOnly`), active sub-tab navigation, and the Options modal ref.
  * Individual panels own their own focused controllers under `src/controllers/events/`
- * so typing in one `hidden="until-found"` panel never re-renders the other 4 panels.
+ * so typing in one `hidden="until-found"` panel never re-renders the other 5 panels.
  */
-export function useEventsHubController({ customTagMap }) {
-  const [activeSubTab, setActiveSubTab] = useState('events-db');
+export function useEventsHubController(options = {}) {
+  const safeOptions = options && typeof options === 'object' ? options : {};
+  const customTagMap = safeOptions.customTagMap ?? null;
+  const [activeSubTab, setActiveSubTab] = useState('upcoming');
   const [untaggedOnly, setUntaggedOnly] = useState(true);
   const [referenceDate, setReferenceDate] = useState(() => getTodayPlainDateString());
   const [bufferMode, setBufferMode] = useState('evening-safe');
 
   const optionsDialogRef = useRef(null);
-  const tabRefs = useRef({});
+  const tabRefs = useRef(Object.create(null));
   const tabBaseId = useId();
   const optionsHeadingId = useId();
 
@@ -32,11 +35,18 @@ export function useEventsHubController({ customTagMap }) {
     [customTagMap]
   );
 
-  const selectSubTab = useCallback((tabId, { focus = false } = {}) => {
+  const selectSubTab = useCallback((tabId, options) => {
     setActiveSubTab(tabId);
-    const el = tabRefs.current[tabId];
-    if (focus) el?.focus();
-    if (el?.scrollIntoView) {
+    const focus = Boolean(options?.focus);
+    const refsMap = tabRefs.current;
+    const el =
+      refsMap && typeof tabId === 'string' && Object.hasOwn(refsMap, tabId)
+        ? refsMap[tabId]
+        : null;
+    if (focus && typeof el?.focus === 'function') {
+      el.focus();
+    }
+    if (typeof el?.scrollIntoView === 'function') {
       try {
         el.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
       } catch {
@@ -62,7 +72,7 @@ export function useEventsHubController({ customTagMap }) {
   );
 
   const tabRefHandlers = useMemo(() => {
-    const map = {};
+    const map = Object.create(null);
     for (const tab of EVENT_HUB_TABS) {
       map[tab.id] = (el) => {
         tabRefs.current[tab.id] = el;

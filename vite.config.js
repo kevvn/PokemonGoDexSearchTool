@@ -69,6 +69,11 @@ export default defineConfig({
             handler: 'NetworkOnly',
           },
           {
+            // Explicit user "Sync Live" event calls must always hit the network; offline fallback is handled by upcomingEventsStore
+            urlPattern: /^https:\/\/raw\.githubusercontent\.com\/bigfoott\/ScrapedDuck\/data\/.*/i,
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
@@ -108,7 +113,12 @@ export default defineConfig({
           if (id.includes('/src/data/meta_cache.json') || id.includes('/src/data/meta_snapshot.json')) {
             return 'data-meta';
           }
-          if (id.includes('/src/data/events_archive.json')) return 'data-events';
+          if (
+            id.includes('/src/data/events_archive.json') ||
+            id.includes('/src/data/live_events_snapshot.json')
+          ) {
+            return 'data-events';
+          }
           return undefined;
         },
       },

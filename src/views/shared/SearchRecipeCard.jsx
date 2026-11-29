@@ -1,23 +1,29 @@
 import React, { useId } from 'react';
 import CopyActionButton from './CopyActionButton';
 
-const ACCENT_STYLES = {
-  teal: 'pogo-glass-card',
-  amber: 'pogo-glass-card ring-1 ring-amber-300/70',
-  purple: 'pogo-glass-card ring-1 ring-[#ab6ac8]/45',
-  indigo: 'pogo-glass-card ring-1 ring-[#5090d6]/45',
-  emerald: 'pogo-glass-card ring-1 ring-[#63bc5a]/50',
-  rose: 'pogo-glass-card ring-1 ring-rose-300/75',
-};
+const EMPTY_SPECIES_IDS = Object.freeze([]);
 
-const BADGE_STYLES = {
-  teal: 'bg-[#0d7da8] text-white',
-  amber: 'bg-amber-400 text-[#123c4d]',
-  purple: 'bg-[#8d52b5] text-white',
-  indigo: 'bg-[#3b6fd4] text-white',
-  emerald: 'bg-[#1d7a4d] text-white',
-  rose: 'bg-rose-600 text-white',
-};
+const ACCENT_STYLES = Object.freeze(
+  Object.assign(Object.create(null), {
+    teal: 'pogo-glass-card',
+    amber: 'pogo-glass-card ring-1 ring-amber-300/70',
+    purple: 'pogo-glass-card ring-1 ring-[#ab6ac8]/45',
+    indigo: 'pogo-glass-card ring-1 ring-[#5090d6]/45',
+    emerald: 'pogo-glass-card ring-1 ring-[#63bc5a]/50',
+    rose: 'pogo-glass-card ring-1 ring-rose-300/75',
+  })
+);
+
+const BADGE_STYLES = Object.freeze(
+  Object.assign(Object.create(null), {
+    teal: 'bg-[#0d7da8] text-white',
+    amber: 'bg-amber-400 text-[#123c4d]',
+    purple: 'bg-[#8d52b5] text-white',
+    indigo: 'bg-[#3b6fd4] text-white',
+    emerald: 'bg-[#1d7a4d] text-white',
+    rose: 'bg-rose-600 text-white',
+  })
+);
 
 function SearchRecipeCard({
   badge,
@@ -25,15 +31,24 @@ function SearchRecipeCard({
   tagSuggestion,
   subtitle,
   searchString,
-  speciesIds = [],
+  speciesIds = EMPTY_SPECIES_IDS,
   accent = 'teal',
   onLoadToBar,
   onSelectSpeciesInGrid,
   children,
 }) {
   const inputId = useId();
-  const accentClass = ACCENT_STYLES[accent] || 'pogo-glass-card';
-  const badgeClass = BADGE_STYLES[accent] || 'bg-[#0d7da8] text-white';
+  const accentClass =
+    typeof accent === 'string' && Object.hasOwn(ACCENT_STYLES, accent)
+      ? ACCENT_STYLES[accent]
+      : 'pogo-glass-card';
+  const badgeClass =
+    typeof accent === 'string' && Object.hasOwn(BADGE_STYLES, accent)
+      ? BADGE_STYLES[accent]
+      : 'bg-[#0d7da8] text-white';
+  const safeSpeciesIds = Array.isArray(speciesIds) ? speciesIds : EMPTY_SPECIES_IDS;
+  const cleanTagSuggestion =
+    typeof tagSuggestion === 'string' ? tagSuggestion.replace(/^[\s#]+/, '').trim() : '';
 
   return (
     <div className={`p-3.5 space-y-2 ${accentClass}`}>
@@ -45,9 +60,9 @@ function SearchRecipeCard({
                 {badge}
               </span>
             )}
-            {tagSuggestion && (
+            {cleanTagSuggestion && (
               <span className="px-2 py-0.5 rounded-full bg-[#dff4fb] text-[#0b698e] border border-[#0d7da8]/25 font-mono text-[10px] font-bold">
-                #{tagSuggestion}
+                #{cleanTagSuggestion}
               </span>
             )}
           </div>
@@ -58,15 +73,15 @@ function SearchRecipeCard({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {speciesIds.length > 0 && onSelectSpeciesInGrid && (
+          {safeSpeciesIds.length > 0 && onSelectSpeciesInGrid && (
             <button
               type="button"
-              onClick={() => onSelectSpeciesInGrid(speciesIds)}
-              aria-label={`View ${speciesIds.length} species in Pokédex Grid`}
+              onClick={() => onSelectSpeciesInGrid(safeSpeciesIds)}
+              aria-label={`View ${safeSpeciesIds.length} species in Pokédex Grid`}
               className="compact-inline-chip pogo-pill min-h-[34px] px-2.5 py-1 text-[11px] cursor-pointer"
               title="Open species in Pokédex Grid"
             >
-              🔍 {speciesIds.length}
+              🔍 {safeSpeciesIds.length}
             </button>
           )}
           <CopyActionButton

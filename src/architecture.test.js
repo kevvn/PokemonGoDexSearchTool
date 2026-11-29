@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { SCRAPEDUCK_ENDPOINTS } from './models/events/upcomingEventsModel';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC_DIR = path.join(ROOT_DIR, 'src');
@@ -161,5 +162,64 @@ describe('Architecture fitness & MVC boundary guardrails', () => {
       'utf8'
     );
     expect(spriteView).toContain('crossOrigin="anonymous"');
+  });
+
+  test('enforces ScrapedDuck NetworkOnly Workbox policy, zero cdn.leekduck.com caching, and data-events chunking', () => {
+    const viteConfig = fs.readFileSync(path.join(ROOT_DIR, 'vite.config.js'), 'utf8');
+    // Strip JS block and line comments while preserving quoted string literals (so 'https://...'
+    // is never truncated at '//') and Workbox regex literals (which escape '/' as '\/').
+    const strippedViteConfig = viteConfig.replace(
+      /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+      (_match, literal) => literal || ''
+    );
+
+    // 1. ScrapedDuck runtimeCaching rule must live in its own object with handler: 'NetworkOnly'
+    //    (cannot cross '}' boundaries to accidentally match pvpoke's NetworkOnly rule).
+    const scrapedDuckRuleMatches = [
+      ...strippedViteConfig.matchAll(
+        /\{\s*urlPattern:\s*\/(\^https:\\\/\\\/raw\\\.githubusercontent\\\.com\\\/bigfoott\\\/ScrapedDuck\\\/data\\\/(?:\\\/|[^/])*)\/([a-z]*)\s*,([^}]*)\}/g
+      ),
+    ];
+    expect(scrapedDuckRuleMatches).toHaveLength(1);
+    const [, patternSource, patternFlags, ruleRest] = scrapedDuckRuleMatches[0];
+    expect(ruleRest).toMatch(/handler:\s*['"]NetworkOnly['"]/);
+
+    // 2. Functionally verify the real extracted Workbox urlPattern matches all 5 ScrapedDuck feeds
+    //    without over-matching PokeAPI sprites, PvPoke rankings, non-data branches, or cdn.leekduck.com.
+    const scrapedDuckRegex = new RegExp(patternSource, patternFlags);
+    for (const endpoint of Object.values(SCRAPEDUCK_ENDPOINTS)) {
+      expect(scrapedDuckRegex.test(endpoint)).toBe(true);
+    }
+    expect(
+      scrapedDuckRegex.test('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json')
+    ).toBe(true);
+    expect(
+      scrapedDuckRegex.test('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png')
+    ).toBe(false);
+    expect(
+      scrapedDuckRegex.test(
+        'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings/all/overall/rankings-1500.json'
+      )
+    ).toBe(false);
+    expect(
+      scrapedDuckRegex.test('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/master/README.md')
+    ).toBe(false);
+    expect(
+      scrapedDuckRegex.test('https://cdn.leekduck.com/assets/img/events/sample.jpg')
+    ).toBe(false);
+
+    // 3. Zero cdn.leekduck.com Workbox caching across both plain strings and backslash-escaped regexes.
+    expect(strippedViteConfig).not.toMatch(/cdn\\*\.leekduck\\*\.com/i);
+
+    // 4. Both events_archive.json and live_events_snapshot.json map to the 'data-events' manual chunk.
+    const manualChunksMatch = strippedViteConfig.match(/manualChunks\s*\(\s*id\s*\)\s*\{([\s\S]*?)\n\s*\},/);
+    expect(manualChunksMatch).not.toBeNull();
+    const manualChunksBody = manualChunksMatch[1];
+    const eventsChunkMatch = manualChunksBody.match(
+      /if\s*\(([^;{}]+)\)\s*(?:\{\s*)?return\s+['"]data-events['"]/
+    );
+    expect(eventsChunkMatch).not.toBeNull();
+    expect(eventsChunkMatch[1]).toMatch(/['"]\/src\/data\/events_archive\.json['"]/);
+    expect(eventsChunkMatch[1]).toMatch(/['"]\/src\/data\/live_events_snapshot\.json['"]/);
   });
 });
