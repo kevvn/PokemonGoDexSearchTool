@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback } from 'react';
 import {
   EVENT_HUB_TABS,
   useEventsHubController,
@@ -8,14 +8,17 @@ import CommunityDaysPanel from './CommunityDaysPanel';
 import { AgeOptionsDialog } from './EventDialogs';
 import EventsArchivePanel from './EventsArchivePanel';
 import MetaExplorerPanel from './MetaExplorerPanel';
+import UpcomingEventsPanel from './UpcomingEventsPanel';
 import YearSlicerPanel from './YearSlicerPanel';
 import { attachTablistFadeObserver } from '../shared/tablistRef';
 
-const BUFFER_LABELS = {
-  'evening-safe': '24h Rolling Safe',
-  'plus-minus-1': '±1d Timezone',
-  exact: 'Exact Calendar',
-};
+const BUFFER_LABELS = Object.freeze(
+  Object.assign(Object.create(null), {
+    'evening-safe': '24h Rolling Safe',
+    'plus-minus-1': '±1d Timezone',
+    exact: 'Exact Calendar',
+  })
+);
 
 function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchString, onSelectSpeciesInGrid }) {
   const effectiveTagMap = customTagMap ?? customTags?.tagMap ?? null;
@@ -38,25 +41,32 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
     openOptionsDialog,
   } = controller;
 
-  const panelBeforeMatchRefs = useMemo(() => {
-    const map = {};
-    for (const tab of EVENT_HUB_TABS) {
-      map[tab.id] = (panel) => {
-        if (!panel) return undefined;
-        const onBeforeMatch = () => selectSubTab(tab.id);
-        panel.addEventListener('beforematch', onBeforeMatch);
-        return () => panel.removeEventListener('beforematch', onBeforeMatch);
-      };
-    }
-    return map;
-  }, [selectSubTab]);
+  const attachPanelBeforeMatch = useCallback(
+    (panel) => {
+      if (!panel) return undefined;
+      const tabId = panel.dataset?.tabId;
+      if (!tabId) return undefined;
+      if (tabId !== activeSubTab) {
+        panel.setAttribute('hidden', 'until-found');
+      } else {
+        panel.removeAttribute('hidden');
+      }
+      const onBeforeMatch = () => selectSubTab(tabId);
+      panel.addEventListener('beforematch', onBeforeMatch);
+      return () => panel.removeEventListener('beforematch', onBeforeMatch);
+    },
+    [selectSubTab, activeSubTab]
+  );
 
-  const bufferLabel = BUFFER_LABELS[bufferMode] || BUFFER_LABELS.exact;
+  const bufferLabel =
+    typeof bufferMode === 'string' && Object.hasOwn(BUFFER_LABELS, bufferMode)
+      ? BUFFER_LABELS[bufferMode]
+      : BUFFER_LABELS.exact;
 
   return (
     <div className="max-w-7xl mx-auto w-full pb-24">
-      {/* Sticky Single-Row Pill Tablist + Compact Controls (offset accounts for 2-row mobile header) */}
-      <div className="sticky top-[84px] md:top-[56px] z-30 bg-[#bfeaf6]/90 backdrop-blur-md border-b border-white/65">
+      {/* Sticky Single-Row Pill Tablist + Compact Controls (offset accounts for 2-row mobile header + safe area) */}
+      <div className="sticky top-[calc(106px+env(safe-area-inset-top,0px))] md:top-[calc(64px+env(safe-area-inset-top,0px))] z-30 bg-[#bfeaf6]/90 backdrop-blur-md border-b border-white/65">
         <div className="max-w-7xl mx-auto px-2 sm:px-4">
           <div
             ref={attachTablistFadeObserver}
@@ -121,8 +131,28 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
       {/* Tab Panels Container — each panel manages its own focused controller */}
       <div className="px-3 sm:px-5">
         <div
+          id={`${tabBaseId}-panel-upcoming`}
+          data-tab-id="upcoming"
+          ref={attachPanelBeforeMatch}
+          role="tabpanel"
+          aria-labelledby={`${tabBaseId}-tab-upcoming`}
+          hidden={activeSubTab !== 'upcoming' ? 'until-found' : undefined}
+        >
+          <UpcomingEventsPanel
+            pokemonList={pokemonList}
+            tagMap={tagMap}
+            untaggedOnly={untaggedOnly}
+            referenceDate={referenceDate}
+            bufferMode={bufferMode}
+            onLoadSearchString={onLoadSearchString}
+            onSelectSpeciesInGrid={onSelectSpeciesInGrid}
+          />
+        </div>
+
+        <div
           id={`${tabBaseId}-panel-events-db`}
-          ref={panelBeforeMatchRefs['events-db']}
+          data-tab-id="events-db"
+          ref={attachPanelBeforeMatch}
           role="tabpanel"
           aria-labelledby={`${tabBaseId}-tab-events-db`}
           hidden={activeSubTab !== 'events-db' ? 'until-found' : undefined}
@@ -138,7 +168,8 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
 
         <div
           id={`${tabBaseId}-panel-year-slicer`}
-          ref={panelBeforeMatchRefs['year-slicer']}
+          data-tab-id="year-slicer"
+          ref={attachPanelBeforeMatch}
           role="tabpanel"
           aria-labelledby={`${tabBaseId}-tab-year-slicer`}
           hidden={activeSubTab !== 'year-slicer' ? 'until-found' : undefined}
@@ -154,7 +185,8 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
 
         <div
           id={`${tabBaseId}-panel-community-days`}
-          ref={panelBeforeMatchRefs['community-days']}
+          data-tab-id="community-days"
+          ref={attachPanelBeforeMatch}
           role="tabpanel"
           aria-labelledby={`${tabBaseId}-tab-community-days`}
           hidden={activeSubTab !== 'community-days' ? 'until-found' : undefined}
@@ -169,7 +201,8 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
 
         <div
           id={`${tabBaseId}-panel-meta-sync`}
-          ref={panelBeforeMatchRefs['meta-sync']}
+          data-tab-id="meta-sync"
+          ref={attachPanelBeforeMatch}
           role="tabpanel"
           aria-labelledby={`${tabBaseId}-tab-meta-sync`}
           hidden={activeSubTab !== 'meta-sync' ? 'until-found' : undefined}
@@ -182,7 +215,8 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
 
         <div
           id={`${tabBaseId}-panel-cnf-combiner`}
-          ref={panelBeforeMatchRefs['cnf-combiner']}
+          data-tab-id="cnf-combiner"
+          ref={attachPanelBeforeMatch}
           role="tabpanel"
           aria-labelledby={`${tabBaseId}-tab-cnf-combiner`}
           hidden={activeSubTab !== 'cnf-combiner' ? 'until-found' : undefined}

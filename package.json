@@ -11,7 +11,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "update:data": "node scripts/fetch_data.js",
-    "update:meta": "node scripts/fetch_meta.js"
+    "update:meta": "node scripts/fetch_meta.js",
+    "update:events": "node scripts/fetch_events.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

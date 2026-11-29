@@ -29,6 +29,10 @@ import {
 } from './eventModalMachine';
 import { INITIAL_PWA_STATE, transitionPwa } from './pwaMachine';
 import { INITIAL_QR_MODAL_STATE, transitionQrModal } from './qrModalMachine';
+import {
+  INITIAL_UPCOMING_SYNC_STATE,
+  upcomingEventsSyncReducer,
+} from './upcomingEventsSyncMachine';
 
 describe('workspaceMachine', () => {
   test('normalizes legacy grid tab and invalid tabs safely', () => {
@@ -305,4 +309,105 @@ describe('qrModalMachine', () => {
     expect(transitionQrModal(state, { type: 'QR_ERROR', requestId: 3, error: 'late err' })).toBe(state);
   });
 });
+
+describe('upcomingEventsSyncMachine', () => {
+  test('initial state is frozen with idle status and null fields', () => {
+    expect(Object.isFrozen(INITIAL_UPCOMING_SYNC_STATE)).toBe(true);
+    expect(INITIAL_UPCOMING_SYNC_STATE).toEqual({
+      status: 'idle',
+      message: null,
+      lastSyncedAt: null,
+    });
+  });
+
+  test('enforces double-submit guard while syncing and updates lastSyncedAt on SYNC_SUCCESS', () => {
+    const syncing = upcomingEventsSyncReducer(INITIAL_UPCOMING_SYNC_STATE, { type: 'START_SYNC' });
+    expect(syncing).toEqual({
+      status: 'syncing',
+      message: null,
+      lastSyncedAt: null,
+    });
+
+    // Double-submit while syncing returns exact same state reference
+    const duplicate = upcomingEventsSyncReducer(syncing, { type: 'START_SYNC' });
+    expect(duplicate).toBe(syncing);
+
+    const syncedViaSyncedAt = upcomingEventsSyncReducer(syncing, {
+      type: 'SYNC_SUCCESS',
+      message: 'Synced 78 upcoming events.',
+      syncedAt: '2026-11-28T20:00:00.000Z',
+    });
+    expect(syncedViaSyncedAt).toEqual({
+      status: 'synced',
+      message: 'Synced 78 upcoming events.',
+      lastSyncedAt: '2026-11-28T20:00:00.000Z',
+    });
+
+    const syncedViaLastSyncedAt = upcomingEventsSyncReducer(syncing, {
+      type: 'SYNC_SUCCESS',
+      lastSyncedAt: '2026-11-29T08:30:00.000Z',
+    });
+    expect(syncedViaLastSyncedAt.status).toBe('synced');
+    expect(syncedViaLastSyncedAt.lastSyncedAt).toBe('2026-11-29T08:30:00.000Z');
+    expect(syncedViaLastSyncedAt.message).toContain('ScrapedDuck');
+  });
+
+  test('preserves lastSyncedAt across START_SYNC, SYNC_OFFLINE, SYNC_ERROR, and DISMISS_MESSAGE', () => {
+    const synced = upcomingEventsSyncReducer(INITIAL_UPCOMING_SYNC_STATE, {
+      type: 'SYNC_SUCCESS',
+      message: 'Live sync OK',
+      syncedAt: '2026-11-28T20:00:00.000Z',
+    });
+
+    const offline = upcomingEventsSyncReducer(synced, {
+      type: 'SYNC_OFFLINE',
+      message: 'Airplane mode active',
+    });
+    expect(offline).toEqual({
+      status: 'offline',
+      message: 'Airplane mode active',
+      lastSyncedAt: '2026-11-28T20:00:00.000Z',
+    });
+
+    const restarting = upcomingEventsSyncReducer(offline, { type: 'START_SYNC' });
+    expect(restarting).toEqual({
+      status: 'syncing',
+      message: null,
+      lastSyncedAt: '2026-11-28T20:00:00.000Z',
+    });
+
+    const errored = upcomingEventsSyncReducer(restarting, {
+      type: 'SYNC_ERROR',
+      message: 'HTTP 503',
+    });
+    expect(errored).toEqual({
+      status: 'error',
+      message: 'HTTP 503',
+      lastSyncedAt: '2026-11-28T20:00:00.000Z',
+    });
+
+    const dismissed = upcomingEventsSyncReducer(errored, { type: 'DISMISS_MESSAGE' });
+    expect(dismissed).toEqual({
+      status: 'idle',
+      message: null,
+      lastSyncedAt: '2026-11-28T20:00:00.000Z',
+    });
+
+    // Referential no-op when already idle with no message
+    expect(upcomingEventsSyncReducer(dismissed, { type: 'DISMISS_MESSAGE' })).toBe(dismissed);
+  });
+
+  test('keeps syncing status when DISMISS_MESSAGE arrives mid-flight and ignores unknown events', () => {
+    const syncing = upcomingEventsSyncReducer(INITIAL_UPCOMING_SYNC_STATE, { type: 'START_SYNC' });
+    const midDismiss = upcomingEventsSyncReducer(syncing, { type: 'DISMISS_MESSAGE' });
+    expect(midDismiss.status).toBe('syncing');
+    expect(midDismiss.message).toBeNull();
+
+    expect(upcomingEventsSyncReducer(syncing, { type: 'UNKNOWN_EVENT' })).toBe(syncing);
+    expect(upcomingEventsSyncReducer(INITIAL_UPCOMING_SYNC_STATE, null)).toBe(
+      INITIAL_UPCOMING_SYNC_STATE
+    );
+  });
+});
+
 
