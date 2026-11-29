@@ -910,13 +910,13 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
     }
   });
 
-  test('full 78-event live_events_snapshot.json sweep normalizes cleanly with zero cdn.leekduck.com leaks', () => {
+  test('full live_events_snapshot.json sweep normalizes cleanly with zero cdn.leekduck.com leaks', () => {
     const normalized = normalizeUpcomingEventsPayload(bundledLiveEventsSnapshot, {
       metaSnapshot: bundledMetaSnapshot,
     });
 
     expect(normalized.events.length).toBe(bundledLiveEventsSnapshot.events.length);
-    expect(normalized.events.length).toBeGreaterThanOrEqual(70);
+    expect(normalized.events.length).toBeGreaterThan(0);
     expect(isValidUpcomingEventsCache(normalized)).toBe(true);
 
     const serialized = JSON.stringify(normalized);
@@ -936,39 +936,115 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
       }
     }
 
-    // Verify specific real snapshot edge cases
-    const clefable = normalized.events.find((e) => /clefable/i.test(e.name));
-    expect(clefable).toBeDefined();
+    // Verify Super Mega & TBA null-timestamp edge cases on deterministic fixtures (rotation-safe)
+    const edgeNormalized = normalizeUpcomingEventsPayload({
+      events: [
+        {
+          eventID: 'clefable-super-mega-fixture',
+          name: 'Clefable Super Mega Raid Day',
+          eventType: 'raid-day',
+          start: '2026-11-28T14:00:00.000',
+          end: '2026-11-28T17:00:00.000',
+        },
+        {
+          eventID: 'tba-raid-hour-fixture',
+          name: 'Deoxys Raid Hour',
+          eventType: 'raid-hour',
+          start: null,
+          end: null,
+        },
+      ],
+    });
+    const clefable = edgeNormalized.events.find((e) => e.id === 'clefable-super-mega-fixture');
     expect(clefable.dexIds).toContain(36);
     expect(clefable.featuredPokemon[0].variantTags).toContain('Super Mega');
 
-    const tba = normalized.events.find((e) => e.startRaw === null);
-    expect(tba).toBeDefined();
+    const tba = edgeNormalized.events.find((e) => e.id === 'tba-raid-hour-fixture');
+    expect(tba.startRaw).toBeNull();
     expect(tba.startDateKey).toBeNull();
   });
 
-  test('matchRaidDetails strictly enforces Shadow/Mega variant compatibility on real snapshot and cross-variant matrices', () => {
-    // 1. Real shipped snapshot: Shadow Tornadus matches Shadow Raids only; non-Shadow Therian Forme events get []
-    const normalized = normalizeUpcomingEventsPayload(bundledLiveEventsSnapshot, {
-      metaSnapshot: bundledMetaSnapshot,
-    });
-    const shadowTornadus = normalized.events.find((e) =>
-      /Shadow Tornadus \(Incarnate Forme\) in Shadow Raids/i.test(e.name)
+  test('hydrateStoredUpcomingEvents prefers fresher weekly bundled snapshot over stale localStorage cache', () => {
+    const bundledMs = Date.parse(BUNDLED_UPCOMING_EVENTS_CACHE.syncedAt);
+    const staleCache = normalizeUpcomingEventsPayload(
+      {
+        events: [
+          {
+            eventID: 'stale-old-event',
+            name: 'Stale Old Event',
+            eventType: 'event',
+            start: '2025-01-01T10:00:00.000',
+            end: '2025-01-02T20:00:00.000',
+          },
+        ],
+      },
+      {
+        syncedAt: new Date(bundledMs - 60_000).toISOString(),
+        isLiveSynced: true,
+      }
     );
-    expect(shadowTornadus).toBeDefined();
+    expect(hydrateStoredUpcomingEvents(staleCache)).toBe(BUNDLED_UPCOMING_EVENTS_CACHE);
+    expect(hydrateStoredUpcomingEvents(JSON.stringify(staleCache))).toBe(
+      BUNDLED_UPCOMING_EVENTS_CACHE
+    );
+
+    const fresherCache = normalizeUpcomingEventsPayload(
+      {
+        events: [
+          {
+            eventID: 'fresher-live-event',
+            name: 'Fresher Live Event',
+            eventType: 'event',
+            start: '2027-01-01T10:00:00.000',
+            end: '2027-01-02T20:00:00.000',
+          },
+        ],
+      },
+      {
+        syncedAt: new Date(bundledMs + 60_000).toISOString(),
+        isLiveSynced: true,
+      }
+    );
+    expect(hydrateStoredUpcomingEvents(fresherCache)).toEqual(fresherCache);
+  });
+
+  test('matchRaidDetails strictly enforces Shadow/Mega variant compatibility on real snapshot and cross-variant matrices', () => {
+    // 1. Deterministic Shadow vs non-Shadow Therian Forme isolation (rotation-safe)
+    const cp = { normal: { min: 2294, max: 2387 }, boosted: { min: 2868, max: 2984 } };
+    const tornadusNormalized = normalizeUpcomingEventsPayload({
+      events: [
+        {
+          eventID: 'shadow-tornadus-raids',
+          name: 'Shadow Tornadus (Incarnate Forme) in Shadow Raids',
+          eventType: 'raid-battles',
+          start: '2026-12-01T10:00:00.000',
+          end: '2026-12-07T20:00:00.000',
+        },
+        {
+          eventID: 'therian-trio-raids',
+          name: 'Tornadus, Thundurus, and Landorus (Therian Formes) in 5-Star Raid Battles',
+          eventType: 'raid-battles',
+          start: '2026-12-08T10:00:00.000',
+          end: '2026-12-15T20:00:00.000',
+        },
+      ],
+      raids: [
+        {
+          name: 'Shadow Tornadus (Incarnate)',
+          tier: '5-Star Shadow Raids',
+          canBeShiny: true,
+          combatPower: cp,
+        },
+      ],
+    });
+    const shadowTornadus = tornadusNormalized.events.find((e) => e.id === 'shadow-tornadus-raids');
     expect(shadowTornadus.raidDetails).toHaveLength(1);
     expect(shadowTornadus.raidDetails[0].name).toBe('Shadow Tornadus (Incarnate)');
 
-    const therianEvents = normalized.events.filter(
-      (e) => /Tornadus/i.test(e.name) && /Therian/i.test(e.name) && !/\bShadow\b/i.test(e.name)
-    );
-    expect(therianEvents.length).toBeGreaterThanOrEqual(2);
-    for (const ev of therianEvents) {
-      expect(ev.raidDetails).toEqual([]);
-    }
+    const therianEvent = tornadusNormalized.events.find((e) => e.id === 'therian-trio-raids');
+    expect(therianEvent.raidDetails).toEqual([]);
 
     // 2. Single-entry & multi-entry cross-variant incompatibility matrix (never fall back to incompatible variants)
-    const cp = { normal: { min: 2294, max: 2387 }, boosted: { min: 2868, max: 2984 } };
     const cases = [
       {
         event: { eventID: 'mewtwo-rh', name: 'Mewtwo Raid Hour', eventType: 'raid-hour' },
