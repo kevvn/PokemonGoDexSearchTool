@@ -1302,4 +1302,91 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
     expect(realVenues[0]).toMatchObject({ isInPerson: true, inPersonCity: 'Los Angeles' });
     expect(realVenues[1]).toMatchObject({ isInPerson: true, inPersonCity: 'Paris' });
   });
+
+  test('resolves extraData.generic.spawns and top-level extraData.spawns into featuredPokemon, dexIds, familyIds, and featuredTypes', () => {
+    const normalized = normalizeUpcomingEventsPayload({
+      events: [
+        {
+          eventID: 'custom-spawns-event',
+          name: 'Starlight Wild Event',
+          eventType: 'event',
+          start: '2026-12-01T10:00:00.000',
+          end: '2026-12-07T20:00:00.000',
+          extraData: {
+            generic: {
+              hasSpawns: true,
+              hasFieldResearchTasks: false,
+              spawns: [
+                { name: 'Clefairy', canBeShiny: true },
+                { name: 'Alolan Exeggutor', canBeShiny: true },
+                { name: 'Minior (Meteor Form)', canBeShiny: false },
+              ],
+            },
+          },
+        },
+        {
+          eventID: 'top-level-spawns-event',
+          name: 'Legacy Top-Level Spawns Event',
+          eventType: 'event',
+          start: '2026-12-02T10:00:00.000',
+          end: '2026-12-06T20:00:00.000',
+          extraData: {
+            spawns: [{ name: 'Rockruff', canBeShiny: true }],
+          },
+        },
+      ],
+    });
+
+    const starlight = normalized.events.find((e) => e.id === 'custom-spawns-event');
+    expect(starlight.hasSpawns).toBe(true);
+    expect(starlight.dexIds).toEqual([35, 103, 774]);
+    expect(starlight.familyIds).toEqual(expect.arrayContaining([35, 36, 102, 103, 173, 774]));
+    expect(starlight.featuredPokemon.every((m) => m.sourceBucket === 'spawns')).toBe(true);
+    expect(starlight.featuredPokemon.find((m) => m.dexId === 103).variantTags).toContain('Alolan');
+    expect(starlight.featuredPokemon.find((m) => m.dexId === 103).regionalForm).toBe('alola');
+    expect(starlight.featuredPokemon.find((m) => m.dexId === 774).variantTags).toContain('Meteor Form');
+
+    const topLevel = normalized.events.find((e) => e.id === 'top-level-spawns-event');
+    expect(topLevel.hasSpawns).toBe(true);
+    expect(topLevel.dexIds).toEqual([744]);
+    expect(topLevel.familyIds).toEqual([744, 745]);
+  });
+
+  test('bundled snapshot includes Spawns-section Pokémon for generic events and preserves them during live ScrapedDuck sync', () => {
+    const bundledTwilight = BUNDLED_UPCOMING_EVENTS_CACHE.events.find(
+      (e) => e.id === 'twilight-wishes-2026'
+    );
+    expect(bundledTwilight).toBeDefined();
+    expect(bundledTwilight.dexIds).toEqual(expect.arrayContaining([35, 39, 120, 358, 517, 605, 744]));
+    expect(bundledTwilight.featuredPokemon.every((m) => m.sourceBucket === 'spawns')).toBe(true);
+
+    const bundledTropical = BUNDLED_UPCOMING_EVENTS_CACHE.events.find(
+      (e) => e.id === 'tropical-paradise-2026'
+    );
+    expect(bundledTropical).toBeDefined();
+    expect(bundledTropical.dexIds).toEqual(
+      expect.arrayContaining([79, 90, 103, 143, 187, 270, 278, 285, 287])
+    );
+
+    // Simulate live ScrapedDuck sync payload where generic.spawns is omitted (only hasSpawns: true)
+    const liveNormalized = normalizeUpcomingEventsPayload(
+      {
+        events: [
+          {
+            eventID: 'twilight-wishes-2026',
+            name: 'Twilight Wishes',
+            eventType: 'event',
+            start: '2026-11-24T10:00:00.000',
+            end: '2026-11-30T20:00:00.000',
+            extraData: { generic: { hasSpawns: true, hasFieldResearchTasks: false } },
+          },
+        ],
+      },
+      { isLiveSynced: true }
+    );
+    const liveTwilight = liveNormalized.events[0];
+    expect(liveTwilight.dexIds).toEqual(expect.arrayContaining([35, 39, 120, 358, 517, 605, 744]));
+    expect(liveTwilight.featuredPokemon.every((m) => m.sourceBucket === 'spawns')).toBe(true);
+  });
 });
+

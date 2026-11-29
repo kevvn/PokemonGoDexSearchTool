@@ -3,7 +3,10 @@ import bundledLiveEventsSnapshot from '../../data/live_events_snapshot.json';
 import bundledMetaSnapshot from '../../data/meta_snapshot.json';
 import { TYPES, parseToAst, validateSearchString } from '../searchEngine';
 import { createDefaultTagMap } from '../tags/tagLinter';
-import { normalizeUpcomingEventsPayload } from './upcomingEventsModel';
+import {
+  BUNDLED_UPCOMING_EVENTS_CACHE,
+  normalizeUpcomingEventsPayload,
+} from './upcomingEventsModel';
 import { generateEventTagSuggestions } from './eventTagGenerator';
 import {
   EVENT_SEARCH_CATEGORIES,
@@ -1200,4 +1203,60 @@ describe('eventSearchBuilder — boss-only isolation, regionals, evolve, mega, l
     expect(genuineTags.recommendedTaxonomyTags.map((t) => t.tagId)).toContain('op_2xxfer');
     expect(genuineTags.recommendedTaxonomyTags.map((t) => t.tagId)).toContain('op_evoxp');
   });
+
+  test('generic events with Spawns-section Pokémon emit spawn-inclusive featured, grail, IV, Mega, and safe-cleanup search strings', () => {
+    const twilight = BUNDLED_UPCOMING_EVENTS_CACHE.events.find(
+      (e) => e.id === 'twilight-wishes-2026'
+    );
+    expect(twilight).toBeDefined();
+
+    const recipes = buildUpcomingEventSearchStrings(twilight, {
+      primaryTag: 'Twilight 26',
+      referenceDate: '2026-11-28',
+    });
+    const byId = Object.fromEntries(recipes.map((r) => [r.id, r]));
+
+    // Must emit all core species-scoped recipes + safe wild-spawn cleanup
+    expect(byId['featured-species']).toBeDefined();
+    expect(byId['shiny-bg-grails']).toBeDefined();
+    expect(byId['hundo-high-iv']).toBeDefined();
+    expect(byId['pvp-iv-check']).toBeDefined();
+    expect(byId['mega-type-boost']).toBeDefined();
+    expect(byId['safe-cleanup']).toBeDefined();
+
+    // Every Twilight Wishes spawn species (Clefairy 35, Jigglypuff 39, Staryu 120, Chimecho 358, Munna 517, Elgyem 605, Rockruff 744) is included
+    for (const spawnId of [35, 39, 120, 358, 517, 605, 744]) {
+      expect(byId['featured-species'].speciesIds).toContain(spawnId);
+      expect(byId['shiny-bg-grails'].speciesIds).toContain(spawnId);
+      expect(byId['safe-cleanup'].speciesIds).toContain(spawnId);
+    }
+    expect(byId['featured-species'].query).toContain('35-36');
+    expect(byId['featured-species'].query).toContain('744-745');
+    expect(byId['safe-cleanup'].isTrash).toBe(true);
+    expect(byId['safe-cleanup'].query).toContain('@3mov');
+
+    // Every emitted recipe passes strict PoGO search validation with 0 errors and 0 warnings
+    for (const recipe of recipes) {
+      const check = validateSearchString(recipe.query, { isTrashContext: recipe.isTrash });
+      expect(check.valid).toBe(true);
+      expect(check.errors).toEqual([]);
+      expect(check.warnings).toEqual([]);
+    }
+
+    // Tropical Paradise also includes all 9 wild spawns (Slowpoke..Alolan Exeggutor)
+    const tropical = BUNDLED_UPCOMING_EVENTS_CACHE.events.find(
+      (e) => e.id === 'tropical-paradise-2026'
+    );
+    expect(tropical).toBeDefined();
+    const tropicalRecipes = buildUpcomingEventSearchStrings(tropical, {
+      primaryTag: 'Tropical 26',
+      referenceDate: '2026-11-28',
+    });
+    const tropicalFeatured = tropicalRecipes.find((r) => r.id === 'featured-species');
+    expect(tropicalFeatured).toBeDefined();
+    for (const spawnId of [79, 90, 103, 143, 187, 270, 278, 285, 287]) {
+      expect(tropicalFeatured.speciesIds).toContain(spawnId);
+    }
+  });
 });
+

@@ -565,14 +565,142 @@ function sanitizeSpecialResearchList(rawList) {
   return out;
 }
 
+function hasClassToken(attrText, token) {
+  if (!attrText) return false;
+  const classRe = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+  const match = classRe.exec(attrText);
+  if (!match) return false;
+  const rawClasses = (match[1] ?? match[2] ?? match[3] ?? '').toLowerCase();
+  return rawClasses.split(/\s+/).includes(token.toLowerCase());
+}
+
+function hasIdToken(attrText, targetId) {
+  if (!attrText) return false;
+  const idRe = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+  const match = idRe.exec(attrText);
+  if (!match) return false;
+  const value = (match[1] ?? match[2] ?? match[3] ?? '').trim().toLowerCase();
+  return value === targetId.toLowerCase();
+}
+
+/**
+ * Guaranteed linear O(N) extractor for Pokémon listed in a LeekDuck event page's
+ * `<h2 id="spawns" class="event-section-header spawns">` section.
+ * Captures all `<li class="pkmn-list-item">` entries across wild/rare/timed spawn lists
+ * up to the next major `event-section-header` (e.g. Raids, Eggs, Research), returning
+ * deduplicated `{ name, canBeShiny }` entries with zero HTML tags or image URLs.
+ */
+export function extractSpawnsFromEventHtml(html) {
+  if (typeof html !== 'string' || html.length === 0) return [];
+  const lower = html.toLowerCase();
+
+  // 1. Locate `<h2 ... id="spawns" ...> ... </h2>`
+  let searchPos = 0;
+  let sectionStart = -1;
+  while (searchPos < lower.length) {
+    const h2Start = lower.indexOf('<h2', searchPos);
+    if (h2Start === -1) break;
+    const h2OpenEnd = lower.indexOf('>', h2Start + 3);
+    if (h2OpenEnd === -1) break;
+    const attrs = html.slice(h2Start + 3, h2OpenEnd);
+    if (hasIdToken(attrs, 'spawns')) {
+      const h2Close = lower.indexOf('</h2>', h2OpenEnd + 1);
+      sectionStart = h2Close === -1 ? h2OpenEnd + 1 : h2Close + 5;
+      break;
+    }
+    searchPos = h2OpenEnd + 1;
+  }
+
+  if (sectionStart === -1) return [];
+
+  // 2. Locate end of #spawns section (next major `<h2 ... class="...event-section-header...">` or `</article>`)
+  let sectionEnd = html.length;
+  let scanPos = sectionStart;
+  while (scanPos < lower.length) {
+    const nextH2 = lower.indexOf('<h2', scanPos);
+    if (nextH2 === -1) break;
+    const nextH2End = lower.indexOf('>', nextH2 + 3);
+    if (nextH2End === -1) break;
+    const attrs = html.slice(nextH2 + 3, nextH2End);
+    if (hasClassToken(attrs, 'event-section-header')) {
+      sectionEnd = nextH2;
+      break;
+    }
+    scanPos = nextH2End + 1;
+  }
+
+  const articleEnd = lower.indexOf('</article>', sectionStart);
+  if (articleEnd !== -1 && articleEnd < sectionEnd) {
+    sectionEnd = articleEnd;
+  }
+
+  const sectionHtml = html.slice(sectionStart, sectionEnd);
+  const sectionLower = lower.slice(sectionStart, sectionEnd);
+
+  // 3. Extract each `<li ... class="...pkmn-list-item...">...</li>` in O(N)
+  const rawSpawns = [];
+  let liPos = 0;
+  while (liPos < sectionLower.length) {
+    const liStart = sectionLower.indexOf('<li', liPos);
+    if (liStart === -1) break;
+    const liOpenEnd = sectionLower.indexOf('>', liStart + 3);
+    if (liOpenEnd === -1) break;
+    const liAttrs = sectionHtml.slice(liStart + 3, liOpenEnd);
+    const liClose = sectionLower.indexOf('</li>', liOpenEnd + 1);
+    const itemEnd = liClose === -1 ? sectionLower.length : liClose;
+    liPos = liClose === -1 ? sectionLower.length : liClose + 5;
+
+    if (!hasClassToken(liAttrs, 'pkmn-list-item')) continue;
+
+    const itemHtml = sectionHtml.slice(liOpenEnd + 1, itemEnd);
+    const itemLower = sectionLower.slice(liOpenEnd + 1, itemEnd);
+
+    // Find `<div ... class="...pkmn-name...">...</div>`
+    let divPos = 0;
+    let rawName = '';
+    while (divPos < itemLower.length) {
+      const divStart = itemLower.indexOf('<div', divPos);
+      if (divStart === -1) break;
+      const divOpenEnd = itemLower.indexOf('>', divStart + 4);
+      if (divOpenEnd === -1) break;
+      const divAttrs = itemHtml.slice(divStart + 4, divOpenEnd);
+      if (hasClassToken(divAttrs, 'pkmn-name')) {
+        const divClose = itemLower.indexOf('</div>', divOpenEnd + 1);
+        rawName = itemHtml.slice(divOpenEnd + 1, divClose === -1 ? itemHtml.length : divClose);
+        break;
+      }
+      divPos = divOpenEnd + 1;
+    }
+
+    const name = stripHtmlSafe(rawName);
+    if (!name) continue;
+
+    const canBeShiny =
+      itemLower.includes('pokemon-cutout-shiny') ||
+      itemLower.includes('shiny-icon') ||
+      itemLower.includes('can be shiny');
+
+    rawSpawns.push({ name, canBeShiny });
+  }
+
+  return sanitizeNamedShinyList(rawSpawns);
+}
+
 function sanitizeExtraData(rawExtra) {
   if (!isPlainObject(rawExtra)) return {};
   const extra = {};
 
-  if (isPlainObject(rawExtra.generic)) {
+  if (isPlainObject(rawExtra.generic) || Array.isArray(rawExtra.spawns)) {
+    const rawGenericSpawns = Array.isArray(rawExtra.generic?.spawns)
+      ? rawExtra.generic.spawns
+      : Array.isArray(rawExtra.spawns)
+        ? rawExtra.spawns
+        : [];
+    const spawns = sanitizeNamedShinyList(rawGenericSpawns);
     extra.generic = {
-      hasSpawns: Boolean(rawExtra.generic.hasSpawns),
-      hasFieldResearchTasks: Boolean(rawExtra.generic.hasFieldResearchTasks),
+      hasSpawns: Boolean(rawExtra.generic?.hasSpawns) || spawns.length > 0,
+      hasFieldResearchTasks: Boolean(rawExtra.generic?.hasFieldResearchTasks),
+      ...(spawns.length > 0 ? { spawns } : {}),
     };
   }
 
@@ -1096,6 +1224,101 @@ export async function fetchLiveEventsFeeds(options = {}) {
   };
 }
 
+function isAllowedLeekDuckEventUrl(rawLink) {
+  const safe = sanitizeEventLink(rawLink);
+  if (!safe) return null;
+  try {
+    const parsed = new URL(safe);
+    if (parsed.protocol !== 'https:') return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'leekduck.com' && host !== 'www.leekduck.com') return null;
+    return safe;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Best-effort build-time enrichment: fetches LeekDuck event pages for events flagged with
+ * `extraData.generic.hasSpawns === true` (excluding Spotlight Hours and Community Days that
+ * already carry structured spawn arrays) and attaches sanitized `extraData.generic.spawns`.
+ * Non-fatal: any individual page error degrades gracefully with a warning.
+ */
+export async function enrichEventsWithLeekDuckSpawns(rawEvents, options = {}) {
+  if (!Array.isArray(rawEvents)) {
+    return { events: [], enrichedCount: 0, warnings: [] };
+  }
+
+  const {
+    fetchImpl = fetch,
+    retries = 2,
+    baseDelayMs = 300,
+    timeoutMs = 15000,
+    concurrency = 4,
+  } = options;
+
+  const warnings = [];
+  let enrichedCount = 0;
+  const output = [...rawEvents];
+
+  const candidateIndices = [];
+  for (let i = 0; i < output.length; i++) {
+    const ev = output[i];
+    if (!isPlainObject(ev)) continue;
+    const extra = isPlainObject(ev.extraData) ? ev.extraData : null;
+    if (!extra?.generic?.hasSpawns) continue;
+    if (Array.isArray(extra.generic.spawns) && extra.generic.spawns.length > 0) continue;
+    if (Array.isArray(extra.communityday?.spawns) && extra.communityday.spawns.length > 0) continue;
+    if (String(ev.eventType || '').trim().toLowerCase() === 'pokemon-spotlight-hour') continue;
+    const safeUrl = isAllowedLeekDuckEventUrl(ev.link);
+    if (!safeUrl) continue;
+    candidateIndices.push({ index: i, url: safeUrl, eventID: ev.eventID || `event-${i}` });
+  }
+
+  const batchSize = Math.max(1, Math.min(Number(concurrency) || 4, 8));
+  for (let start = 0; start < candidateIndices.length; start += batchSize) {
+    const batch = candidateIndices.slice(start, start + batchSize);
+    await Promise.all(
+      batch.map(async ({ index, url, eventID }) => {
+        try {
+          const response = await fetchWithRetry(url, {
+            fetchImpl,
+            retries,
+            baseDelayMs,
+            timeoutMs,
+          });
+          if (!response || typeof response.text !== 'function') {
+            return;
+          }
+          const html = await response.text();
+          const spawns = extractSpawnsFromEventHtml(html);
+          if (spawns.length === 0) return;
+
+          const orig = output[index];
+          const origExtra = isPlainObject(orig.extraData) ? orig.extraData : {};
+          const origGeneric = isPlainObject(origExtra.generic) ? origExtra.generic : {};
+          output[index] = {
+            ...orig,
+            extraData: {
+              ...origExtra,
+              generic: {
+                ...origGeneric,
+                hasSpawns: true,
+                spawns,
+              },
+            },
+          };
+          enrichedCount += 1;
+        } catch (err) {
+          warnings.push(`Spawn enrichment skipped for "${eventID}" (${err.message})`);
+        }
+      })
+    );
+  }
+
+  return { events: output, enrichedCount, warnings };
+}
+
 export async function runFetchEvents(options = {}) {
   const {
     outputPath = path.join(__dirname, '../src/data/live_events_snapshot.json'),
@@ -1106,6 +1329,7 @@ export async function runFetchEvents(options = {}) {
     endpoints = SCRAPEDUCK_ENDPOINTS,
     generatedAt = new Date().toISOString(),
     source = LIVE_EVENTS_SOURCE_LABEL,
+    enrichSpawns = true,
   } = options;
 
   console.log(`Fetching ScrapedDuck live event feeds from ${SCRAPEDUCK_BASE_URL}...`);
@@ -1121,15 +1345,31 @@ export async function runFetchEvents(options = {}) {
     console.warn(`Warning: ${warning}`);
   }
 
-  const snapshot = buildLiveEventsSnapshot(feeds, { generatedAt, source });
+  let events = feeds.events;
+  let enrichedSpawnsCount = 0;
+  if (enrichSpawns) {
+    const enriched = await enrichEventsWithLeekDuckSpawns(events, {
+      fetchImpl,
+      retries: Math.min(retries, 2),
+      baseDelayMs,
+      timeoutMs,
+    });
+    events = enriched.events;
+    enrichedSpawnsCount = enriched.enrichedCount;
+    for (const warning of enriched.warnings) {
+      console.warn(`Warning: ${warning}`);
+    }
+  }
+
+  const snapshot = buildLiveEventsSnapshot({ ...feeds, events }, { generatedAt, source });
   writeJsonAtomically(outputPath, snapshot, validateLiveEventsSnapshot);
 
   const bytes = fs.statSync(outputPath).size;
   console.log(
     `Saved live events snapshot to ${outputPath} (${(bytes / 1024).toFixed(1)} KB; ` +
-      `events=${snapshot.events.length}, raids=${snapshot.raids.length}, ` +
-      `research=${snapshot.research.length}, eggs=${snapshot.eggs.length}, ` +
-      `rocketLineups=${snapshot.rocketLineups.length})`
+      `events=${snapshot.events.length}, enrichedSpawns=${enrichedSpawnsCount}, ` +
+      `raids=${snapshot.raids.length}, research=${snapshot.research.length}, ` +
+      `eggs=${snapshot.eggs.length}, rocketLineups=${snapshot.rocketLineups.length})`
   );
 
   return snapshot;

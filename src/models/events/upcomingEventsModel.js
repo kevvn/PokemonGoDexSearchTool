@@ -1871,6 +1871,24 @@ function assembleFeaturedPokemon(rawEvent, eventType, eventName, pokedex, nameMa
     }
   }
 
+  // 4b. Generic event Spawns section (enriched from LeekDuck #spawns or supplied via extraData.spawns)
+  const genericSpawns = Array.isArray(extra.generic?.spawns)
+    ? extra.generic.spawns
+    : Array.isArray(extra.spawns)
+      ? extra.spawns
+      : [];
+  for (const sp of genericSpawns) {
+    const rawName = isPlainObject(sp) ? sp.name : sp;
+    const clean = stripHtmlSafe(rawName);
+    if (!clean) continue;
+    const res = resolveEventSpeciesName(clean, nameMap);
+    addCandidate(clean, {
+      canBeShiny: Boolean(isPlainObject(sp) ? sp.canBeShiny : false),
+      sourceBucket: 'spawns',
+      preResolved: res,
+    });
+  }
+
   // 5. Fallback to title extraction when extraData had no structured species pools
   if (byVariantKey.size === 0 && !TITLE_EXTRACTION_SKIP_TYPES.has(eventType)) {
     let titleBucket = 'title';
@@ -1975,6 +1993,22 @@ function matchRaidDetails(ev, companionRaids, nameMap) {
     .map(({ raid }) => raid);
 }
 
+const BUNDLED_GENERIC_SPAWNS_BY_ID = (() => {
+  const map = new Map();
+  const rawEvents = Array.isArray(bundledLiveEventsSnapshot?.events)
+    ? bundledLiveEventsSnapshot.events
+    : [];
+  for (const ev of rawEvents) {
+    if (!isPlainObject(ev)) continue;
+    const id = stripHtmlSafe(ev.eventID || ev.id);
+    const spawns = Array.isArray(ev.extraData?.generic?.spawns) ? ev.extraData.generic.spawns : [];
+    if (id && spawns.length > 0) {
+      map.set(id, spawns);
+    }
+  }
+  return map;
+})();
+
 /**
  * Normalizes a raw ScrapedDuck payload or snapshot object into a validated `UpcomingEventsCache`.
  */
@@ -2047,13 +2081,41 @@ export function normalizeUpcomingEventsPayload(
       eventType === 'go-pass' ||
       (durationDays !== null && durationDays > 21);
 
-    const extraData = isPlainObject(rawEvent.extraData) ? rawEvent.extraData : {};
+    const rawExtraData = isPlainObject(rawEvent.extraData) ? rawEvent.extraData : {};
+    const hasExplicitGenericSpawns =
+      (Array.isArray(rawExtraData.generic?.spawns) && rawExtraData.generic.spawns.length > 0) ||
+      (Array.isArray(rawExtraData.spawns) && rawExtraData.spawns.length > 0);
+    const hasStructuredWildPool =
+      (Array.isArray(rawExtraData.communityday?.spawns) &&
+        rawExtraData.communityday.spawns.length > 0) ||
+      (isPlainObject(rawExtraData.spotlight) &&
+        (Boolean(rawExtraData.spotlight.name) ||
+          (Array.isArray(rawExtraData.spotlight.list) && rawExtraData.spotlight.list.length > 0)));
+    const bundledGenericSpawns =
+      !hasExplicitGenericSpawns &&
+      !hasStructuredWildPool &&
+      Boolean(rawExtraData.generic?.hasSpawns) &&
+      BUNDLED_GENERIC_SPAWNS_BY_ID.has(id)
+        ? BUNDLED_GENERIC_SPAWNS_BY_ID.get(id)
+        : null;
+    const extraData = bundledGenericSpawns
+      ? {
+          ...rawExtraData,
+          generic: {
+            ...(isPlainObject(rawExtraData.generic) ? rawExtraData.generic : {}),
+            hasSpawns: true,
+            spawns: bundledGenericSpawns,
+          },
+        }
+      : rawExtraData;
+    const effectiveRawEvent = bundledGenericSpawns ? { ...rawEvent, extraData } : rawEvent;
+
     const bonuses = extractBonuses(extraData);
     const bonusDisclaimers = extractBonusDisclaimers(extraData);
     const promocodes = extractPromoCodes(extraData);
 
     const featuredPokemon = assembleFeaturedPokemon(
-      rawEvent,
+      effectiveRawEvent,
       eventType,
       name,
       pokedex,
@@ -2077,6 +2139,8 @@ export function normalizeUpcomingEventsPayload(
     const { isInPerson, inPersonCity } = detectInPersonAndCity(eventType, name);
     const hasSpawns =
       Boolean(extraData?.generic?.hasSpawns) ||
+      (Array.isArray(extraData?.generic?.spawns) && extraData.generic.spawns.length > 0) ||
+      (Array.isArray(extraData?.spawns) && extraData.spawns.length > 0) ||
       featuredPokemon.some((p) => p.sourceBucket === 'spawns' || p.sourceBucket === 'spotlight');
     const hasFieldResearch =
       Boolean(extraData?.generic?.hasFieldResearchTasks) ||

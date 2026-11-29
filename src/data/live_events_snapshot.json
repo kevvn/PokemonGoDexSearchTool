@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T20:33:42.606Z",
+  "generatedAt": "2026-11-29T05:48:48.420Z",
   "source": "ScrapedDuck / LeekDuck.com",
   "events": [
     {
@@ -70,7 +70,37 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Clefairy",
+              "canBeShiny": true
+            },
+            {
+              "name": "Jigglypuff",
+              "canBeShiny": true
+            },
+            {
+              "name": "Staryu",
+              "canBeShiny": true
+            },
+            {
+              "name": "Chimecho",
+              "canBeShiny": true
+            },
+            {
+              "name": "Munna",
+              "canBeShiny": true
+            },
+            {
+              "name": "Elgyem",
+              "canBeShiny": true
+            },
+            {
+              "name": "Rockruff",
+              "canBeShiny": true
+            }
+          ]
         }
       }
     },
@@ -290,7 +320,45 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Slowpoke",
+              "canBeShiny": true
+            },
+            {
+              "name": "Shellder",
+              "canBeShiny": true
+            },
+            {
+              "name": "Wingull",
+              "canBeShiny": true
+            },
+            {
+              "name": "Slakoth",
+              "canBeShiny": true
+            },
+            {
+              "name": "Snorlax",
+              "canBeShiny": true
+            },
+            {
+              "name": "Hoppip",
+              "canBeShiny": true
+            },
+            {
+              "name": "Lotad",
+              "canBeShiny": true
+            },
+            {
+              "name": "Shroomish",
+              "canBeShiny": true
+            },
+            {
+              "name": "Alolan Exeggutor",
+              "canBeShiny": true
+            }
+          ]
         }
       }
     },
@@ -646,7 +714,29 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Charmander",
+              "canBeShiny": true
+            },
+            {
+              "name": "Starly",
+              "canBeShiny": true
+            },
+            {
+              "name": "Grookey",
+              "canBeShiny": true
+            },
+            {
+              "name": "Absol",
+              "canBeShiny": true
+            },
+            {
+              "name": "Gible",
+              "canBeShiny": true
+            }
+          ]
         }
       }
     },
@@ -814,7 +904,13 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Minior (Meteor Form)",
+              "canBeShiny": false
+            }
+          ]
         }
       }
     },
@@ -1688,7 +1784,13 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Minior (Meteor Form)",
+              "canBeShiny": false
+            }
+          ]
         }
       }
     },
@@ -1703,7 +1805,13 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Minior (Meteor Form)",
+              "canBeShiny": false
+            }
+          ]
         }
       }
     },
@@ -1718,7 +1826,13 @@
       "extraData": {
         "generic": {
           "hasSpawns": true,
-          "hasFieldResearchTasks": false
+          "hasFieldResearchTasks": false,
+          "spawns": [
+            {
+              "name": "Minior (Meteor Form)",
+              "canBeShiny": false
+            }
+          ]
         }
       }
     }

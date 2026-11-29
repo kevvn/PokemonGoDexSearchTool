@@ -44,6 +44,8 @@ import {
   sanitizeRaidEntries,
   sanitizeEggEntries,
   sanitizeRocketLineups,
+  extractSpawnsFromEventHtml,
+  enrichEventsWithLeekDuckSpawns,
   buildLiveEventsSnapshot,
   validateLiveEventsSnapshot,
   fetchLiveEventsFeeds,
@@ -908,4 +910,151 @@ describe('fetch_events.js pure sanitization, validation & resilience helpers', (
     expect(tampered.errors.some((e) => e.includes('eggs[0].name'))).toBe(true);
     expect(tampered.errors.some((e) => e.includes('rocketLineups[0].title'))).toBe(true);
   });
+
+  it('extracts Spawns-section Pokémon across multiple wild lists without leaking Raids/Eggs or raw HTML', () => {
+    const sampleHtml = `
+      <article>
+        <h2 id="features" class="event-section-header features">Features</h2>
+        <ul class="pkmn-list-flex"><li class="pkmn-list-item"><div class="pkmn-name">Espeon</div></li></ul>
+        <h2 id="spawns" class="event-section-header spawns">Spawns <img src="https://cdn.leekduck.com/wild.png" /></h2>
+        <p>Wild spawns:</p>
+        <ul class="pkmn-list-flex">
+          <li class="pkmn-list-item">
+            <div class="pkmn-list-img"><img src="https://cdn.leekduck.com/035.png" /><span class="pokemon-cutout-shiny" aria-label="Can be Shiny"></span></div>
+            <div class="pkmn-name">Clefairy</div>
+          </li>
+          <li class="pkmn-list-item">
+            <div class="pkmn-list-img"><img src="https://cdn.leekduck.com/083.png" /></div>
+            <div class="pkmn-name">Farfetch&#39;d &amp; <b>Flab&eacute;b&eacute;</b></div>
+          </li>
+        </ul>
+        <h3 id="later-rotation">Later rotation</h3>
+        <ul class="pkmn-list-flex">
+          <li class="pkmn-list-item">
+            <div class="pkmn-list-img"><img class="shiny-icon" src="https://cdn.leekduck.com/shiny.png" /></div>
+            <div class="pkmn-name">Rockruff</div>
+          </li>
+          <li class="pkmn-list-item">
+            <div class="pkmn-name">clefairy</div>
+          </li>
+        </ul>
+        <h2 id="raids" class="event-section-header raids">Raids</h2>
+        <ul class="pkmn-list-flex"><li class="pkmn-list-item"><div class="pkmn-name">Darkrai</div></li></ul>
+      </article>
+    `;
+
+    const spawns = extractSpawnsFromEventHtml(sampleHtml);
+    expect(spawns).toEqual([
+      { name: 'Clefairy', canBeShiny: true },
+      { name: "Farfetch'd & Flabébé", canBeShiny: false },
+      { name: 'Rockruff', canBeShiny: true },
+    ]);
+    // Must not leak Features ("Espeon") or Raids ("Darkrai") or any cdn.leekduck.com URLs
+    expect(spawns.some((s) => s.name === 'Espeon' || s.name === 'Darkrai')).toBe(false);
+    expect(JSON.stringify(spawns)).not.toContain('cdn.leekduck.com');
+  });
+
+  it('enrichEventsWithLeekDuckSpawns enriches hasSpawns generic events, guards hosts, and degrades gracefully on errors', async () => {
+    const requestedUrls = [];
+    const mockFetch = async (url) => {
+      requestedUrls.push(url);
+      if (url === 'https://leekduck.com/events/ok-event/') {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            '<h2 id="spawns" class="event-section-header spawns">Spawns</h2>' +
+            '<ul class="pkmn-list-flex"><li class="pkmn-list-item">' +
+            '<span class="pokemon-cutout-shiny"></span><div class="pkmn-name">Staryu</div></li></ul>' +
+            '<h2 id="raids" class="event-section-header raids">Raids</h2>',
+        };
+      }
+      return { ok: false, status: 503, statusText: 'Service Unavailable' };
+    };
+
+    const rawEvents = [
+      {
+        eventID: 'ok-event',
+        name: 'OK Generic Event',
+        eventType: 'event',
+        link: 'https://leekduck.com/events/ok-event/',
+        extraData: { generic: { hasSpawns: true, hasFieldResearchTasks: false } },
+      },
+      {
+        eventID: 'failing-event',
+        name: 'Failing Generic Event',
+        eventType: 'event',
+        link: 'https://leekduck.com/events/failing-event/',
+        extraData: { generic: { hasSpawns: true, hasFieldResearchTasks: false } },
+      },
+      {
+        eventID: 'untrusted-host',
+        name: 'Untrusted Host Event',
+        eventType: 'event',
+        link: 'https://evil.example.com/events/ssrf/',
+        extraData: { generic: { hasSpawns: true, hasFieldResearchTasks: false } },
+      },
+      {
+        eventID: 'spotlight-skip',
+        name: 'Wimpod Spotlight Hour',
+        eventType: 'pokemon-spotlight-hour',
+        link: 'https://leekduck.com/events/wimpod-spotlight/',
+        extraData: {
+          generic: { hasSpawns: true, hasFieldResearchTasks: false },
+          spotlight: { name: 'Wimpod', canBeShiny: true, bonus: '2x Candy', list: [] },
+        },
+      },
+    ];
+
+    const result = await enrichEventsWithLeekDuckSpawns(rawEvents, {
+      fetchImpl: mockFetch,
+      retries: 0,
+      baseDelayMs: 1,
+    });
+
+    expect(requestedUrls).toEqual([
+      'https://leekduck.com/events/ok-event/',
+      'https://leekduck.com/events/failing-event/',
+    ]);
+    expect(result.enrichedCount).toBe(1);
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toMatch(/failing-event/);
+    expect(result.events[0].extraData.generic.spawns).toEqual([
+      { name: 'Staryu', canBeShiny: true },
+    ]);
+
+    const snap = buildLiveEventsSnapshot({ events: result.events });
+    expect(validateLiveEventsSnapshot(snap)).toEqual({ valid: true, errors: [] });
+    expect(snap.events[0].extraData.generic.spawns).toEqual([{ name: 'Staryu', canBeShiny: true }]);
+  });
+
+  it('committed live_events_snapshot.json populates generic.spawns for active/upcoming generic wild-spawn events', () => {
+    const twilight = liveEventsSnapshot.events.find((e) => e.eventID === 'twilight-wishes-2026');
+    expect(twilight?.extraData?.generic?.spawns?.map((s) => s.name)).toEqual(
+      expect.arrayContaining(['Clefairy', 'Jigglypuff', 'Staryu', 'Chimecho', 'Munna', 'Elgyem', 'Rockruff'])
+    );
+
+    const tropical = liveEventsSnapshot.events.find((e) => e.eventID === 'tropical-paradise-2026');
+    expect(tropical?.extraData?.generic?.spawns?.map((s) => s.name)).toEqual(
+      expect.arrayContaining([
+        'Slowpoke',
+        'Shellder',
+        'Wingull',
+        'Slakoth',
+        'Snorlax',
+        'Hoppip',
+        'Lotad',
+        'Shroomish',
+        'Alolan Exeggutor',
+      ])
+    );
+
+    const champions = liveEventsSnapshot.events.find(
+      (e) => e.eventID === 'pokemon-champions-celebration-event-2026'
+    );
+    expect(champions?.extraData?.generic?.spawns?.map((s) => s.name)).toEqual(
+      expect.arrayContaining(['Charmander', 'Starly', 'Grookey', 'Absol', 'Gible'])
+    );
+  });
 });
+
