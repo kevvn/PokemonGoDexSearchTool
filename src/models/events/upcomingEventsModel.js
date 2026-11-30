@@ -2372,6 +2372,11 @@ export function hydrateStoredUpcomingEvents(rawInput) {
     if (!isValidUpcomingEventsCache(parsed)) {
       return BUNDLED_UPCOMING_EVENTS_CACHE;
     }
+    const bundledMs = Date.parse(BUNDLED_UPCOMING_EVENTS_CACHE.syncedAt);
+    const storedMs = Date.parse(parsed.syncedAt);
+    if (Number.isFinite(bundledMs) && Number.isFinite(storedMs) && bundledMs > storedMs) {
+      return BUNDLED_UPCOMING_EVENTS_CACHE;
+    }
     return parsed;
   } catch {
     return BUNDLED_UPCOMING_EVENTS_CACHE;

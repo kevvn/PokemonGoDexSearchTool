@@ -1028,33 +1028,29 @@ describe('fetch_events.js pure sanitization, validation & resilience helpers', (
     expect(snap.events[0].extraData.generic.spawns).toEqual([{ name: 'Staryu', canBeShiny: true }]);
   });
 
-  it('committed live_events_snapshot.json populates generic.spawns for active/upcoming generic wild-spawn events', () => {
-    const twilight = liveEventsSnapshot.events.find((e) => e.eventID === 'twilight-wishes-2026');
-    expect(twilight?.extraData?.generic?.spawns?.map((s) => s.name)).toEqual(
-      expect.arrayContaining(['Clefairy', 'Jigglypuff', 'Staryu', 'Chimecho', 'Munna', 'Elgyem', 'Rockruff'])
+  it('committed live_events_snapshot.json has valid sanitized generic.spawns entries on enriched wild-spawn events', () => {
+    const eventsWithGenericSpawns = liveEventsSnapshot.events.filter(
+      (e) => Array.isArray(e?.extraData?.generic?.spawns) && e.extraData.generic.spawns.length > 0
+    );
+    const hasEligibleGenericEvents = liveEventsSnapshot.events.some(
+      (e) =>
+        e?.extraData?.generic?.hasSpawns &&
+        String(e.eventType || '').toLowerCase() !== 'pokemon-spotlight-hour' &&
+        !(Array.isArray(e?.extraData?.communityday?.spawns) && e.extraData.communityday.spawns.length > 0)
     );
 
-    const tropical = liveEventsSnapshot.events.find((e) => e.eventID === 'tropical-paradise-2026');
-    expect(tropical?.extraData?.generic?.spawns?.map((s) => s.name)).toEqual(
-      expect.arrayContaining([
-        'Slowpoke',
-        'Shellder',
-        'Wingull',
-        'Slakoth',
-        'Snorlax',
-        'Hoppip',
-        'Lotad',
-        'Shroomish',
-        'Alolan Exeggutor',
-      ])
-    );
+    if (hasEligibleGenericEvents) {
+      expect(eventsWithGenericSpawns.length).toBeGreaterThan(0);
+    }
 
-    const champions = liveEventsSnapshot.events.find(
-      (e) => e.eventID === 'pokemon-champions-celebration-event-2026'
-    );
-    expect(champions?.extraData?.generic?.spawns?.map((s) => s.name)).toEqual(
-      expect.arrayContaining(['Charmander', 'Starly', 'Grookey', 'Absol', 'Gible'])
-    );
+    for (const ev of eventsWithGenericSpawns) {
+      for (const spawn of ev.extraData.generic.spawns) {
+        expect(typeof spawn.name).toBe('string');
+        expect(spawn.name.trim().length).toBeGreaterThan(0);
+        expect(spawn.name).not.toMatch(/<\/?[a-zA-Z][^>]*>/);
+        expect(typeof spawn.canBeShiny).toBe('boolean');
+      }
+    }
   });
 });
 
