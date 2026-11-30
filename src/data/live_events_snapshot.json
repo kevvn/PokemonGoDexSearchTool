@@ -1,57 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T05:48:48.420Z",
+  "generatedAt": "2026-11-30T18:43:00.692Z",
   "source": "ScrapedDuck / LeekDuck.com",
   "events": [
-    {
-      "eventID": "raidhour20261125",
-      "name": "Deoxys (Normal, Defense, Attack, and Speed Formes) Raid Hour",
-      "eventType": "raid-hour",
-      "heading": "Raid Hour",
-      "link": "https://leekduck.com/events/raidhour20261125/",
-      "start": null,
-      "end": null,
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "pokemonspotlighthour2026-11-26",
-      "name": "Noibat Spotlight Hour",
-      "eventType": "pokemon-spotlight-hour",
-      "heading": "Pokémon Spotlight Hour",
-      "link": "https://leekduck.com/events/pokemonspotlighthour2026-11-26/",
-      "start": "2026-11-26T18:00:00.000",
-      "end": "2026-11-26T19:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": true,
-          "hasFieldResearchTasks": false
-        },
-        "spotlight": {
-          "name": "Noibat",
-          "canBeShiny": true,
-          "bonus": "2× Catch Candy",
-          "list": [
-            {
-              "name": "Noibat",
-              "canBeShiny": true
-            }
-          ]
-        }
-      }
-    },
     {
       "eventID": "clefable-super-mega-raid-day-2026",
       "name": "Clefable Super Mega Raid Day",
       "eventType": "raid-day",
       "heading": "Raid Day",
       "link": "https://leekduck.com/events/clefable-super-mega-raid-day-2026/",
-      "start": "2026-11-28T14:00:00.000",
-      "end": "2026-11-28T17:00:00.000",
+      "start": null,
+      "end": null,
       "extraData": {
         "generic": {
           "hasSpawns": false,
