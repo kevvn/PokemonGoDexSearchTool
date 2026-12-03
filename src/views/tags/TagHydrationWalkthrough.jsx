@@ -188,7 +188,7 @@ function TagHydrationWalkthrough({
                                 disabled={!step.enabled}
                                 onChange={() => onToggleCheckedTag(step.tagId)}
                                 aria-label={`Mark ${step.tagName} hydrated`}
-                                className="h-4 w-4 rounded border-[#0d7da8]/40 text-[#2b9e66] focus:ring-[#0d7da8] cursor-pointer disabled:cursor-not-allowed"
+                                className="h-4 w-4 rounded border-[#0d7da8]/40 text-[#1d7a4d] focus:ring-[#0d7da8] cursor-pointer disabled:cursor-not-allowed"
                               />
                               <span className="font-mono text-[11px] font-extrabold text-[#0b698e] w-6 shrink-0">
                                 {String(step.stepNumber).padStart(2, '0')}.

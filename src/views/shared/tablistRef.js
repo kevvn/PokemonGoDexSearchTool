@@ -1,6 +1,5 @@
 /**
  * Shared React 19 ref cleanup helpers for sticky pill tablists and `hidden="until-found"` panels.
- * Replaces duplicated DOM observer / `beforematch` logic across EventsHubView and TradesHubView.
  */
 
 export function attachBeforeMatch(panel, onMatch) {

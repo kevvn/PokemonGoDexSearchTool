@@ -92,6 +92,7 @@ export const AgeOptionsDialog = React.memo(function AgeOptionsDialog({
 
         <form method="dialog" className="pt-2">
           <button
+            type="submit"
             value="done"
             className="w-full py-2.5 pogo-pill-active text-xs uppercase cursor-pointer"
           >

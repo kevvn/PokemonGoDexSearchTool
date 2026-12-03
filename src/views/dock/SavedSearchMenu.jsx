@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useSavedSearchesController } from '../../controllers/useSavedSearchesController';
+import { createEscapeDismissRef } from '../shared/dialogRef';
 import { PogoCloseButton } from '../shared/PogoDesignSystem';
 
 function SavedSearchMenu({ currentSearch, onSelect, onClose }) {
@@ -15,6 +16,11 @@ function SavedSearchMenu({ currentSearch, onSelect, onClose }) {
     triggerImportPicker,
     handleImportFile,
   } = useSavedSearchesController({ currentSearch });
+
+  const attachEscapeRef = useMemo(
+    () => createEscapeDismissRef(true, onClose),
+    [onClose]
+  );
 
   const renderedList = useMemo(
     () => (
@@ -56,7 +62,7 @@ function SavedSearchMenu({ currentSearch, onSelect, onClose }) {
               <button
                 type="button"
                 onClick={(e) => handleDelete(search.id, e)}
-                className="compact-inline-chip shrink-0 text-[#396d82] hover:text-rose-600 p-1.5 rounded-full hover:bg-rose-50 transition-colors cursor-pointer"
+                className="compact-inline-chip shrink-0 text-[#396d82] hover:text-rose-700 p-1.5 rounded-full hover:bg-rose-50 transition-colors cursor-pointer"
                 title="Delete Saved Search"
                 aria-label={`Delete saved search ${search.name}`}
               >
@@ -87,14 +93,17 @@ function SavedSearchMenu({ currentSearch, onSelect, onClose }) {
   return (
     <>
       {/* Full-viewport Backdrop (visible blur on mobile, transparent click-outside catcher on desktop) */}
-      <div
-        className="fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs sm:bg-transparent sm:backdrop-blur-none z-40"
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close saved searches menu"
+        className="pogo-backdrop-btn fixed inset-0 bg-[#08344a]/45 backdrop-blur-xs sm:bg-transparent sm:backdrop-blur-none z-40 border-0 p-0 appearance-none"
         onClick={onClose}
-        aria-hidden="true"
       />
 
       {/* Frosted Ice-White Popover Card */}
       <div
+        ref={attachEscapeRef}
         role="dialog"
         aria-label="Saved searches"
         className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] left-0 right-0 mx-4 sm:mx-0 sm:absolute sm:bottom-full sm:right-0 sm:left-auto sm:mb-3 sm:w-96 max-h-[calc(100dvh-7rem)] overflow-y-auto pogo-summary-card p-4 sm:p-5 z-50 shadow-2xl text-[#123c4d]"

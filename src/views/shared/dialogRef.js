@@ -1,9 +1,8 @@
 /**
- * Shared React 19 ref-cleanup helper for native `<dialog>` elements (`mwg: dialog`):
+ * Shared React 19 ref-cleanup helpers for native `<dialog>` elements and dismissible overlays:
  * - Reads & resets `dialog.returnValue = ''` on `close` so stale return values never leak.
- * - Attaches pointer bounding-rect light-dismiss fallback only when `closedBy` is unsupported,
+ * - Attaches pointer bounding-rect light-dismiss fallback when `closedBy` is unsupported,
  *   guarding `e.target === dialog` and resetting state on `pointerup` / `pointercancel`.
- * - Returns a cleanup function so zero `useEffect` is required.
  */
 export function createDialogRefHandler(dialogRefObj, onClose) {
   return (dialog) => {
@@ -65,5 +64,23 @@ export function createDialogRefHandler(dialogRefObj, onClose) {
         dialogRefObj.current = null;
       }
     };
+  };
+}
+
+/**
+ * React 19 ref-cleanup helper that dismisses an open drawer or popover on Escape.
+ */
+export function createEscapeDismissRef(active, onDismiss) {
+  return (node) => {
+    if (!node || !active || typeof window === 'undefined') return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      if (typeof document !== 'undefined' && document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onDismiss?.();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   };
 }

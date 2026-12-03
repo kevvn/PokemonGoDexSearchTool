@@ -234,7 +234,7 @@ function UpcomingEventsPanel({
           })}
         </div>
 
-        {/* Search Input (text-base >= 16px on mobile to prevent iOS Safari zoom) */}
+        {/* Search Input */}
         <PogoSearchInput
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}

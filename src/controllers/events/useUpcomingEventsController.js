@@ -187,7 +187,6 @@ export function useUpcomingEventsController(options = {}) {
     };
   }, []);
 
-  // Extract optional-chained properties before memoization for React Compiler compatibility.
   const cachedEvents = eventCache?.events;
   const rawCompanionFeeds = eventCache?.companionFeeds;
   const companionFeeds = rawCompanionFeeds || EMPTY_COMPANION_FEEDS;

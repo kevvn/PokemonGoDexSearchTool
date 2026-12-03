@@ -11,7 +11,13 @@ import {
 } from '../shared/PogoDesignSystem';
 import PokemonSprite from '../shared/PokemonSprite';
 
-const PokemonCard = React.memo(({ pokemon, selected, toggle, onSelectFamily, familyMode }) => {
+const PokemonCard = React.memo(function PokemonCard({
+  pokemon,
+  selected,
+  toggle,
+  onSelectFamily,
+  familyMode,
+}) {
   const hasMultiFamily = Array.isArray(pokemon.familyDexes) && pokemon.familyDexes.length > 1;
 
   const handleFamilyClick = (e) => {
@@ -37,7 +43,7 @@ const PokemonCard = React.memo(({ pokemon, selected, toggle, onSelectFamily, fam
         selected ? 'pogo-dex-tile-selected' : ''
       }`}
     >
-      {/* Stretched native button for tile selection (avoids nested interactive controls) */}
+      {/* Stretched native button for tile selection */}
       <button
         type="button"
         aria-pressed={selected}
@@ -52,7 +58,7 @@ const PokemonCard = React.memo(({ pokemon, selected, toggle, onSelectFamily, fam
             <span
               key={t}
               title={t}
-              className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-white border border-white/75 shadow-2xs bg-type-${t}`}
+              className={`w-4 h-4 rounded-full inline-flex items-center justify-center border border-white/75 shadow-2xs bg-type-${t}`}
             >
               <PogoTypeIcon type={t} className="w-2.5 h-2.5" />
             </span>
@@ -104,7 +110,7 @@ const PokemonCard = React.memo(({ pokemon, selected, toggle, onSelectFamily, fam
 });
 
 const RegionSection = React.memo(
-  ({
+  function RegionSection({
     region,
     pokemons,
     selectedIds,
@@ -115,7 +121,7 @@ const RegionSection = React.memo(
     onSelectFamily,
     familyMode,
     observeRegionRef,
-  }) => {
+  }) {
     const selectedCount = pokemons.filter((p) => selectedIds.has(p.id)).length;
     const totalCount = pokemons.length;
 
@@ -176,7 +182,7 @@ const RegionSection = React.memo(
 
 const META_TONE_CLASSES = {
   teal: 'bg-white/90 hover:bg-[#0d7da8] text-[#0b698e] hover:text-white border-[#0d7da8]/30',
-  amber: 'bg-amber-50/95 hover:bg-amber-500 text-amber-900 hover:text-white border-amber-300/80',
+  amber: 'bg-amber-50/95 hover:bg-amber-700 text-amber-900 hover:text-white border-amber-300/80',
   purple: 'bg-purple-50/95 hover:bg-[#7c52b5] text-[#5c3791] hover:text-white border-purple-300/80',
   rose: 'bg-rose-50/95 hover:bg-rose-600 text-rose-800 hover:text-white border-rose-300/80',
   emerald: 'bg-emerald-50/95 hover:bg-[#1d7a4d] text-emerald-900 hover:text-white border-emerald-300/80',
@@ -313,7 +319,7 @@ function PokemonGrid({
             </span>
             <div className="flex items-center gap-2">
               {activeMetaLabel && selectedIds.size > 0 && (
-                <span className="text-[11px] font-extrabold text-[#0d7da8]">
+                <span className="text-[11px] font-extrabold text-[#0b698e]">
                   Loaded: {activeMetaLabel} ({selectedIds.size})
                 </span>
               )}

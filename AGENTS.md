@@ -4,7 +4,7 @@ PokéSearch is an **offline-first React 19 PWA** built for one-handed mobile pla
 
 ## 1. Strict MVC & Layered Dependency Contract
 
-All application code lives under `src/` in five strictly acyclic layers (mechanically enforced by `src/architecture.test.js`):
+All application code lives under `src/` in five strictly acyclic layers (mechanically enforced as a first layer of review by `eslint.config.js` / `eslint/pokesearchPlugin.js` and verified by `src/architecture.test.js`):
 
 | Layer | Path | Allowed Imports | Forbidden Imports |
 | --- | --- | --- | --- |
@@ -16,12 +16,12 @@ All application code lives under `src/` in five strictly acyclic layers (mechani
 
 - **Acyclic model helpers**: `eventArchiveModel.js` imports `triageFunnelModel.js` (which imports `tagModel.js`). Keep shared pure date/age helpers (`calculateAgeSearchString`, `mergeAgeIntervals`, `formatIntervalToAgeToken`, `getTodayPlainDateString`) in `src/models/events/eventAgeUtils.js` so `tagHydration.js` and `eventArchiveModel.js` share them without a cycle. Controllers needing live event state (e.g., `useTagSystemController.js`) subscribe directly to `eventArchiveStore` via `useSyncExternalStore`.
 
-## 2. Zero `useEffect` / `useLayoutEffect` (ESLint-Enforced)
+## 2. First-Layer ESLint Review & Zero `useEffect` / `useLayoutEffect`
 
-`eslint.config.js` bans `useEffect` and `useLayoutEffect` from `'react'` via `no-restricted-imports`. Never bypass this rule. Use the sanctioned React 19 primitives:
+`eslint.config.js` (backed by `eslint-plugin-react`, `eslint-plugin-jsx-a11y` strict, `@eslint-community/eslint-plugin-eslint-comments`, and our local `eslint/pokesearchPlugin.js`) enforces our engineering contract on every lint run — including zero `useEffect`/`useLayoutEffect` (imports, member calls, destructuring), MVC boundaries, strict WCAG/WAI-ARIA accessibility, WCAG AA color contrast, mobile iOS ≥16px inputs, keyboard focus visibility, offline PWA CORS/CDN safety, semantic buttons, ethical UI / anti-dark-pattern rules, dynamic scaling ceilings, and clean comments (no workaround/one-off justification or `eslint-disable` bypasses). Never bypass these rules; use the sanctioned React 19 primitives:
 
 - **External / persisted state**: `useSyncExternalStore` backed by `src/models/storage/createPersistentStore.js` (handles cross-tab `storage`, `localStorage.clear()`, and `QuotaExceededError`).
-- **DOM observers, `<dialog>`, scroll centering**: React 19 ref cleanup callbacks (`ref={(node) => { ...; return () => cleanup(); }}`, see `src/views/shared/dialogRef.js`).
+- **DOM observers, `<dialog>`, Escape dismissal, scroll centering**: React 19 ref cleanup callbacks (`ref={(node) => { ...; return () => cleanup(); }}`, see `src/views/shared/dialogRef.js`).
 - **User-triggered actions & async flows**: Event handlers + explicit state machines in `src/models/machines/`.
 - **Derived state**: Compute directly during render or via `useMemo` — never mirror props/stores into state.
 

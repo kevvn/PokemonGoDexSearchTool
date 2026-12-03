@@ -216,7 +216,7 @@ export function PogoCloseButton({ onClick, ariaLabel = 'Close', size = 'md', cla
 
   return (
     <button
-      type={type}
+      type={type === 'submit' ? 'submit' : 'button'}
       value={value}
       onClick={onClick}
       aria-label={ariaLabel}
@@ -259,7 +259,7 @@ export function PogoSearchInput({
         onBlur={onBlur}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className={`w-full py-2.5 pr-3 bg-transparent text-base sm:text-sm font-semibold text-[#123c4d] placeholder-[#28708c]/75 focus:outline-none ${inputClassName}`}
+        className={`w-full py-2.5 pr-3 bg-transparent text-base sm:text-sm font-semibold text-[#123c4d] placeholder-[#28708c]/75 ${inputClassName}`}
       />
       {rightSlot}
       {value && onClear && (
@@ -432,7 +432,7 @@ export function PogoRegionBanner({
           </button>
 
           {allSelected ? (
-            <div className="text-xs font-bold text-[#1584ae] mt-1 leading-tight">
+            <div className="text-xs font-bold text-[#0b698e] mt-1 leading-tight">
               Complete!
             </div>
           ) : (
@@ -461,10 +461,10 @@ export function PogoRegionBanner({
             aria-hidden="true"
             className={`w-7 h-7 rounded-full flex items-center justify-center border-2 shadow-2xs ${
               allSelected
-                ? 'bg-[#e2f5fc] border-[#0d7da8] text-[#0d7da8]'
+                ? 'bg-[#e2f5fc] border-[#0b698e] text-[#0b698e]'
                 : someSelected
-                  ? 'bg-amber-50 border-amber-400 text-amber-600'
-                  : 'bg-white/80 border-[#9cbac7] text-[#6d92a1]'
+                  ? 'bg-amber-50 border-amber-500 text-amber-800'
+                  : 'bg-white/80 border-[#9cbac7] text-[#396d82]'
             }`}
           >
             <PogoCategoryIcon name="pokedex" className="w-4 h-4" />
@@ -491,10 +491,14 @@ export function PogoRegionBanner({
         </div>
       </div>
 
-      <div
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-expanded={!isCollapsed}
+        aria-controls={`region-grid-${region}`}
+        aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${region} section`}
         onClick={onToggleCollapse}
-        aria-hidden="true"
-        className="pogo-region-banner-stage w-[44%] sm:w-[46%] max-w-[290px] flex items-end justify-end pr-2 sm:pr-4 pb-1 cursor-pointer shrink-0"
+        className="pogo-region-banner-stage w-[44%] sm:w-[46%] max-w-[290px] flex items-end justify-end pr-2 sm:pr-4 pb-1 cursor-pointer shrink-0 border-0 bg-transparent text-left"
       >
         <div className="flex items-end justify-end -space-x-3 sm:-space-x-2">
           {starterIds.map((id, idx) => (
@@ -511,7 +515,7 @@ export function PogoRegionBanner({
             />
           ))}
         </div>
-      </div>
+      </button>
     </div>
   );
 }

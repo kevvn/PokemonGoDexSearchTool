@@ -51,7 +51,7 @@ export const REMOTE_TRADE_RULES = [
 
 /**
  * Derives valid stale-hoard upper-bound years dynamically from `GUARANTEED_LUCKY_CUTOFF_YEAR + 1`
- * through `currentYear - 1` (zero hardcoded year arrays).
+ * through `currentYear - 1`.
  */
 export function getStaleYearOptions(refDateStr = getTodayPlainDateString()) {
   const parsedYear = Number(String(refDateStr || '').slice(0, 4));

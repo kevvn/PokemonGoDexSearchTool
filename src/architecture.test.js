@@ -157,11 +157,31 @@ describe('Architecture fitness & MVC boundary guardrails', () => {
     expect(viteConfig).not.toMatch(/statuses:\s*\[\s*0\b/);
     expect(viteConfig).toMatch(/pvpoke[\s\S]*?handler:\s*['"]NetworkOnly['"]/);
 
-    const spriteView = fs.readFileSync(
-      path.join(SRC_DIR, 'views', 'shared', 'PokemonSprite.jsx'),
-      'utf8'
+    const spriteView = stripComments(
+      fs.readFileSync(path.join(SRC_DIR, 'views', 'shared', 'PokemonSprite.jsx'), 'utf8')
     );
-    expect(spriteView).toContain('crossOrigin="anonymous"');
+    expect(spriteView).toMatch(
+      /crossOrigin=(?:"anonymous"|\{[^}]*startsWith\(\s*['"]data:['"]\s*\)\s*\?\s*undefined\s*:\s*['"]anonymous['"]\s*\})/
+    );
+
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    expect(indexHtml).not.toMatch(/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?(?:\D|$)/i);
+
+    const cssFiles = [
+      fs.readFileSync(path.join(SRC_DIR, 'index.css'), 'utf8'),
+      fs.readFileSync(path.join(SRC_DIR, 'styles', 'pogoDesignSystem.css'), 'utf8'),
+    ].join('\n');
+    expect(cssFiles).not.toMatch(/#2b9e66/i);
+    expect(cssFiles).not.toMatch(/data-copied\][\s\S]*?#10b981/i);
+
+    const disableViolations = [];
+    for (const filePath of getSourceFiles()) {
+      const raw = fs.readFileSync(filePath, 'utf8');
+      if (/eslint-disable/.test(raw)) {
+        disableViolations.push(path.relative(ROOT_DIR, filePath));
+      }
+    }
+    expect(disableViolations).toEqual([]);
   });
 
   test('enforces ScrapedDuck NetworkOnly Workbox policy, zero cdn.leekduck.com caching, and data-events chunking', () => {
