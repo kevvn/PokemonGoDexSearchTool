@@ -708,6 +708,11 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
     expect(upcomingEventsStore.getServerSnapshot()).toBe(BUNDLED_UPCOMING_EVENTS_CACHE);
     expect(SCRAPEDUCK_ENDPOINTS.events).toContain('raw.githubusercontent.com/bigfoott/ScrapedDuck');
 
+    const bundledMs = Date.parse(BUNDLED_UPCOMING_EVENTS_CACHE.syncedAt);
+    const fresherSyncedAt = new Date(
+      (Number.isFinite(bundledMs) ? bundledMs : Date.now()) + 60_000
+    ).toISOString();
+
     const livePayload = normalizeUpcomingEventsPayload(
       {
         events: [
@@ -720,7 +725,7 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
           },
         ],
       },
-      { syncedAt: '2026-12-01T12:00:00.000Z', isLiveSynced: true }
+      { syncedAt: fresherSyncedAt, isLiveSynced: true }
     );
 
     expect(isValidUpcomingEventsCache(livePayload)).toBe(true);
@@ -739,7 +744,7 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
       hydrateStoredUpcomingEvents(
         JSON.stringify({
           schemaVersion: UPCOMING_EVENTS_SCHEMA_VERSION,
-          syncedAt: '2026-12-01T12:00:00.000Z',
+          syncedAt: fresherSyncedAt,
           source: 'Test',
           events: [
             {
@@ -760,7 +765,7 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
     // Tampered localStorage XSS/protocol payloads in ev.link, mon.spriteUrl, ev.name, and ev.id are rejected
     const baseValidCache = {
       schemaVersion: UPCOMING_EVENTS_SCHEMA_VERSION,
-      syncedAt: '2026-12-01T12:00:00.000Z',
+      syncedAt: fresherSyncedAt,
       source: 'ScrapedDuck / LeekDuck.com',
       events: [
         {
@@ -1113,9 +1118,14 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
   });
 
   test('Bug A6: isValidUpcomingEventsCache rejects non-array variantTags and sibling array fields on tampered caches', () => {
+    const bundledMs = Date.parse(BUNDLED_UPCOMING_EVENTS_CACHE.syncedAt);
+    const fresherSyncedAt = new Date(
+      (Number.isFinite(bundledMs) ? bundledMs : Date.now()) + 60_000
+    ).toISOString();
+
     const validBase = {
       schemaVersion: UPCOMING_EVENTS_SCHEMA_VERSION,
-      syncedAt: '2026-12-01T12:00:00.000Z',
+      syncedAt: fresherSyncedAt,
       source: 'ScrapedDuck / LeekDuck.com',
       events: [
         {
@@ -1429,40 +1439,59 @@ describe('upcomingEventsModel — companion feeds, live meta enrichment & store 
   });
 
   test('bundled snapshot includes Spawns-section Pokémon for generic events and preserves them during live ScrapedDuck sync', () => {
-    const bundledTwilight = BUNDLED_UPCOMING_EVENTS_CACHE.events.find(
-      (e) => e.id === 'twilight-wishes-2026'
-    );
-    expect(bundledTwilight).toBeDefined();
-    expect(bundledTwilight.dexIds).toEqual(expect.arrayContaining([35, 39, 120, 358, 517, 605, 744]));
-    expect(bundledTwilight.featuredPokemon.every((m) => m.sourceBucket === 'spawns')).toBe(true);
+    const genericSpawnRawEvents = bundledLiveEventsSnapshot.events.filter((ev) => {
+      const hasGenericSpawns =
+        Array.isArray(ev?.extraData?.generic?.spawns) && ev.extraData.generic.spawns.length > 0;
+      const hasStructuredWildPool =
+        (Array.isArray(ev?.extraData?.communityday?.spawns) &&
+          ev.extraData.communityday.spawns.length > 0) ||
+        Boolean(ev?.extraData?.spotlight?.name) ||
+        (Array.isArray(ev?.extraData?.spotlight?.list) && ev.extraData.spotlight.list.length > 0);
+      return hasGenericSpawns && !hasStructuredWildPool;
+    });
+    expect(genericSpawnRawEvents.length).toBeGreaterThan(0);
 
-    const bundledTropical = BUNDLED_UPCOMING_EVENTS_CACHE.events.find(
-      (e) => e.id === 'tropical-paradise-2026'
-    );
-    expect(bundledTropical).toBeDefined();
-    expect(bundledTropical.dexIds).toEqual(
-      expect.arrayContaining([79, 90, 103, 143, 187, 270, 278, 285, 287])
-    );
+    const normalizedCandidates = genericSpawnRawEvents
+      .map((raw) => {
+        const id = raw.eventID || raw.id;
+        const bundledEv = BUNDLED_UPCOMING_EVENTS_CACHE.events.find((e) => e.id === id);
+        return { raw, bundledEv };
+      })
+      .filter(({ bundledEv }) =>
+        bundledEv?.featuredPokemon?.some((m) => m.sourceBucket === 'spawns')
+      );
+    expect(normalizedCandidates.length).toBeGreaterThan(0);
 
-    // Simulate live ScrapedDuck sync payload where generic.spawns is omitted (only hasSpawns: true)
-    const liveNormalized = normalizeUpcomingEventsPayload(
-      {
-        events: [
-          {
-            eventID: 'twilight-wishes-2026',
-            name: 'Twilight Wishes',
-            eventType: 'event',
-            start: '2026-11-24T10:00:00.000',
-            end: '2026-11-30T20:00:00.000',
-            extraData: { generic: { hasSpawns: true, hasFieldResearchTasks: false } },
-          },
-        ],
-      },
-      { isLiveSynced: true }
-    );
-    const liveTwilight = liveNormalized.events[0];
-    expect(liveTwilight.dexIds).toEqual(expect.arrayContaining([35, 39, 120, 358, 517, 605, 744]));
-    expect(liveTwilight.featuredPokemon.every((m) => m.sourceBucket === 'spawns')).toBe(true);
+    for (const { raw, bundledEv } of normalizedCandidates) {
+      const bundledSpawnDexIds = bundledEv.featuredPokemon
+        .filter((m) => m.sourceBucket === 'spawns')
+        .map((m) => m.dexId);
+      expect(bundledSpawnDexIds.length).toBeGreaterThan(0);
+      expect(bundledEv.dexIds).toEqual(expect.arrayContaining(bundledSpawnDexIds));
+
+      // Simulate live ScrapedDuck sync payload where generic.spawns is omitted (only hasSpawns: true)
+      const liveNormalized = normalizeUpcomingEventsPayload(
+        {
+          events: [
+            {
+              eventID: raw.eventID || raw.id,
+              name: raw.name,
+              eventType: raw.eventType || 'event',
+              start: raw.start,
+              end: raw.end,
+              extraData: { generic: { hasSpawns: true, hasFieldResearchTasks: false } },
+            },
+          ],
+        },
+        { isLiveSynced: true }
+      );
+      const liveEv = liveNormalized.events[0];
+      expect(liveEv.dexIds).toEqual(expect.arrayContaining(bundledSpawnDexIds));
+      const liveSpawnDexIds = liveEv.featuredPokemon
+        .filter((m) => m.sourceBucket === 'spawns')
+        .map((m) => m.dexId);
+      expect(liveSpawnDexIds).toEqual(expect.arrayContaining(bundledSpawnDexIds));
+    }
   });
 });
 
