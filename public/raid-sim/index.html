@@ -177,8 +177,13 @@
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 0.42rem 0.6rem;
+      font-size: 1rem;
+      line-height: 1.35;
       font-weight: 500;
       inline-size: 100%;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+      text-overflow: ellipsis;
     }
 
     .shell {
@@ -187,6 +192,7 @@
       padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
       padding-block-start: max(0.75rem, env(safe-area-inset-top, 0px));
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.8rem;
     }
 
@@ -271,7 +277,23 @@
     /* Active Boss Card */
     .boss-card {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.65rem;
+    }
+    .boss-selector-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+      padding-block-start: 0.5rem;
+      border-top: 1px solid var(--border-soft);
+      min-inline-size: 0;
+    }
+    .boss-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      min-inline-size: 0;
     }
     .boss-top {
       display: flex;
@@ -368,7 +390,9 @@
       padding: 0.7rem 0.9rem;
       box-shadow: 0 6px 20px rgb(15 23 42 / 0.10);
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
+      min-inline-size: 0;
     }
     .hud-top {
       display: flex;
@@ -448,8 +472,8 @@
     /* Lobby Strip */
     .lobby-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.65rem 0.85rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+      gap: 0.65rem 0.75rem;
       align-items: end;
     }
     .field {
@@ -518,14 +542,15 @@
     .adv-grid {
       margin-block-start: 0.65rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 0.65rem 0.85rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: 0.65rem 0.75rem;
       align-items: end;
     }
 
     /* Tabs */
     .tabs-shell {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.75rem;
     }
     .tablist {
@@ -598,6 +623,7 @@
       border-radius: 12px;
       padding: 0.75rem;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.52rem;
       min-inline-size: 0;
     }
@@ -700,6 +726,9 @@
       grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
       gap: 0.35rem;
       align-items: end;
+    }
+    .iv-row > * {
+      min-inline-size: 0;
     }
     .slot-flags {
       display: flex;
@@ -880,6 +909,7 @@
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--border-soft);
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.55rem;
       background: var(--surface-alt);
     }
@@ -889,6 +919,8 @@
       gap: 0.35rem;
       padding-block: 0.15rem;
       scroll-snap-type: inline proximity;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
     .pill-scroller > button {
       flex: none;
@@ -941,6 +973,52 @@
       color: var(--muted);
     }
 
+    @media (max-width: 640px) {
+      html {
+        scroll-padding-top: calc(6.5rem + env(safe-area-inset-top, 0px));
+      }
+      .shell {
+        padding-inline: max(0.55rem, env(safe-area-inset-left, 0px)) max(0.55rem, env(safe-area-inset-right, 0px));
+        gap: 0.6rem;
+      }
+      .card {
+        padding: 0.75rem;
+      }
+      .verdict-hud {
+        padding: 0.5rem 0.7rem;
+        gap: 0.35rem;
+      }
+      .hud-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.3rem 0.45rem;
+      }
+      .hud-stat .h-val {
+        font-size: 0.92rem;
+      }
+      .dlg-body {
+        flex: 1 1 auto;
+        min-block-size: 0;
+      }
+      dialog {
+        max-block-size: 82dvh;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hud-stat .h-sub {
+        display: none;
+      }
+      .slot-two {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .verdict-hud {
+        position: static;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.001ms !important;
@@ -985,7 +1063,7 @@
       </div>
     </header>
 
-    <main id="main-content" tabindex="-1" style="display:grid; gap:0.8rem;">
+    <main id="main-content" tabindex="-1" style="display:grid; grid-template-columns:minmax(0, 1fr); gap:0.8rem;">
       <!-- Canonical Boss Card -->
       <section class="card boss-card" aria-labelledby="boss-title">
         <div class="boss-top">
@@ -996,10 +1074,21 @@
             </div>
             <div id="boss-types-row" class="type-row"></div>
           </div>
-          <button id="boss-switcher" type="button" class="btn btn-primary">Switch Boss</button>
         </div>
         <div id="boss-weaknesses" class="weakness-strip" aria-label="Boss Type Weaknesses"></div>
         <div id="boss-specs-row" class="specs-row" aria-label="Canonical Boss Raid Parameters"></div>
+        <div id="boss-selector-wrap" class="boss-selector-wrap">
+          <div class="boss-filter-row">
+            <div id="tier-filter-bar" class="pill-scroller" role="group" aria-label="Filter bosses by raid tier" style="flex:1 1 160px; min-inline-size:0;"></div>
+            <label class="chk-pill" for="boss-4x-only" style="min-block-size:34px; font-size:0.78rem;">
+              <input id="boss-4x-only" type="checkbox">
+              <span>2× Weak Only</span>
+            </label>
+          </div>
+          <label class="field" for="boss-switcher">Select Raid Boss
+            <select id="boss-switcher"></select>
+          </label>
+        </div>
       </section>
 
       <!-- Sticky Live Verdict HUD -->
@@ -1223,45 +1312,15 @@
     </main>
   </div>
 
-  <!-- Boss Picker Dialog -->
-  <dialog id="boss-picker-dialog" closedby="any" aria-labelledby="boss-picker-title">
-    <div class="dlg-head">
-      <h1 id="boss-picker-title">Select Raid Boss</h1>
-      <button type="button" class="btn btn-sm" id="btn-close-boss-dlg">Close</button>
-    </div>
-    <div class="dlg-filters">
-      <label class="field" for="boss-search">Search Boss, Type, or Weakness
-        <input id="boss-search" type="search" placeholder="e.g. Rayquaza, Ice, Primal, Dragonite..." autofocus>
-      </label>
-      <div id="tier-filter-bar" class="pill-scroller" role="group" aria-label="Filter bosses by raid tier"></div>
-      <div class="toolbar" style="margin-block-end:0; justify-content:space-between;">
-        <label class="chk-pill" for="boss-4x-only" style="min-block-size:34px; font-size:0.78rem;">
-          <input id="boss-4x-only" type="checkbox">
-          <span>2× Weakness (2.56×) Only</span>
-        </label>
-        <label class="field" for="boss-sort" style="flex-direction:row; align-items:center; gap:0.4rem;">
-          <span>Sort</span>
-          <select id="boss-sort" style="width:auto; min-block-size:34px; font-size:0.8rem;">
-            <option value="tier">Tier &amp; Popularity</option>
-            <option value="az">Name A–Z</option>
-            <option value="easiest">Easiest (Fewest Trainers)</option>
-          </select>
-        </label>
-      </div>
-      <div id="boss-popular-bar" class="pill-scroller" aria-label="Popular bosses"></div>
-    </div>
-    <div id="boss-picker-list" class="dlg-body"></div>
-  </dialog>
-
   <!-- Species Picker Dialog -->
   <dialog id="species-picker-dialog" closedby="any" aria-labelledby="species-picker-title">
     <div class="dlg-head">
       <h1 id="species-picker-title">Select Pokémon for Slot</h1>
-      <button type="button" class="btn btn-sm" id="btn-close-species-dlg">Close</button>
+      <button type="button" class="btn btn-sm" id="btn-close-species-dlg" autofocus>Close</button>
     </div>
     <div class="dlg-filters">
       <label class="field" for="species-search">Search Species or Type
-        <input id="species-search" type="search" placeholder="e.g. Mamoswine, Kyurem, Mega Lucario, Ice..." autofocus>
+        <input id="species-search" type="search" placeholder="e.g. Mamoswine, Kyurem, Mega Lucario, Ice...">
       </label>
       <div class="pill-scroller" role="group" aria-label="Filter Pokémon">
         <button type="button" class="chip-btn sp-filter" data-filter="best" aria-pressed="true">Best vs Boss</button>
@@ -1276,7 +1335,7 @@
   <dialog id="box-import-dialog" closedby="any" aria-labelledby="box-import-title">
     <div class="dlg-head">
       <h1 id="box-import-title">Import PokeGenie CSV Box</h1>
-      <button type="button" class="btn btn-sm" id="btn-close-box-dlg">Close</button>
+      <button type="button" class="btn btn-sm" id="btn-close-box-dlg" autofocus>Close</button>
     </div>
     <div class="dlg-body">
       <p style="margin:0; font-size:0.84rem; color:var(--muted);">
@@ -1286,7 +1345,7 @@
         <input id="pg-csv-file" type="file" accept=".csv,.txt">
       </label>
       <label class="field" for="pg-csv-text">Or Paste CSV Rows
-        <textarea id="pg-csv-text" rows="6" autofocus placeholder="Name,Form,Level Min,Atk IV,Def IV,Sta IV,Quick Move,Charge Move,Shadow/Purified,Best Buddy,Mega&#10;Mamoswine,Normal,40,15,14,15,Powder Snow,Avalanche,Shadow,false,none"></textarea>
+        <textarea id="pg-csv-text" rows="6" placeholder="Name,Form,Level Min,Atk IV,Def IV,Sta IV,Quick Move,Charge Move,Shadow/Purified,Best Buddy,Mega&#10;Mamoswine,Normal,40,15,14,15,Powder Snow,Avalanche,Shadow,false,none"></textarea>
       </label>
       <div class="toolbar" style="margin-block-end:0;">
         <button id="btn-import-csv" class="btn btn-primary" type="button">Score &amp; Load Best 6</button>
@@ -2363,7 +2422,10 @@
         bossTypesRow: document.getElementById("boss-types-row"),
         bossWeaknesses: document.getElementById("boss-weaknesses"),
         bossSpecsRow: document.getElementById("boss-specs-row"),
+        bossSelectorWrap: document.getElementById("boss-selector-wrap"),
         bossSwitcher: document.getElementById("boss-switcher"),
+        tierBar: document.getElementById("tier-filter-bar"),
+        boss4xOnly: document.getElementById("boss-4x-only"),
         moveset: document.getElementById("boss-moveset"),
         nPlayers: document.getElementById("n-players"),
         btnPlayersDec: document.getElementById("btn-players-dec"),
@@ -2408,14 +2470,6 @@
         scorecardBody: document.getElementById("scorecard-body"),
         movesetChips: document.getElementById("moveset-chips"),
         coachList: document.getElementById("coach-list"),
-        bossDlg: document.getElementById("boss-picker-dialog"),
-        btnCloseBossDlg: document.getElementById("btn-close-boss-dlg"),
-        bossSearch: document.getElementById("boss-search"),
-        tierBar: document.getElementById("tier-filter-bar"),
-        boss4xOnly: document.getElementById("boss-4x-only"),
-        bossSort: document.getElementById("boss-sort"),
-        bossPopularBar: document.getElementById("boss-popular-bar"),
-        bossPickerList: document.getElementById("boss-picker-list"),
         spDlg: document.getElementById("species-picker-dialog"),
         spDlgTitle: document.getElementById("species-picker-title"),
         btnCloseSpDlg: document.getElementById("btn-close-species-dlg"),
@@ -2806,7 +2860,7 @@
         btnDec.setAttribute("aria-label", `Decrease Slot ${idx + 1} level`);
         const lvInp = document.createElement("input");
         lvInp.id = `slot-lv-${idx}`;
-        lvInp.type = "number"; lvInp.min = "1"; lvInp.max = String(cap); lvInp.step = "0.5";
+        lvInp.type = "number"; lvInp.inputMode = "decimal"; lvInp.min = "1"; lvInp.max = String(cap); lvInp.step = "0.5";
         lvInp.value = String(st.level);
         const btnInc = document.createElement("button");
         btnInc.type = "button"; btnInc.className = "btn"; btnInc.textContent = "+";
@@ -2847,7 +2901,7 @@
           wrap.className = "field";
           wrap.textContent = lbl;
           const inp = document.createElement("input");
-          inp.type = "number"; inp.min = "0"; inp.max = "15"; inp.step = "1";
+          inp.type = "number"; inp.inputMode = "numeric"; inp.min = "0"; inp.max = "15"; inp.step = "1";
           inp.value = String(val);
           inp.addEventListener("change", () => {
             onChg(Math.max(0, Math.min(15, parseInt(inp.value, 10) || 0)));
@@ -2902,8 +2956,7 @@
           const mSel = document.createElement("select");
           mSel.setAttribute("aria-label", `Slot ${idx + 1} Mega Level`);
           mSel.style.width = "auto";
-          mSel.style.fontSize = "0.78rem";
-          mSel.style.minBlockSize = "34px";
+          mSel.style.minBlockSize = "var(--target-size)";
           populateDropdown(mSel, [
             { value: "mega", label: "Mega L1–3" },
             { value: "super_mega_4", label: "Super Max L4 (+2 Lv)" },
@@ -3429,8 +3482,17 @@
         return synth;
       }
 
-      // Boss Picker Dialog
-      function renderBossPicker() {
+      // Raid Boss Dropdown + Tier Filters
+      function formatBossOptionLabel(b, includeTier = false) {
+        const name = prettySpecies(b.species);
+        const types = b.types.join("/");
+        const sh = b.tier === "SUPER_MEGA" ? ` · ${b.shields || 8} Shields` : "";
+        const minP = b.minPP ? ` (~${b.minPP}p)` : "";
+        const tierTag = includeTier ? `[${TIER_META[b.tier]?.label || b.tier}] ` : "";
+        return `${tierTag}${name} · ${types}${sh}${minP}`;
+      }
+
+      function renderBossDropdown() {
         const entries = BOSS_INDEX
           ? BOSS_INDEX.map(r => ({
               key: r[0], species: r[1], tier: r[2], hp: r[3], shields: r[4], types: r[5] || [], minPP: r[6] || 0,
@@ -3444,7 +3506,11 @@
                   };
                 })
               : []);
-        if (!entries.length) return;
+        if (!entries.length) {
+          if (els.bossSelectorWrap) els.bossSelectorWrap.hidden = true;
+          return;
+        }
+        if (els.bossSelectorWrap) els.bossSelectorWrap.hidden = false;
 
         const counts = { ALL: entries.length, UPCOMING: 0 };
         for (const e of entries) {
@@ -3467,100 +3533,92 @@
           btn.textContent = `${lbl} (${counts[t]})`;
           btn.addEventListener("click", () => {
             activeTierFilter = t;
-            renderBossPicker();
+            renderBossDropdown();
           });
           return btn;
         }));
 
-        const entryByKey = new Map(entries.map(e => [e.key, e]));
-        const popKeys = POPULAR_BOSSES.filter(k => entryByKey.has(k));
-        els.bossPopularBar.replaceChildren(...popKeys.map(k => {
-          const b = entryByKey.get(k);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip-btn";
-          btn.textContent = `★ ${prettySpecies(b.species)}`;
-          btn.addEventListener("click", () => selectBossKey(k));
-          return btn;
-        }));
-
-        const q = (els.bossSearch.value || "").trim().toLowerCase();
         const only4x = els.boss4xOnly.checked;
         let filtered = entries.filter(b => {
           if (activeTierFilter === "UPCOMING" && !ROTATION_KEYS.has(b.key)) return false;
           if (activeTierFilter !== "ALL" && activeTierFilter !== "UPCOMING" && b.tier !== activeTierFilter) return false;
-          const weaks = getBossWeaknesses(b.species);
-          if (only4x && !weaks.some(w => w.mult >= 2.0)) return false;
-          if (q) {
-            const hay = [
-              prettySpecies(b.species).toLowerCase(),
-              b.tier.toLowerCase(),
-              (TIER_META[b.tier]?.label || "").toLowerCase(),
-              ...b.types.map(x => x.toLowerCase()),
-              ...weaks.map(w => w.type.toLowerCase()),
-            ].join(" ");
-            if (!hay.includes(q)) return false;
+          if (only4x) {
+            const weaks = getBossWeaknesses(b.species);
+            if (!weaks.some(w => w.mult >= 2.0)) return false;
           }
           return true;
         });
 
-        const sortMode = els.bossSort.value;
         filtered.sort((ba, bb) => {
-          if (sortMode === "az") return ba.species.localeCompare(bb.species);
-          if (sortMode === "easiest") {
-            return (ba.minPP || 99) - (bb.minPP || 99) || ba.species.localeCompare(bb.species);
-          }
           const oa = TIER_META[ba.tier]?.order ?? 99;
           const ob = TIER_META[bb.tier]?.order ?? 99;
           return oa - ob || ba.species.localeCompare(bb.species);
         });
 
-        els.bossPickerList.replaceChildren(...filtered.slice(0, 120).map(b => {
-          const weaks = getBossWeaknesses(b.species);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "picker-row";
-          if (b.key === activeCatalogKey) btn.setAttribute("aria-current", "true");
-
-          const main = document.createElement("div");
-          main.className = "picker-main";
-          const title = document.createElement("div");
-          title.className = "picker-title";
-          const nm = document.createElement("span");
-          nm.textContent = prettySpecies(b.species);
-          const tb = document.createElement("span");
-          tb.className = `tier-badge tier-${b.tier}`;
-          tb.textContent = TIER_META[b.tier]?.label || b.tier;
-          title.append(nm, tb);
-          if (showUpcoming && ROTATION_KEYS.has(b.key)) {
-            const rb = document.createElement("span");
-            rb.className = "weak-pill double";
-            rb.textContent = "In Rotation";
-            title.append(rb);
+        const nodes = [];
+        if (filtered.length === 0) {
+          const emptyOpt = document.createElement("option");
+          emptyOpt.value = "";
+          emptyOpt.textContent = "No bosses match current filter";
+          nodes.push(emptyOpt);
+        } else if (activeTierFilter === "ALL") {
+          if (showUpcoming) {
+            const upEntries = filtered.filter(b => ROTATION_KEYS.has(b.key));
+            if (upEntries.length) {
+              const ogUp = document.createElement("optgroup");
+              ogUp.label = "★ Upcoming Rotation";
+              for (const b of upEntries) {
+                const o = document.createElement("option");
+                o.value = b.key;
+                o.textContent = formatBossOptionLabel(b, true);
+                ogUp.append(o);
+              }
+              nodes.push(ogUp);
+            }
           }
+          for (const t of ["T5", "SHADOW_T5", "SUPER_MEGA", "PRIMAL", "T6", "MEGA", "ELITE"]) {
+            const group = filtered.filter(b => b.tier === t);
+            if (!group.length) continue;
+            const og = document.createElement("optgroup");
+            og.label = TIER_META[t]?.label || t;
+            for (const b of group) {
+              const o = document.createElement("option");
+              o.value = b.key;
+              o.textContent = formatBossOptionLabel(b, false);
+              og.append(o);
+            }
+            nodes.push(og);
+          }
+        } else {
+          for (const b of filtered) {
+            const o = document.createElement("option");
+            o.value = b.key;
+            o.textContent = formatBossOptionLabel(b, activeTierFilter === "UPCOMING");
+            nodes.push(o);
+          }
+        }
+        els.bossSwitcher.replaceChildren(...nodes);
 
-          const meta = document.createElement("div");
-          meta.className = "picker-meta";
-          const topWeak = weaks[0] ? `Weak: ${weaks[0].mult.toFixed(2).replace(/\.00$/, "")}× ${weaks[0].type}` : "";
-          const sh = b.tier === "SUPER_MEGA" ? ` · 🛡️ ${b.shields || 8} Shields` : "";
-          meta.textContent = `${b.types.join("/")} · ${b.hp.toLocaleString()} HP${sh}${topWeak ? " · " + topWeak : ""}`;
-          main.append(title, meta);
-
-          const right = document.createElement("span");
-          right.className = "spec-pill";
-          right.textContent = b.minPP ? `~${b.minPP}p PP` : (b.tier === "MEGA" ? "~1-2p" : "Raid");
-          btn.append(main, right);
-          btn.addEventListener("click", () => selectBossKey(b.key));
-          return btn;
-        }));
+        if (filtered.length) {
+          const hasActive = filtered.some(b => b.key === activeCatalogKey);
+          if (hasActive) {
+            els.bossSwitcher.value = activeCatalogKey;
+          } else {
+            els.bossSwitcher.value = filtered[0].key;
+            selectBossKey(filtered[0].key);
+          }
+        }
       }
 
       async function selectBossKey(k) {
+        if (!k) return;
         const cat = await loadBossByKey(k);
         if (!cat) return;
         activeCatalogKey = k;
         CATALOG = cat;
-        if (els.bossDlg.open) els.bossDlg.close();
+        if (els.bossSwitcher && Array.from(els.bossSwitcher.options).some(o => o.value === k)) {
+          els.bossSwitcher.value = k;
+        }
         if (location.protocol.startsWith("http")) {
           try {
             const u = new URL(location.href);
@@ -3731,15 +3789,10 @@
       }
 
       // Wire events
-      els.bossSwitcher.addEventListener("click", () => {
-        if (!BUNDLE && !BOSS_INDEX) return;
-        renderBossPicker();
-        els.bossDlg.showModal();
+      els.bossSwitcher.addEventListener("change", () => {
+        if (els.bossSwitcher.value) selectBossKey(els.bossSwitcher.value);
       });
-      els.btnCloseBossDlg.addEventListener("click", () => els.bossDlg.close());
-      els.bossSearch.addEventListener("input", renderBossPicker);
-      els.boss4xOnly.addEventListener("change", renderBossPicker);
-      els.bossSort.addEventListener("change", renderBossPicker);
+      els.boss4xOnly.addEventListener("change", renderBossDropdown);
 
       els.btnCloseSpDlg.addEventListener("click", () => els.spDlg.close());
       els.spSearch.addEventListener("input", renderSpeciesPicker);
@@ -3885,13 +3938,13 @@
               ROTATION_KEYS = new Set(Array.isArray(parsed.rotation_keys) ? parsed.rotation_keys : Object.keys(BUNDLE));
               activeCatalogKey = Object.keys(BUNDLE)[0];
               CATALOG = BUNDLE[activeCatalogKey];
-              els.bossSwitcher.hidden = false;
+              renderBossDropdown();
               initFromCatalog();
             } else if (parsed && parsed.boss && (parsed.results || parsed.pct_grid || parsed.pct_summary)) {
               BUNDLE = null;
               BOSS_INDEX = null;
               CATALOG = parsed;
-              els.bossSwitcher.hidden = true;
+              renderBossDropdown();
               initFromCatalog();
             }
           } catch (err) {
@@ -3976,10 +4029,11 @@
             if (loadedCat) {
               activeCatalogKey = matched;
               CATALOG = loadedCat;
+              if (BOSS_INDEX && !ROTATION_KEYS.has(matched)) activeTierFilter = "ALL";
             }
           }
         }
-        if (!BUNDLE && !BOSS_INDEX) els.bossSwitcher.hidden = true;
+        renderBossDropdown();
         updateSavedBoxButton();
         if (CATALOG) initFromCatalog();
         initWorker();
