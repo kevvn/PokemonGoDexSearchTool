@@ -1,0 +1,4046 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta id="sim-config" name="pogo-sim-config" data-src="./rotation_bundle.json" data-bosses-base="./bosses" data-back-href="/">
+  <title>PoGO Raid Command Deck — Offline Raid Simulator</title>
+  <style>
+    :root {
+      --bg-light: #f4f6fb;
+      --bg-dark: #0b1120;
+      --surface-light: #ffffff;
+      --surface-dark: #131c31;
+      --surface-alt-light: #e9eef7;
+      --surface-alt-dark: #1d2942;
+      --text-light: #0f172a;
+      --text-dark: #f8fafc;
+      --muted-light: #475569;
+      --muted-dark: #cbd5e1;
+      --border-light: #94a3b8;
+      --border-soft-light: #cbd5e1;
+      --border-dark: #475569;
+      --border-soft-dark: #2c3b59;
+      --brand-light: #1d4ed8;
+      --brand-dark: #60a5fa;
+      --brand-ink-light: #ffffff;
+      --brand-ink-dark: #0b1120;
+      --good-light: #15803d;
+      --good-dark: #4ade80;
+      --good-bg-light: #dcfce7;
+      --good-bg-dark: #064e3b;
+      --warn-light: #92400e;
+      --warn-dark: #fbbf24;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: #451a03;
+      --bad-light: #b91c1c;
+      --bad-dark: #f87171;
+      --bad-bg-light: #fee2e2;
+      --bad-bg-dark: #450a0a;
+      --focus-light: #1d4ed8;
+      --focus-dark: #93c5fd;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --border-soft: var(--border-soft-light);
+      --brand: var(--brand-light);
+      --brand-ink: var(--brand-ink-light);
+      --good: var(--good-light);
+      --good-bg: var(--good-bg-light);
+      --warn: var(--warn-light);
+      --warn-bg: var(--warn-bg-light);
+      --bad: var(--bad-light);
+      --bad-bg: var(--bad-bg-light);
+      --focus: var(--focus-light);
+
+      --target-size: 36px;
+      --hud-pad: 9.5rem;
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --border-soft: var(--border-soft-dark);
+        --brand: var(--brand-dark);
+        --brand-ink: var(--brand-ink-dark);
+        --good: var(--good-dark);
+        --good-bg: var(--good-bg-dark);
+        --warn: var(--warn-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --bad: var(--bad-dark);
+        --bad-bg: var(--bad-bg-dark);
+        --focus: var(--focus-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-soft: light-dark(var(--border-soft-light), var(--border-soft-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+        --good: light-dark(var(--good-light), var(--good-dark));
+        --good-bg: light-dark(var(--good-bg-light), var(--good-bg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --bad: light-dark(var(--bad-light), var(--bad-dark));
+        --bad-bg: light-dark(var(--bad-bg-light), var(--bad-bg-dark));
+        --focus: light-dark(var(--focus-light), var(--focus-dark));
+      }
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-padding-top: calc(var(--hud-pad) + env(safe-area-inset-top, 0px));
+      scroll-padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-wrap: break-word;
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    h1, h2, h3 { text-wrap: balance; margin: 0; }
+    p, li { text-wrap: pretty; }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed;
+      inset-block-start: max(0.5rem, env(safe-area-inset-top, 0px));
+      inset-inline-start: 0.75rem;
+      z-index: 100;
+      background: var(--brand);
+      color: var(--brand-ink);
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a, button, select, input, textarea, [tabindex], [role="tab"]):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    :where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"]), [role="tab"], label.chk-pill) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+    }
+
+    select, input[type="number"], input[type="text"], input[type="search"], textarea {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.42rem 0.6rem;
+      font-size: 1rem;
+      line-height: 1.35;
+      font-weight: 500;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+      text-overflow: ellipsis;
+    }
+
+    .shell {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
+      padding-block-start: max(0.75rem, env(safe-area-inset-top, 0px));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.8rem;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      padding-inline: 0.15rem;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+    .topbar h1 {
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem 0.85rem;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-soft);
+    }
+    .btn-sm {
+      padding: 0.32rem 0.65rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      min-inline-size: 0;
+    }
+
+    /* Active Boss Card */
+    .boss-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.65rem;
+    }
+    .boss-selector-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+      padding-block-start: 0.5rem;
+      border-top: 1px solid var(--border-soft);
+      min-inline-size: 0;
+    }
+    .boss-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      min-inline-size: 0;
+    }
+    .boss-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .boss-id {
+      display: grid;
+      gap: 0.35rem;
+      min-inline-size: 0;
+    }
+    .boss-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .boss-title-row h2 {
+      font-size: clamp(1.18rem, 3vw, 1.5rem);
+      font-weight: 850;
+    }
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+    }
+    .tier-SUPER_MEGA { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .tier-PRIMAL, .tier-T6 { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+    .tier-SHADOW_T5 { background: var(--surface-alt); border-color: var(--brand); color: var(--brand); }
+
+    .type-row, .weakness-strip, .specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.38rem;
+    }
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .weak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+    }
+    .weak-pill.double {
+      background: var(--good-bg);
+      color: var(--good);
+      border-color: var(--good);
+    }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Sticky Live Verdict HUD */
+    .verdict-hud {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.7rem 0.9rem;
+      box-shadow: 0 6px 20px rgb(15 23 42 / 0.10);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 0.8rem;
+    }
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 850;
+      border: 1.5px solid currentColor;
+    }
+    .verdict-pill.good { background: var(--good-bg); color: var(--good); }
+    .verdict-pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .verdict-pill.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .hud-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.4rem 0.75rem;
+    }
+    .hud-stat {
+      min-inline-size: 0;
+    }
+    .hud-stat .h-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .hud-stat .h-val {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .hud-stat .h-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .hp-track {
+      position: relative;
+      block-size: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .hp-fill-lobby {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      background: var(--muted);
+      opacity: 0.45;
+    }
+    .hp-fill-mine {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      background: var(--brand);
+    }
+    .hp-bar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Lobby Strip */
+    .lobby-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+      gap: 0.65rem 0.75rem;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-inline-size: 0;
+    }
+    .field-hint {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .field-hint.warn { color: var(--warn); font-weight: 700; }
+
+    .stepper {
+      display: flex;
+      align-items: stretch;
+      gap: 0.25rem;
+    }
+    .stepper > button {
+      flex: 0 0 auto;
+      inline-size: var(--target-size);
+      padding: 0;
+    }
+    .stepper > select, .stepper > input {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      text-align: center;
+    }
+
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chk-pill:has(input:disabled) {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    details.adv-settings {
+      margin-block-start: 0.7rem;
+      border-top: 1px solid var(--border-soft);
+      padding-block-start: 0.55rem;
+    }
+    details.adv-settings summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--brand);
+      padding-block: 0.35rem;
+      list-style-position: inside;
+    }
+    .adv-grid {
+      margin-block-start: 0.65rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: 0.65rem 0.75rem;
+      align-items: end;
+    }
+
+    /* Tabs */
+    .tabs-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.25rem;
+      border-bottom: 1.5px solid var(--border-soft);
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 1rem;
+      scrollbar-width: thin;
+    }
+    .tablist [role="tab"] {
+      flex: none;
+      scroll-snap-align: start;
+      position: relative;
+      background: transparent;
+      border: 0;
+      border-radius: 8px 8px 0 0;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--brand);
+    }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.25rem;
+      inset-block-end: 0;
+      border-block-end: 3px solid var(--brand);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-block-end: 0.7rem;
+    }
+
+    .toast-banner {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1.5px solid var(--warn);
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-block-end: 0.65rem;
+    }
+
+    /* Team Slots */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 720px) {
+      .slots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .slot-card {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.52rem;
+      min-inline-size: 0;
+    }
+    .slot-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .slot-title-grp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .cp-badge {
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .slot-perf {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .slot-bar {
+      block-size: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .slot-bar > span {
+      display: block;
+      block-size: 100%;
+      background: var(--brand);
+    }
+    .species-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: stretch;
+    }
+    .species-btn {
+      flex: 1 1 180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.42rem 0.65rem;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      min-inline-size: 0;
+    }
+    .species-btn-name {
+      overflow-wrap: break-word;
+    }
+    .slot-two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.4rem;
+    }
+    .slot-lv-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .lv-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .chip-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+    .iv-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 0.35rem;
+      align-items: end;
+    }
+    .iv-row > * {
+      min-inline-size: 0;
+    }
+    .slot-flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .eff-lv-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Tables */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(520px, 72vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.85rem;
+    }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      padding: 0.6rem 0.75rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+      border-bottom: 1.5px solid var(--border);
+      text-align: left;
+      padding: 0.52rem 0.65rem;
+      white-space: nowrap;
+    }
+    tbody th, tbody td {
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      text-align: left;
+    }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tbody tr {
+        margin: 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: static;
+        background: var(--surface-alt);
+        border-bottom: 1px solid var(--border-soft);
+      }
+      tbody td {
+        white-space: normal;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      tbody td::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: var(--muted);
+      }
+    }
+
+    /* Coach list */
+    .coach-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+    .coach-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-inline-start: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .coach-title { font-weight: 800; font-size: 0.92rem; }
+    .coach-desc { font-size: 0.82rem; color: var(--muted); margin-block-start: 0.15rem; }
+    .coach-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .coach-badge {
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--good);
+      background: var(--good-bg);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--good);
+    }
+
+    /* Native Modal Dialogs */
+    dialog {
+      padding: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      inline-size: min(680px, calc(100vw - 1.5rem));
+      max-block-size: min(86dvh, 760px);
+      margin: auto;
+      box-shadow: 0 20px 50px rgb(15 23 42 / 0.32);
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgb(15 23 42 / 0.58);
+    }
+    @media (max-width: 640px) {
+      dialog {
+        inline-size: 100vw;
+        max-inline-size: 100vw;
+        max-block-size: 88dvh;
+        margin-block-end: 0;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .dlg-head h1 {
+      font-size: 1.08rem;
+      font-weight: 850;
+    }
+    .dlg-filters {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+      background: var(--surface-alt);
+    }
+    .pill-scroller {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.35rem;
+      padding-block: 0.15rem;
+      scroll-snap-type: inline proximity;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    .pill-scroller > button {
+      flex: none;
+      scroll-snap-align: start;
+    }
+    .dlg-body {
+      overflow-y: auto;
+      padding: 0.75rem 1rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .picker-row:hover { border-color: var(--brand); }
+    .picker-row[aria-current="true"] {
+      border-color: var(--brand);
+      background: var(--surface-alt);
+    }
+    .picker-main {
+      display: grid;
+      gap: 0.25rem;
+      min-inline-size: 0;
+    }
+    .picker-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .picker-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      html {
+        scroll-padding-top: calc(6.5rem + env(safe-area-inset-top, 0px));
+      }
+      .shell {
+        padding-inline: max(0.55rem, env(safe-area-inset-left, 0px)) max(0.55rem, env(safe-area-inset-right, 0px));
+        gap: 0.6rem;
+      }
+      .card {
+        padding: 0.75rem;
+      }
+      .verdict-hud {
+        padding: 0.5rem 0.7rem;
+        gap: 0.35rem;
+      }
+      .hud-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.3rem 0.45rem;
+      }
+      .hud-stat .h-val {
+        font-size: 0.92rem;
+      }
+      .dlg-body {
+        flex: 1 1 auto;
+        min-block-size: 0;
+      }
+      dialog {
+        max-block-size: 82dvh;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hud-stat .h-sub {
+        display: none;
+      }
+      .slot-two {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .verdict-hud {
+        position: static;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .verdict-pill, .tier-badge, .type-pill, .weak-pill, .chip-btn, .picker-row, .card, .verdict-hud {
+        border: 1px solid CanvasText;
+      }
+      .tablist [role="tab"][aria-selected="true"]::after {
+        border-block-end: 3px solid Highlight;
+      }
+      .hp-fill-mine {
+        background: Highlight;
+      }
+      .chip-btn[aria-pressed="true"], .btn-primary {
+        background: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to raid simulator</a>
+  <div id="sr-status" class="visually-hidden" role="status" aria-live="polite"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a id="back-link" class="btn btn-sm" href="/" hidden>← PokéSearch</a>
+        <h1>PoGO Raid Command Deck</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="engine-badge" class="engine-pill">Initializing...</span>
+        <label for="catalog-upload" class="btn btn-sm">
+          Load JSON
+          <input id="catalog-upload" type="file" accept=".json" class="visually-hidden">
+        </label>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1" style="display:grid; grid-template-columns:minmax(0, 1fr); gap:0.8rem;">
+      <!-- Canonical Boss Card -->
+      <section class="card boss-card" aria-labelledby="boss-title">
+        <div class="boss-top">
+          <div class="boss-id">
+            <div class="boss-title-row">
+              <h2 id="boss-title">Raid Boss</h2>
+              <span id="boss-tier-badge" class="tier-badge">Tier 5</span>
+            </div>
+            <div id="boss-types-row" class="type-row"></div>
+          </div>
+        </div>
+        <div id="boss-weaknesses" class="weakness-strip" aria-label="Boss Type Weaknesses"></div>
+        <div id="boss-specs-row" class="specs-row" aria-label="Canonical Boss Raid Parameters"></div>
+        <div id="boss-selector-wrap" class="boss-selector-wrap">
+          <div class="boss-filter-row">
+            <div id="tier-filter-bar" class="pill-scroller" role="group" aria-label="Filter bosses by raid tier" style="flex:1 1 160px; min-inline-size:0;"></div>
+            <label class="chk-pill" for="boss-4x-only" style="min-block-size:34px; font-size:0.78rem;">
+              <input id="boss-4x-only" type="checkbox">
+              <span>2× Weak Only</span>
+            </label>
+          </div>
+          <label class="field" for="boss-switcher">Select Raid Boss
+            <select id="boss-switcher"></select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Sticky Live Verdict HUD -->
+      <section id="verdict-hud" class="verdict-hud" aria-label="Live Monte Carlo Raid Outcome">
+        <div class="hud-top">
+          <span id="kpi-verdict" class="verdict-pill good">—</span>
+          <div id="kpi-group-pct" class="hp-bar-meta"><span>Simulated clear odds</span></div>
+        </div>
+        <div class="hp-track" aria-hidden="true">
+          <div id="hud-bar-lobby" class="hp-fill-lobby" style="width:0%"></div>
+          <div id="hud-bar-mine" class="hp-fill-mine" style="width:0%"></div>
+        </div>
+        <div class="hud-metrics">
+          <div class="hud-stat">
+            <div class="h-lbl">Your Team DMG</div>
+            <div id="kpi-my-pct" class="h-val">—</div>
+            <div id="kpi-my-hp" class="h-sub">—</div>
+          </div>
+          <div class="hud-stat">
+            <div class="h-lbl">Time-to-Win</div>
+            <div id="kpi-ttw" class="h-val">—</div>
+            <div id="kpi-dps" class="h-sub">—</div>
+          </div>
+          <div class="hud-stat">
+            <div class="h-lbl">Est. Trainers &amp; Faints</div>
+            <div id="kpi-minp" class="h-val">—</div>
+            <div id="kpi-faints" class="h-sub">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lobby Controls -->
+      <section class="card" aria-labelledby="lobby-heading">
+        <h2 id="lobby-heading" class="visually-hidden">Lobby Conditions</h2>
+        <div class="lobby-strip">
+          <label class="field" for="boss-moveset">Boss Moveset
+            <select id="boss-moveset"></select>
+          </label>
+          <div class="field">
+            <label for="n-players">Trainers in Raid</label>
+            <div class="stepper">
+              <button id="btn-players-dec" type="button" class="btn" aria-label="Decrease trainers">−</button>
+              <select id="n-players"></select>
+              <button id="btn-players-inc" type="button" class="btn" aria-label="Increase trainers">+</button>
+            </div>
+          </div>
+          <label class="field" for="weather">In-Game Weather
+            <select id="weather"></select>
+          </label>
+          <label class="field" for="level-cap">My Max Level Cap
+            <select id="level-cap">
+              <option value="50" selected>Lv 50 (Max)</option>
+              <option value="45">Lv 45</option>
+              <option value="40">Lv 40 (No XL)</option>
+              <option value="35">Lv 35</option>
+              <option value="30">Lv 30</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>Party Power</span>
+            <label class="chk-pill" for="party-power">
+              <input id="party-power" type="checkbox" checked>
+              <span id="pp-label-text">Party Power (2×)</span>
+            </label>
+          </div>
+        </div>
+
+        <details class="adv-settings">
+          <summary>More Lobby &amp; Battle Settings</summary>
+          <div class="adv-grid">
+            <label class="field" for="ally-mode">Teammate Squad Strength
+              <select id="ally-mode">
+                <option value="mirror" selected>Mirror My Team</option>
+                <option value="top40">Top Meta Counters (Lv40)</option>
+                <option value="budget35">Budget Counters (Lv35)</option>
+                <option value="casual30">Casual Counters (Lv30)</option>
+              </select>
+            </label>
+            <label class="field" for="friendship">Friendship Bonus
+              <select id="friendship">
+                <option value="1.00">None (1.00×)</option>
+                <option value="1.03">Good (1.03×)</option>
+                <option value="1.05">Great (1.05×)</option>
+                <option value="1.07">Ultra (1.07×)</option>
+                <option value="1.10" selected>Best Friend (1.10×)</option>
+                <option value="1.12">Forever / Event (1.12×)</option>
+              </select>
+            </label>
+            <div class="field">
+              <label for="adv-effect">Adventure Effect</label>
+              <select id="adv-effect">
+                <option value="none" selected>None</option>
+                <option value="blade_boost">Behemoth Blade (+10% DMG)</option>
+                <option value="shield_boost">Behemoth Bash (-10% Boss DMG)</option>
+                <option value="dynamic_punch_plus">Dynamic Punch+ (+15% Mega/T6 &amp; 2 Shields)</option>
+              </select>
+              <div id="adv-effect-note" class="field-hint"></div>
+            </div>
+            <label class="field" for="party-size">Active Party Size (Slots Used)
+              <select id="party-size">
+                <option value="6" selected>6 Pokémon (Full Party)</option>
+                <option value="3">3 Pokémon (Lean Top-3 Recycle)</option>
+                <option value="2">2 Pokémon (Lean Top-2 Recycle)</option>
+                <option value="1">1 Pokémon (Solo Anchor Recycle)</option>
+              </select>
+            </label>
+            <div class="field">
+              <label for="relobby-s">Relobby Speed (<span id="relobby-val">10s</span>)</label>
+              <input id="relobby-s" type="range" min="5" max="25" step="1" value="10">
+              <div class="lv-chips">
+                <button type="button" class="chip-btn relobby-preset" data-val="7">Fast 7s</button>
+                <button type="button" class="chip-btn relobby-preset" data-val="10">Revive 10s</button>
+                <button type="button" class="chip-btn relobby-preset" data-val="15">Slow 15s</button>
+              </div>
+            </div>
+            <label class="field" for="season-bonus">Season Bonus (<span id="season-val">1.00×</span>)
+              <input id="season-bonus" type="range" min="1.0" max="1.3" step="0.05" value="1.0">
+            </label>
+            <label class="field" for="mc-trials">Monte Carlo Trials
+              <select id="mc-trials">
+                <option value="100">100 (Instant)</option>
+                <option value="250" selected>250 (Balanced)</option>
+                <option value="500">500 (High Precision)</option>
+              </select>
+            </label>
+            <label class="chk-pill" for="dodge-charged">
+              <input id="dodge-charged" type="checkbox">
+              <span>Dodge Boss Charged</span>
+            </label>
+            <label id="super-mega-row" class="chk-pill" for="auto-mega-swap" hidden>
+              <input id="auto-mega-swap" type="checkbox" checked>
+              <span>Auto-Swap Reserve Mega on Enrage</span>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <!-- Accessible 4-Tab Workspace -->
+      <section class="card tabs-shell" aria-label="Raid Planner Workspace">
+        <div role="tablist" aria-label="Raid Planner Views" class="tablist" id="workspace-tablist">
+          <button type="button" role="tab" id="tab-team" aria-selected="true" tabindex="0" data-panel="panel-team">My Team</button>
+          <button type="button" role="tab" id="tab-counters" aria-selected="false" tabindex="-1" data-panel="panel-counters">Top Counters</button>
+          <button type="button" role="tab" id="tab-scorecard" aria-selected="false" tabindex="-1" data-panel="panel-scorecard">Scorecard</button>
+          <button type="button" role="tab" id="tab-coach" aria-selected="false" tabindex="-1" data-panel="panel-coach">Run Coach</button>
+        </div>
+
+        <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Panel 1: My Team -->
+        <div id="panel-team" role="tabpanel" aria-labelledby="tab-team">
+          <div class="toolbar">
+            <button id="btn-autofill" class="btn btn-primary btn-sm" type="button">Auto-Fill Best</button>
+            <button id="btn-open-box" class="btn btn-sm" type="button">Import PokeGenie Box</button>
+            <button id="btn-apply-saved-box" class="btn btn-sm" type="button" hidden>Load Saved Box</button>
+            <button id="btn-clone1" class="btn btn-sm" type="button">Clone Slot 1 (Legal)</button>
+            <button id="btn-run-now" class="btn btn-sm" type="button">Re-Run</button>
+            <button id="btn-reset" class="btn btn-ghost btn-sm" type="button">Reset</button>
+          </div>
+          <div id="slots-container" class="slots-grid"></div>
+        </div>
+
+        <!-- Panel 2: Top Counters -->
+        <div id="panel-counters" role="tabpanel" aria-labelledby="tab-counters" hidden>
+          <div class="toolbar">
+            <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Filter:</span>
+            <button type="button" class="chip-btn ctr-filter" data-filter="all" aria-pressed="true">All Counters</button>
+            <button type="button" class="chip-btn ctr-filter" data-filter="no_mega" aria-pressed="false">No Mega / Primal</button>
+            <button type="button" class="chip-btn ctr-filter" data-filter="no_shadow" aria-pressed="false">No Shadow</button>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="ref-caption" class="table-wrapper">
+            <table>
+              <caption id="ref-caption">Precomputed top counters for <span id="ref-boss-name">Boss</span> (solo % Boss HP dealt)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Counter</th>
+                  <th scope="col">Lv30</th>
+                  <th scope="col">Lv40</th>
+                  <th scope="col">Lv50</th>
+                  <th scope="col">Lv50 + PP</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ref-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 3: Scorecard -->
+        <div id="panel-scorecard" role="tabpanel" aria-labelledby="tab-scorecard" hidden>
+          <div tabindex="0" role="region" aria-labelledby="scorecard-caption" class="table-wrapper">
+            <table>
+              <caption id="scorecard-caption">Live Monte Carlo damage, DPS, faints, wasted energy, and next attack breakpoint per slot</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Slot</th>
+                  <th scope="col">Pokémon</th>
+                  <th scope="col">CP &amp; Lv</th>
+                  <th scope="col">Est. DMG</th>
+                  <th scope="col">% HP</th>
+                  <th scope="col">DPS</th>
+                  <th scope="col">Faints</th>
+                  <th scope="col">Wasted E</th>
+                  <th scope="col">Next Breakpoint</th>
+                </tr>
+              </thead>
+              <tbody id="scorecard-body"></tbody>
+            </table>
+          </div>
+          <div style="margin-block-start:0.85rem;">
+            <h3 style="font-size:0.9rem; margin-block-end:0.4rem;">Quick Switch Boss Moveset</h3>
+            <div id="moveset-chips" class="toolbar" style="margin-block-end:0;"></div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Run Coach -->
+        <div id="panel-coach" role="tabpanel" aria-labelledby="tab-coach" hidden>
+          <ul id="coach-list" class="coach-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Species Picker Dialog -->
+  <dialog id="species-picker-dialog" closedby="any" aria-labelledby="species-picker-title">
+    <div class="dlg-head">
+      <h1 id="species-picker-title">Select Pokémon for Slot</h1>
+      <button type="button" class="btn btn-sm" id="btn-close-species-dlg" autofocus>Close</button>
+    </div>
+    <div class="dlg-filters">
+      <label class="field" for="species-search">Search Species or Type
+        <input id="species-search" type="search" placeholder="e.g. Mamoswine, Kyurem, Mega Lucario, Ice...">
+      </label>
+      <div class="pill-scroller" role="group" aria-label="Filter Pokémon">
+        <button type="button" class="chip-btn sp-filter" data-filter="best" aria-pressed="true">Best vs Boss</button>
+        <button type="button" class="chip-btn sp-filter" data-filter="mega" aria-pressed="false">Megas &amp; Primals</button>
+        <button type="button" class="chip-btn sp-filter" data-filter="all" aria-pressed="false">All Clean Species</button>
+      </div>
+    </div>
+    <div id="species-picker-list" class="dlg-body"></div>
+  </dialog>
+
+  <!-- PokeGenie Box Import Dialog -->
+  <dialog id="box-import-dialog" closedby="any" aria-labelledby="box-import-title">
+    <div class="dlg-head">
+      <h1 id="box-import-title">Import PokeGenie CSV Box</h1>
+      <button type="button" class="btn btn-sm" id="btn-close-box-dlg" autofocus>Close</button>
+    </div>
+    <div class="dlg-body">
+      <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+        Upload or paste rows from PokeGenie CSV export. Your box is scored specifically against the active boss (using real type effectiveness, STAB, and weather) and stored locally in this browser.
+      </p>
+      <label class="field" for="pg-csv-file">Upload CSV File
+        <input id="pg-csv-file" type="file" accept=".csv,.txt">
+      </label>
+      <label class="field" for="pg-csv-text">Or Paste CSV Rows
+        <textarea id="pg-csv-text" rows="6" placeholder="Name,Form,Level Min,Atk IV,Def IV,Sta IV,Quick Move,Charge Move,Shadow/Purified,Best Buddy,Mega&#10;Mamoswine,Normal,40,15,14,15,Powder Snow,Avalanche,Shadow,false,none"></textarea>
+      </label>
+      <div class="toolbar" style="margin-block-end:0;">
+        <button id="btn-import-csv" class="btn btn-primary" type="button">Score &amp; Load Best 6</button>
+        <button id="btn-clear-box" class="btn btn-ghost" type="button">Clear Saved Box</button>
+      </div>
+      <div id="pg-csv-status" role="status" aria-live="polite" style="font-size:0.84rem; font-weight:700;"></div>
+    </div>
+  </dialog>
+
+  <script id="catalog-data" type="application/json"></script>
+  <script id="wasm-engine-b64" type="text/plain"></script>
+  <script>
+    (() => {
+      const rawJsonText = (document.getElementById("catalog-data")?.textContent || "").trim();
+      const RAW_DATA = rawJsonText ? JSON.parse(rawJsonText) : {};
+      const WASM_B64 = (document.getElementById("wasm-engine-b64")?.textContent || "").trim();
+      const simCfgEl = document.getElementById("sim-config");
+      const DATA_SRC = simCfgEl?.getAttribute("data-src") || "";
+      const BOSSES_BASE = simCfgEl?.getAttribute("data-bosses-base") || "";
+      const BACK_HREF = simCfgEl?.getAttribute("data-back-href") || "";
+      let GM = RAW_DATA.gm_compact || null;
+      let BUNDLE = RAW_DATA.catalogs ? RAW_DATA.catalogs : null;
+      let BOSS_INDEX = Array.isArray(RAW_DATA.boss_index) ? RAW_DATA.boss_index : null;
+      let ROTATION_KEYS = new Set(
+        Array.isArray(RAW_DATA.rotation_keys)
+          ? RAW_DATA.rotation_keys
+          : (BUNDLE ? Object.keys(BUNDLE) : [])
+      );
+      let CATALOG = BUNDLE && Object.keys(BUNDLE).length ? BUNDLE[Object.keys(BUNDLE)[0]] : (RAW_DATA.boss ? RAW_DATA : null);
+
+      const MAX_POKEMON_LEVEL = 50;
+      const STORAGE_BOX_KEY = "pogo_sim_saved_box_v1";
+      const ALL_WEATHERS = [
+        { value: "NONE", label: "Neutral / Extreme (No Boost)" },
+        { value: "CLEAR", label: "Sunny / Clear (Grass · Ground · Fire)" },
+        { value: "RAINY", label: "Rainy (Water · Electric · Bug)" },
+        { value: "PARTLY_CLOUDY", label: "Partly Cloudy (Normal · Rock)" },
+        { value: "CLOUDY", label: "Cloudy (Fairy · Fighting · Poison)" },
+        { value: "WINDY", label: "Windy (Dragon · Flying · Psychic)" },
+        { value: "SNOW", label: "Snow (Ice · Steel)" },
+        { value: "FOG", label: "Fog (Dark · Ghost)" },
+      ];
+      const TIER_META = {
+        T5: { label: "Tier 5 · Legendary", order: 1 },
+        SHADOW_T5: { label: "Shadow 5★", order: 2 },
+        SUPER_MEGA: { label: "Super Mega", order: 3 },
+        PRIMAL: { label: "Primal 6★", order: 4 },
+        T6: { label: "Mega Legend 6★", order: 5 },
+        MEGA: { label: "Mega 4★", order: 6 },
+        ELITE: { label: "Elite Raid", order: 7 },
+      };
+      const POPULAR_BOSSES = [
+        "PRIMAL:PRIMAL_GROUDON",
+        "PRIMAL:PRIMAL_KYOGRE",
+        "T6:MEGA_RAYQUAZA",
+        "SUPER_MEGA:MEGA_DRAGONITE",
+        "SUPER_MEGA:MEGA_MEWTWO_Y",
+        "T5:RAYQUAZA",
+        "SHADOW_T5:MEWTWO",
+        "T5:NECROZMA_DUSK_MANE",
+      ];
+      const PARTY_THRESH = { 2: 18, 3: 12, 4: 9 };
+      const DEFAULT_SHADOW_INELIGIBLE = new Set([
+        "NECROZMA_DUSK_MANE", "NECROZMA_DAWN_WINGS", "KYUREM_BLACK", "KYUREM_WHITE",
+        "ZACIAN_HERO", "ZACIAN_CROWNED_SWORD", "ZAMAZENTA_HERO", "ZAMAZENTA_CROWNED_SHIELD",
+        "ETERNATUS", "KELDEO_ORDINARY", "KELDEO_RESOLUTE", "DIANCIE", "HOOPA_CONFINED",
+        "HOOPA_UNBOUND", "MELMETAL", "MARSHADOW", "ZARUDE", "SOLGALEO", "LUNALA",
+        "NECROZMA", "ZYGARDE_FIFTY_PERCENT", "ZYGARDE_COMPLETE", "XERNEAS", "YVELTAL",
+        "TAPU_KOKO", "TAPU_LELE", "TAPU_BULU", "TAPU_FINI", "NIHILEGO", "BUZZWOLE",
+        "PHEROMOSA", "XURKITREE", "CELESTEELA", "KARTANA", "GUZZLORD", "STAKATAKA",
+        "BLACEPHALON", "RESHIRAM", "ZEKROM", "KYUREM", "TERRAKION", "COBALION",
+        "VIRIZION", "GENESECT", "GENESECT_BURN", "GENESECT_CHILL", "GENESECT_DOUSE",
+        "GENESECT_SHOCK", "ENAMORUS_INCARNATE", "ENAMORUS_THERIAN", "URSHIFU_SINGLE_STRIKE",
+        "URSHIFU_RAPID_STRIKE", "TOXTRICITY", "SHAYMIN_LAND", "SHAYMIN_SKY", "MELOETTA_ARIA",
+        "DEOXYS", "DEOXYS_ATTACK", "DEOXYS_DEFENSE", "DEOXYS_SPEED", "UXIE", "MESPRIT",
+        "AZELF", "RAYQUAZA", "DIALGA_ORIGIN", "PALKIA_ORIGIN", "GIRATINA_ORIGIN",
+        "TORNADUS_THERIAN", "THUNDURUS_THERIAN", "LANDORUS_THERIAN",
+      ]);
+
+      const WORKER_SCRIPT = `
+        let wasmInst = null;
+        let wasmInitDone = false;
+
+        function splitmix64_32(seed) {
+          let s = (BigInt(seed) & 0xFFFFFFFFFFFFFFFFn) + 0x9E3779B97F4A7C15n;
+          s = (s ^ (s >> 30n)) * 0xBF58476D1CE4E5B9n & 0xFFFFFFFFFFFFFFFFn;
+          s = (s ^ (s >> 27n)) * 0x94D049BB133111EBn & 0xFFFFFFFFFFFFFFFFn;
+          return (s ^ (s >> 31n)) & 0xFFFFFFFFFFFFFFFFn;
+        }
+
+        function makeRng(seedBig) {
+          let state = splitmix64_32(seedBig || 1n);
+          function u32() {
+            state ^= state >> 12n;
+            state ^= (state << 25n) & 0xFFFFFFFFFFFFFFFFn;
+            state ^= state >> 27n;
+            const out = (state * 0x2545F4914F6CDD1Dn) & 0xFFFFFFFFFFFFFFFFn;
+            return Number((out >> 32n) & 0xFFFFFFFFn);
+          }
+          function f32() { return (u32() >>> 8) * 5.96046448e-8; }
+          function norm() {
+            let u1 = f32();
+            const u2 = f32();
+            if (u1 < 1e-6) u1 = 1e-6;
+            return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(6.28318531 * u2);
+          }
+          return { u32, f32, norm };
+        }
+
+        function runJsSim(cfgI32, cfgF32, slotI32, slotF32, nTrials, seed) {
+          const P = cfgI32[0], S = cfgI32[1], PS = P * S;
+          const maxTicks = cfgI32[2], timerS = cfgI32[3], tierCode = cfgI32[4];
+          const ppOn = cfgI32[5] !== 0, dodgeChg = cfgI32[6] !== 0, tpcOn = cfgI32[7] !== 0;
+          const hotSwapOn = cfgI32[8] !== 0, cleanExitOn = cfgI32[9] !== 0;
+          const autoMegaSwap = cfgI32[10] !== 0, subdueShadow = cfgI32[11] !== 0;
+          const ctSlot = cfgI32[12], shieldsInit = cfgI32[13], shieldsPerBreak = cfgI32[14];
+          const bfDur = cfgI32[15], bfWin = cfgI32[16], bfEdelta = cfgI32[17];
+          const bcCost = cfgI32[18], bcDur = cfgI32[19], bcWin = cfgI32[20];
+          const bossHpMax = cfgF32[0], bossAtk = cfgF32[1], bossDef = cfgF32[2];
+          const enrThresh = cfgF32[3], subThresh = cfgF32[4], smAtkM = cfgF32[5], smDefM = cfgF32[6];
+          const emptyRegen = cfgF32[7], bfPower = cfgF32[8], bcPower = cfgF32[9];
+          const ePerHp = cfgF32[10], bossEPerHp = cfgF32[11], dodgeProb = cfgF32[12], dodgeDmgF = cfgF32[13];
+          const relMean = cfgF32[14], relStd = cfgF32[15], relMin = cfgF32[16], relMax = cfgF32[17];
+
+          const wonTicks = [];
+          let sumTtw = 0, sumRemPct = 0, sumDps = 0, sumFaints = 0, sumRel = 0, sumSh = 0;
+          const accDmg = new Float64Array(PS);
+          const accFaints = new Float64Array(PS);
+          const accWasted = new Float64Array(PS);
+          const accUptime = new Float64Array(PS);
+
+          const allHp = new Int32Array(PS);
+          const allEn = new Int32Array(PS);
+          const sDmg = new Float64Array(PS);
+          const sFnt = new Int32Array(PS);
+          const sWst = new Int32Array(PS);
+          const sUp = new Int32Array(PS);
+
+          const slotIdx = new Int32Array(P), hp = new Int32Array(P), en = new Int32Array(P);
+          const actType = new Int32Array(P), actRem = new Int32Array(P), dmgRem = new Int32Array(P);
+          const inFlightPp = new Int32Array(P), ppBuff = new Int32Array(P);
+          const slotsCycled = new Int32Array(P), pFaints = new Int32Array(P), pRel = new Int32Array(P);
+          const shBroken = new Int32Array(P), ctRet = new Int32Array(P), pFastCnt = new Int32Array(P);
+          const contrib = new Float32Array(P * 18);
+          const fastLand = new Uint8Array(P), chgLand = new Uint8Array(P);
+
+          for (let b = 0; b < nTrials; b++) {
+            const rng = makeRng(BigInt(seed) + BigInt(b) * 0x9E3779B97F4A7C15n + 1n);
+            for (let i = 0; i < PS; i++) {
+              allHp[i] = slotI32[i]; allEn[i] = 0; sDmg[i] = 0; sFnt[i] = 0; sWst[i] = 0; sUp[i] = 0;
+            }
+            for (let p = 0; p < P; p++) {
+              slotIdx[p] = 0; hp[p] = allHp[p * S]; en[p] = 0; actType[p] = 0; actRem[p] = 0; dmgRem[p] = 0;
+              inFlightPp[p] = 0; ppBuff[p] = 0; slotsCycled[p] = 0; pFaints[p] = 0; pRel[p] = 0;
+              shBroken[p] = 0; ctRet[p] = -1; pFastCnt[p] = 0;
+            }
+            let bossHp = bossHpMax, bossEn = 0, bossAct = 0, bossActRem = 0, bossDmgRem = 0;
+            let bossCdRem = 1 + (rng.u32() % 3);
+            let enrState = 0, enrTimer = 0, shieldsRem = shieldsInit, winTick = -1;
+
+            for (let t = 0; t < maxTicks; t++) {
+              if (tierCode === 2) {
+                if (enrState === 0 && bossHp <= enrThresh && shieldsRem > 0) enrState = 1;
+              } else if (tierCode === 1) {
+                if (enrState === 0 && bossHp <= enrThresh) {
+                  enrState = 1;
+                  if (subdueShadow && P >= 2) enrTimer = 20;
+                }
+                if (enrState === 1 && bossHp <= subThresh) enrState = 2;
+                if (subdueShadow && P >= 2 && enrState === 1 && enrTimer > 0) {
+                  if (--enrTimer === 0) enrState = 2;
+                }
+              }
+              let enrAtk = 1.0, enrDef = 1.0;
+              if (enrState === 1) {
+                if (tierCode === 2) { enrAtk = smAtkM; enrDef = smDefM; }
+                else if (tierCode === 1) { enrAtk = 1.8; enrDef = 3.2; }
+              }
+
+              if (tierCode === 2 && autoMegaSwap && enrState === 1) {
+                for (let p = 0; p < P; p++) {
+                  const cur = p * S + slotIdx[p];
+                  if (!shBroken[p] && actType[p] !== 4 && hp[p] > 0 && !slotI32[9 * PS + cur]) {
+                    let found = -1;
+                    for (let s = 0; s < Math.min(S, cfgI32[23 + p]); s++) {
+                      if (slotI32[9 * PS + p * S + s] && allHp[p * S + s] > 0) { found = s; break; }
+                    }
+                    if (found >= 0) {
+                      allHp[cur] = hp[p]; allEn[cur] = en[p];
+                      slotIdx[p] = found; hp[p] = allHp[p * S + found]; en[p] = allEn[p * S + found];
+                      actType[p] = 3; actRem[p] = 1; dmgRem[p] = 0; inFlightPp[p] = 0;
+                    }
+                  }
+                }
+              }
+
+              let allRel = true;
+              for (let p = 0; p < P; p++) {
+                if (actType[p] !== 4) {
+                  allRel = false;
+                  if (hp[p] > 0) sUp[p * S + slotIdx[p]]++;
+                }
+              }
+              if (emptyRegen > 0 && allRel) {
+                bossHp = Math.min(bossHpMax, bossHp + 0.5 * emptyRegen);
+              }
+
+              if (P > 1) {
+                for (let p = 0; p < P; p++) {
+                  const inB = actType[p] !== 4;
+                  const cur = p * S + slotIdx[p];
+                  const useM = inB && slotI32[10 * PS + cur] !== 0;
+                  const useP = inB && cfgI32[53 + p] !== 0;
+                  const pBase = 18 + p * 18;
+                  const cBase = p * 18;
+                  for (let k = 0; k < 18; k++) {
+                    const mv = useM ? slotF32[(8 + k) * PS + cur] : 1.0;
+                    const pv = useP ? cfgF32[pBase + k] : 1.0;
+                    contrib[cBase + k] = mv > pv ? mv : pv;
+                  }
+                }
+              }
+
+              let tickDmg = 0;
+              const bDef = bossDef * enrDef;
+              for (let p = 0; p < P; p++) {
+                if (actType[p] === 0 && hp[p] > 0) {
+                  const cur0 = p * S + slotIdx[p];
+                  const reqE0 = slotI32[5 * PS + cur0];
+                  if (ctSlot >= 0 && ctRet[p] >= 0 && slotIdx[p] === ctSlot && en[p] < reqE0) {
+                    const rs = Math.max(0, Math.min(S - 1, ctRet[p]));
+                    if (allHp[p * S + rs] > 0) {
+                      allHp[cur0] = hp[p]; allEn[cur0] = en[p];
+                      slotIdx[p] = rs; hp[p] = allHp[p * S + rs]; en[p] = allEn[p * S + rs];
+                      actType[p] = 3; actRem[p] = 1; dmgRem[p] = 0;
+                    }
+                    ctRet[p] = -1;
+                  }
+                  if (actType[p] === 0 && hotSwapOn && S > 1 && ctRet[p] < 0) {
+                    const cur1 = p * S + slotIdx[p];
+                    const req1 = slotI32[5 * PS + cur1];
+                    const lowHp = Math.max(15, (0.15 * slotI32[cur1]) | 0);
+                    let ns = (slotIdx[p] + 1) % S;
+                    if (ctSlot >= 0 && S > 2 && ns === ctSlot) ns = (ns + 1) % S;
+                    if (hp[p] <= lowHp && en[p] < req1 && (slotsCycled[p] + 1 < cfgI32[23 + p]) && allHp[p * S + ns] > 0) {
+                      allHp[cur1] = hp[p]; allEn[cur1] = en[p]; slotsCycled[p]++;
+                      slotIdx[p] = ns; hp[p] = allHp[p * S + ns]; en[p] = allEn[p * S + ns];
+                      actType[p] = 3; actRem[p] = 1; dmgRem[p] = 0;
+                    }
+                  }
+                  if (actType[p] === 0) {
+                    const cur = p * S + slotIdx[p];
+                    const reqE = slotI32[5 * PS + cur];
+                    if (en[p] >= reqE) {
+                      actType[p] = 2;
+                      const nerf = (!tpcOn && slotI32[2 * PS + cur] === 1) ? 1 : 0;
+                      actRem[p] = slotI32[6 * PS + cur] + nerf;
+                      dmgRem[p] = slotI32[7 * PS + cur] + nerf;
+                      en[p] -= reqE;
+                      if (ppBuff[p]) { inFlightPp[p] = 1; ppBuff[p] = 0; }
+                    } else {
+                      actType[p] = 1;
+                      actRem[p] = slotI32[2 * PS + cur];
+                      dmgRem[p] = slotI32[3 * PS + cur];
+                      if (ppOn && P >= 2) {
+                        const g = cfgI32[33 + p];
+                        const thr = cfgI32[43 + g];
+                        if (thr < 99999 && ++pFastCnt[g] >= thr) {
+                          pFastCnt[g] = 0;
+                          for (let q = 0; q < P; q++) if (cfgI32[33 + q] === g) ppBuff[q] = 1;
+                        }
+                      }
+                    }
+                  }
+                }
+
+                fastLand[p] = 0; chgLand[p] = 0;
+                if (actType[p] === 1 || actType[p] === 2) {
+                  if (--dmgRem[p] === 0) {
+                    if (actType[p] === 1) fastLand[p] = 1; else chgLand[p] = 1;
+                  }
+                }
+                if (fastLand[p]) {
+                  const cur = p * S + slotIdx[p];
+                  const ft = slotI32[4 * PS + cur];
+                  let boost = 1.0;
+                  if (P > 1) for (let q = 0; q < P; q++) if (q !== p && contrib[q * 18 + ft] > boost) boost = contrib[q * 18 + ft];
+                  const d = Math.floor(0.5 * slotF32[2 * PS + cur] * (slotF32[cur] / bDef) * slotF32[3 * PS + cur] * boost) + 1.0;
+                  sDmg[cur] += d; tickDmg += d;
+                  en[p] = Math.min(100, en[p] + slotI32[PS + cur]);
+                }
+                if (chgLand[p]) {
+                  const cur = p * S + slotIdx[p];
+                  const ct = slotI32[8 * PS + cur];
+                  let boost = 1.0;
+                  if (P > 1) for (let q = 0; q < P; q++) if (q !== p && contrib[q * 18 + ct] > boost) boost = contrib[q * 18 + ct];
+                  const cpwr = slotF32[4 * PS + cur] * (inFlightPp[p] ? 2.0 : 1.0);
+                  const d = Math.floor(0.5 * cpwr * (slotF32[cur] / bDef) * slotF32[5 * PS + cur] * boost) + 1.0;
+                  sDmg[cur] += d; tickDmg += d;
+                  inFlightPp[p] = 0;
+                  if (tierCode === 2 && enrState === 1 && slotI32[9 * PS + cur] && !shBroken[p]) {
+                    shBroken[p] = 1;
+                    shieldsRem -= shieldsPerBreak;
+                    if (shieldsRem <= 0) { shieldsRem = 0; enrState = 2; }
+                  }
+                }
+              }
+
+              if (tickDmg > 0) {
+                bossHp -= tickDmg;
+                bossEn = Math.min(100, bossEn + Math.ceil(tickDmg * bossEPerHp));
+                if (bossHp <= 0) { winTick = t; break; }
+              }
+
+              for (let p = 0; p < P; p++) {
+                let finRel = false;
+                if (actType[p] !== 0) {
+                  const wasRel = actType[p] === 4;
+                  if (--actRem[p] === 0) {
+                    if (wasRel) finRel = true; else actType[p] = 0;
+                  }
+                }
+                if (finRel) {
+                  for (let s = 0; s < S; s++) { allHp[p * S + s] = slotI32[p * S + s]; allEn[p * S + s] = 0; }
+                  slotIdx[p] = 0; hp[p] = allHp[p * S]; en[p] = 0;
+                  slotsCycled[p] = 0; ctRet[p] = -1; actType[p] = 0; inFlightPp[p] = 0;
+                }
+              }
+
+              if (bossAct === 0) {
+                if (bossCdRem > 0) bossCdRem--;
+                if (bossCdRem === 0) {
+                  if (bossEn >= bcCost && (rng.u32() & 1)) {
+                    bossAct = 2; bossActRem = bcDur; bossDmgRem = bcWin; bossEn -= bcCost;
+                  } else {
+                    bossAct = 1; bossActRem = bfDur; bossDmgRem = bfWin;
+                  }
+                }
+              }
+              const bBusy = bossAct !== 0;
+              let bFastHit = false, bChgHit = false;
+              if (bBusy && --bossDmgRem === 0) {
+                if (bossAct === 1) bFastHit = true; else if (bossAct === 2) bChgHit = true;
+              }
+              if (bFastHit || bChgHit) {
+                const bAtk = bossAtk * enrAtk;
+                for (let p = 0; p < P; p++) {
+                  if (actType[p] === 4 || hp[p] <= 0) continue;
+                  const cur = p * S + slotIdx[p];
+                  const pDef = slotF32[PS + cur];
+                  let inc = 0;
+                  if (bFastHit) inc = Math.floor(0.5 * bfPower * (bAtk / pDef) * slotF32[6 * PS + cur]) + 1;
+                  if (bChgHit) {
+                    let rbc = Math.floor(0.5 * bcPower * (bAtk / pDef) * slotF32[7 * PS + cur]) + 1;
+                    if (dodgeChg && rng.f32() < dodgeProb) {
+                      rbc = Math.max(1, Math.floor(rbc * dodgeDmgF));
+                      if (actType[p] === 0) { actType[p] = 3; actRem[p] = 1; } else actRem[p]++;
+                    }
+                    inc = rbc;
+                  }
+                  if (inc > 0) {
+                    hp[p] -= inc;
+                    if (hp[p] > 0) {
+                      en[p] = Math.min(100, en[p] + Math.ceil(inc * ePerHp));
+                    } else {
+                      sFnt[cur]++; sWst[cur] += en[p];
+                      allHp[cur] = 0; allEn[cur] = 0; hp[p] = 0; en[p] = 0;
+                      inFlightPp[p] = 0; slotsCycled[p]++; pFaints[p]++; ctRet[p] = -1;
+                      let firstA = -1;
+                      const partyLimit = Math.min(S, cfgI32[23 + p]);
+                      for (let s = 0; s < partyLimit; s++) if (allHp[p * S + s] > 0) { firstA = s; break; }
+                      if (slotsCycled[p] >= partyLimit || firstA < 0) {
+                        pRel[p]++; actType[p] = 4;
+                        let rs = Math.max(relMin, Math.min(relMax, relMean + relStd * rng.norm()));
+                        actRem[p] = Math.max(2, Math.round(rs * 2.0)); dmgRem[p] = 0;
+                      } else {
+                        let ns = (slotIdx[p] + 1) % partyLimit;
+                        if (allHp[p * S + ns] <= 0) ns = firstA;
+                        slotIdx[p] = ns; hp[p] = allHp[p * S + ns]; en[p] = allEn[p * S + ns];
+                        actType[p] = 3; actRem[p] = 3; dmgRem[p] = 0;
+                      }
+                    }
+                  }
+                }
+              }
+              if (bBusy && --bossActRem === 0) {
+                const wasChg = bossAct === 2;
+                if (bossAct === 1) bossEn = Math.min(100, bossEn + bfEdelta);
+                bossAct = 0; bossCdRem = wasChg ? 1 : (3 + (rng.u32() & 1));
+              }
+            }
+
+            const remC = Math.max(0, Math.min(bossHpMax, bossHp));
+            const durS = Math.max(0.5, winTick >= 0 ? (winTick + 1) * 0.5 : timerS);
+            sumDps += (bossHpMax - remC) / durS;
+            sumRemPct += (remC / bossHpMax) * 100.0;
+            let tf = 0, tr = 0;
+            for (let p = 0; p < P; p++) { tf += pFaints[p]; tr += pRel[p]; }
+            sumFaints += tf; sumRel += tr; sumSh += shieldsRem;
+            if (winTick >= 0) { wonTicks.push(winTick); sumTtw += (winTick + 1) * 0.5; }
+            for (let i = 0; i < PS; i++) {
+              accDmg[i] += sDmg[i]; accFaints[i] += sFnt[i]; accWasted[i] += sWst[i]; accUptime[i] += sUp[i] * 0.5;
+            }
+          }
+
+          const out = new Float32Array(400);
+          const invN = 1.0 / nTrials;
+          out[0] = wonTicks.length * invN;
+          if (wonTicks.length > 0) {
+            wonTicks.sort((a, b) => a - b);
+            out[1] = sumTtw / wonTicks.length;
+            out[2] = (wonTicks[(wonTicks.length / 2) | 0] + 1) * 0.5;
+            out[3] = (wonTicks[Math.floor((wonTicks.length - 1) * 0.9)] + 1) * 0.5;
+            out[4] = (wonTicks[Math.floor((wonTicks.length - 1) * 0.95)] + 1) * 0.5;
+          } else {
+            out[1] = -1; out[2] = -1; out[3] = -1; out[4] = -1;
+          }
+          out[5] = sumRemPct * invN; out[6] = sumDps * invN;
+          out[7] = sumFaints * invN; out[8] = sumRel * invN; out[9] = sumSh * invN;
+          for (let p = 0; p < P; p++) {
+            let pd = 0;
+            for (let s = 0; s < S; s++) {
+              const i = p * S + s;
+              const md = accDmg[i] * invN, mu = accUptime[i] * invN;
+              pd += md;
+              out[30 + i] = md;
+              out[90 + i] = (md / bossHpMax) * 100.0;
+              out[150 + i] = mu > 0 ? md / Math.max(0.5, mu) : 0;
+              out[210 + i] = accFaints[i] * invN;
+              out[270 + i] = accWasted[i] * invN;
+              out[330 + i] = mu;
+            }
+            out[10 + p] = pd; out[20 + p] = (pd / bossHpMax) * 100.0;
+          }
+          return out;
+        }
+
+        self.onmessage = async (ev) => {
+          const msg = ev.data;
+          if (msg.type === "init") {
+            if (msg.wasmBytes && !wasmInitDone) {
+              wasmInitDone = true;
+              try {
+                const mod = await WebAssembly.instantiate(msg.wasmBytes, {});
+                wasmInst = mod.instance.exports;
+              } catch (_) { wasmInst = null; }
+            }
+            self.postMessage({ type: "ready", hasWasm: !!wasmInst });
+            return;
+          }
+          if (msg.type === "run") {
+            const t0 = performance.now();
+            let out;
+            let usedWasm = false;
+            if (wasmInst && wasmInst.wasm_run_sim) {
+              usedWasm = true;
+              wasmInst.wasm_reset_arena();
+              const pCfgI = wasmInst.wasm_alloc(msg.cfgI32.byteLength);
+              const pCfgF = wasmInst.wasm_alloc(msg.cfgF32.byteLength);
+              const pSlotI = wasmInst.wasm_alloc(msg.slotI32.byteLength);
+              const pSlotF = wasmInst.wasm_alloc(msg.slotF32.byteLength);
+              const pOut = wasmInst.wasm_alloc(400 * 4);
+              new Int32Array(wasmInst.memory.buffer, pCfgI, msg.cfgI32.length).set(msg.cfgI32);
+              new Float32Array(wasmInst.memory.buffer, pCfgF, msg.cfgF32.length).set(msg.cfgF32);
+              new Int32Array(wasmInst.memory.buffer, pSlotI, msg.slotI32.length).set(msg.slotI32);
+              new Float32Array(wasmInst.memory.buffer, pSlotF, msg.slotF32.length).set(msg.slotF32);
+              wasmInst.wasm_run_sim(pCfgI, pCfgF, pSlotI, pSlotF, pOut, msg.nTrials, msg.seed >>> 0);
+              out = new Float32Array(wasmInst.memory.buffer, pOut, 400).slice();
+            } else {
+              out = runJsSim(msg.cfgI32, msg.cfgF32, msg.slotI32, msg.slotF32, msg.nTrials, msg.seed >>> 0);
+            }
+            const dt = performance.now() - t0;
+            self.postMessage({ type: "result", id: msg.id, out, usedWasm, dtMs: dt }, [out.buffer]);
+          }
+        };
+      `;
+
+      function prettySpecies(s) {
+        return String(s || "").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      }
+
+      function prettyMove(m) {
+        return String(m || "").replaceAll("_FAST", "").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      }
+
+      function getCpm(gm, level) {
+        const arr = gm.cp_multipliers;
+        const lv = Math.max(1.0, Math.min(arr.length, level));
+        const lo = Math.floor(lv);
+        const frac = lv - lo;
+        const cLo = arr[lo - 1];
+        if (frac < 1e-6 || lo >= arr.length) return cLo;
+        const cHi = arr[lo];
+        return Math.sqrt(0.5 * (cLo * cLo + cHi * cHi));
+      }
+
+      function getTypeEff(gm, atkTypeIdx, def1, def2) {
+        let m = gm.type_chart[atkTypeIdx][def1];
+        if (def2 >= 0) m *= gm.type_chart[atkTypeIdx][def2];
+        return m;
+      }
+
+      function isWeatherBoosted(gm, weather, typeIdx) {
+        const arr = (gm.weather_types && gm.weather_types[weather]) || [];
+        return arr.includes(typeIdx);
+      }
+
+      function parseBossMoveset(msStr) {
+        const parts = String(msStr || "").split("/").map(s => s.trim());
+        return [parts[0], parts[1]];
+      }
+
+      function baseSpeciesOf(sp) {
+        const s = String(sp || "");
+        if (s.startsWith("PRIMAL_")) return s.slice(7);
+        if (s.startsWith("MEGA_")) {
+          const rest = s.slice(5);
+          if (rest.endsWith("_X") || rest.endsWith("_Y")) return rest.slice(0, -2);
+          return rest;
+        }
+        return s;
+      }
+
+      function canBeShadow(sp, gm) {
+        if (!sp) return false;
+        if (sp.startsWith("MEGA_") || sp.startsWith("PRIMAL_")) return false;
+        if (gm && gm.pokemon && gm.pokemon[sp] && gm.pokemon[sp][7] !== "NONE") return false;
+        if (gm && Array.isArray(gm.shadow_ineligible)) {
+          return !gm.shadow_ineligible.includes(sp);
+        }
+        return !DEFAULT_SHADOW_INELIGIBLE.has(sp);
+      }
+
+      function effectiveLevelOf(sl) {
+        let lv = Number(sl.level) || 40;
+        if (sl.bestBuddy) lv += 1;
+        if (sl.megaTier === "super_mega_4") lv += 2;
+        return Math.min(55, Math.max(1, lv));
+      }
+
+      function computePokemonCp(gm, sl) {
+        if (!gm || !gm.pokemon || !gm.pokemon[sl.species]) return 0;
+        const pk = gm.pokemon[sl.species];
+        const effLv = effectiveLevelOf(sl);
+        const cpm = getCpm(gm, effLv);
+        const raw = ((pk[0] + (sl.atkIv | 0)) * Math.sqrt(pk[1] + (sl.defIv | 0)) * Math.sqrt(pk[2] + (sl.staIv | 0)) * cpm * cpm) / 10.0;
+        return Math.max(10, Math.floor(raw));
+      }
+
+      function sanitizeTeam(team, maxLevelCap, gm, preferredMegaIdx = -1, preferredBbIdx = -1) {
+        const cap = Math.max(1, Math.min(MAX_POKEMON_LEVEL, Number(maxLevelCap) || MAX_POKEMON_LEVEL));
+        const notes = [];
+        let changed = false;
+
+        for (let i = 0; i < team.length; i++) {
+          const sl = team[i];
+          const rawLv = Number(sl.level);
+          const snapped = Math.round((isNaN(rawLv) ? 40 : rawLv) * 2) / 2;
+          const clampedLv = Math.max(1, Math.min(cap, snapped));
+          if (clampedLv !== sl.level) {
+            sl.level = clampedLv;
+            changed = true;
+            notes.push(`Slot #${i + 1} level capped at Lv ${cap}.`);
+          }
+          sl.atkIv = Math.max(0, Math.min(15, sl.atkIv | 0));
+          sl.defIv = Math.max(0, Math.min(15, sl.defIv | 0));
+          sl.staIv = Math.max(0, Math.min(15, sl.staIv | 0));
+
+          const kind = (gm && gm.pokemon && gm.pokemon[sl.species]) ? gm.pokemon[sl.species][7] : (
+            sl.species.startsWith("PRIMAL_") ? "PRIMAL" : (sl.species.startsWith("MEGA_") ? "MEGA" : "NONE")
+          );
+          if (kind === "PRIMAL") {
+            if (sl.megaTier !== "primal" || sl.isShadow || sl.isPlus) {
+              sl.megaTier = "primal";
+              sl.isShadow = false;
+              sl.isPlus = false;
+              changed = true;
+            }
+          } else if (kind !== "NONE") {
+            if (sl.megaTier !== "mega" && sl.megaTier !== "super_mega_4") {
+              sl.megaTier = "mega";
+              changed = true;
+            }
+            if (sl.isShadow) {
+              sl.isShadow = false;
+              changed = true;
+              notes.push(`Mega Pokémon cannot be Shadow (Slot #${i + 1}).`);
+            }
+            if (sl.megaTier !== "super_mega_4" && sl.isPlus) {
+              sl.isPlus = false;
+              changed = true;
+            }
+          } else {
+            if (sl.megaTier !== "none" || sl.isPlus) {
+              sl.megaTier = "none";
+              sl.isPlus = false;
+              changed = true;
+            }
+            if (sl.isShadow && !canBeShadow(sl.species, gm)) {
+              sl.isShadow = false;
+              changed = true;
+              notes.push(`${prettySpecies(sl.species)} cannot be Shadow in Pokémon GO.`);
+            }
+          }
+        }
+
+        // Enforce max 1 Mega / Primal across team
+        const megaIndices = [];
+        for (let i = 0; i < team.length; i++) {
+          if (team[i].megaTier !== "none") megaIndices.push(i);
+        }
+        if (megaIndices.length > 1) {
+          const keepIdx = megaIndices.includes(preferredMegaIdx) ? preferredMegaIdx : megaIndices[0];
+          for (const idx of megaIndices) {
+            if (idx === keepIdx) continue;
+            const prevSp = team[idx].species;
+            const baseSp = baseSpeciesOf(prevSp);
+            if (!gm || !gm.pokemon || gm.pokemon[baseSp]) {
+              team[idx].species = baseSp;
+              if (gm && gm.pokemon && gm.pokemon[baseSp]) {
+                const pk = gm.pokemon[baseSp];
+                if (!pk[5].includes(team[idx].fastMove)) team[idx].fastMove = pk[5][0] || "";
+                if (!pk[6].includes(team[idx].chargedMove)) team[idx].chargedMove = pk[6][0] || "";
+              }
+            }
+            team[idx].megaTier = "none";
+            team[idx].isPlus = false;
+            changed = true;
+            notes.push(`Max 1 Mega/Primal per team: reverted Slot #${idx + 1} (${prettySpecies(prevSp)}) to base form.`);
+          }
+        }
+
+        // Enforce max 1 Best Buddy across team
+        const bbIndices = [];
+        for (let i = 0; i < team.length; i++) {
+          if (team[i].bestBuddy) bbIndices.push(i);
+        }
+        if (bbIndices.length > 1) {
+          const keepBb = bbIndices.includes(preferredBbIdx) ? preferredBbIdx : bbIndices[0];
+          for (const idx of bbIndices) {
+            if (idx === keepBb) continue;
+            team[idx].bestBuddy = false;
+            changed = true;
+            notes.push(`Max 1 active Best Buddy per team: removed BB from Slot #${idx + 1}.`);
+          }
+        }
+
+        return { changed, notes: [...new Set(notes)] };
+      }
+
+      function lookupPrecomputedPct(catalog, moveset, weather, ppOn, counterId, level) {
+        if (!catalog) return null;
+        if (catalog.pct_grid && Array.isArray(catalog.boss?.movesets)) {
+          const msIdx = catalog.boss.movesets.indexOf(moveset);
+          const wList = catalog.weathers || ["NONE"];
+          let wIdx = wList.indexOf(weather);
+          if (wIdx < 0) wIdx = wList.indexOf("NONE");
+          if (wIdx < 0) wIdx = 0;
+          const cIdx = (catalog.counters || []).findIndex(c => c.id === counterId);
+          if (msIdx < 0 || cIdx < 0) return null;
+          const stride = wList.length * catalog.counters.length * 4;
+          const base = msIdx * stride + wIdx * catalog.counters.length * 4 + cIdx * 4;
+          const col = ppOn ? 3 : (level <= 30 ? 0 : (level <= 40 ? 1 : 2));
+          const val = catalog.pct_grid[base + col];
+          return typeof val === "number" && val > 0 ? val / 10.0 : null;
+        }
+        if (Array.isArray(catalog.pct_summary)) {
+          const cIdx = (catalog.counters || []).findIndex(c => c.id === counterId);
+          if (cIdx < 0) return null;
+          const col = ppOn ? 3 : (level <= 30 ? 0 : (level <= 40 ? 1 : 2));
+          const val = catalog.pct_summary[cIdx * 4 + col];
+          return typeof val === "number" && val > 0 ? val / 10.0 : null;
+        }
+        if (catalog.results) {
+          const lvls = catalog.levels || [30, 40, 50];
+          const lKey = level > 40 ? Math.max(...lvls) : level;
+          const key = `${moveset}|${weather}|${ppOn ? 1 : 0}|${counterId}|${lKey}`;
+          const e = catalog.results[key];
+          return e ? e.boss_hp_pct : null;
+        }
+        return null;
+      }
+
+      function computeNextBreakpoint(gm, catalog, cond, sl, squadSlots) {
+        if (!gm || !gm.pokemon || !catalog || !catalog.boss) return null;
+        const pk = gm.pokemon[sl.species];
+        const bPoke = gm.pokemon[catalog.boss.species];
+        const fm = gm.moves[sl.fastMove];
+        const cm = gm.moves[sl.chargedMove];
+        if (!pk || !bPoke || !fm || !cm) return null;
+
+        const bs = gm.battle_settings;
+        const tierCode = catalog.boss.tier === "SHADOW_T5" ? 1 : (catalog.boss.tier === "SUPER_MEGA" ? 2 : 0);
+        const bossDef = catalog.boss.def || ((bPoke[1] + 15) * (catalog.boss.cpm || 0.79) * (tierCode === 1 ? bs.shadow_def : 1.0));
+        const shAtk = sl.isShadow ? bs.shadow_atk : 1.0;
+        const friendMult = cond.nPlayers >= 2 ? cond.friendship : 1.0;
+        let advP = 1.0;
+        if (cond.advEffect === "blade_boost") advP = 1.10;
+        else if (cond.advEffect === "dynamic_punch_plus" && ["MEGA", "T6", "PRIMAL", "SUPER_MEGA"].includes(catalog.boss.tier)) advP = 1.15;
+
+        let fMega = 1.0, cMega = 1.0;
+        if (cond.nPlayers >= 2 && Array.isArray(squadSlots)) {
+          for (const other of squadSlots) {
+            if (other === sl || !gm.pokemon[other.species]) continue;
+            const opk = gm.pokemon[other.species];
+            if (other.megaTier === "primal") {
+              const trio = (gm.primal_boost_types && gm.primal_boost_types[other.species]) || [opk[3], opk[4]];
+              fMega = Math.max(fMega, trio.includes(fm[0]) ? 1.3 : 1.1);
+              cMega = Math.max(cMega, trio.includes(cm[0]) ? 1.3 : 1.1);
+            } else if (other.megaTier === "mega" || other.megaTier === "super_mega_4") {
+              fMega = Math.max(fMega, (fm[0] === opk[3] || fm[0] === opk[4]) ? 1.3 : 1.1);
+              cMega = Math.max(cMega, (cm[0] === opk[3] || cm[0] === opk[4]) ? 1.3 : 1.1);
+            }
+          }
+        }
+
+        const fStab = (fm[0] === pk[3] || fm[0] === pk[4]) ? bs.stab : 1.0;
+        const cStab = (cm[0] === pk[3] || cm[0] === pk[4]) ? bs.stab : 1.0;
+        const fEff = getTypeEff(gm, fm[0], bPoke[3], bPoke[4]);
+        const cEff = getTypeEff(gm, cm[0], bPoke[3], bPoke[4]);
+        const fW = isWeatherBoosted(gm, cond.weather, fm[0]) ? 1.2 : 1.0;
+        const cW = isWeatherBoosted(gm, cond.weather, cm[0]) ? 1.2 : 1.0;
+        const plusMult = (sl.isPlus && sl.megaTier === "super_mega_4") ? 1.3 : 1.0;
+
+        const fMult = fStab * fEff * fW * friendMult * cond.season * advP * fMega;
+        const cMult = cStab * cEff * cW * friendMult * cond.season * advP * cMega;
+
+        const dmgAt = (effLv) => {
+          const atk = (pk[0] + sl.atkIv) * getCpm(gm, effLv) * shAtk;
+          return {
+            f: Math.floor(0.5 * fm[2] * (atk / bossDef) * fMult) + 1,
+            c: Math.floor(0.5 * cm[2] * plusMult * (atk / bossDef) * cMult) + 1,
+          };
+        };
+
+        const bonusOffset = (sl.bestBuddy ? 1 : 0) + (sl.megaTier === "super_mega_4" ? 2 : 0);
+        const curEff = Math.min(55, sl.level + bonusOffset);
+        const cur = dmgAt(curEff);
+
+        let nextLevel = null;
+        let fastGain = 0;
+        let chargedGain = 0;
+        for (let lv = sl.level + 0.5; lv <= MAX_POKEMON_LEVEL + 1e-6; lv += 0.5) {
+          const d = dmgAt(Math.min(55, lv + bonusOffset));
+          if (d.f > cur.f || d.c > cur.c) {
+            nextLevel = Math.round(lv * 2) / 2;
+            fastGain = d.f - cur.f;
+            chargedGain = d.c - cur.c;
+            break;
+          }
+        }
+        const bbNext = sl.bestBuddy ? cur : dmgAt(Math.min(55, curEff + 1));
+        return {
+          currentFastDmg: cur.f,
+          currentChargedDmg: cur.c,
+          nextLevel,
+          fastGain,
+          chargedGain,
+          bbFastGain: bbNext.f - cur.f,
+          bbChargedGain: bbNext.c - cur.c,
+        };
+      }
+
+      function scoreSpeciesForBoss(gm, bossSpecies, sp, weather, fastMove, chargedMove, level = 40, isShadow = false, atkIv = 15) {
+        const pk = gm.pokemon[sp];
+        const bPoke = gm.pokemon[bossSpecies];
+        if (!pk || !bPoke) return 0;
+        const fm = gm.moves[fastMove || pk[5][0]];
+        const cm = gm.moves[chargedMove || pk[6][0]];
+        if (!fm || !cm || cm[3] <= 0) return 0;
+        const bs = gm.battle_settings;
+        const fStab = (fm[0] === pk[3] || fm[0] === pk[4]) ? bs.stab : 1.0;
+        const cStab = (cm[0] === pk[3] || cm[0] === pk[4]) ? bs.stab : 1.0;
+        const fEff = getTypeEff(gm, fm[0], bPoke[3], bPoke[4]);
+        const cEff = getTypeEff(gm, cm[0], bPoke[3], bPoke[4]);
+        const fW = isWeatherBoosted(gm, weather, fm[0]) ? 1.2 : 1.0;
+        const cW = isWeatherBoosted(gm, weather, cm[0]) ? 1.2 : 1.0;
+        const fDmg = 0.5 * fm[2] * fStab * fEff * fW;
+        const cDmg = 0.5 * cm[2] * cStab * cEff * cW;
+        const eGain = Math.max(1, fm[3]);
+        const nFast = Math.max(1, cm[3] / eGain);
+        const cycleS = nFast * (fm[4] * 0.5) + (cm[4] * 0.5);
+        const atk = (pk[0] + atkIv) * getCpm(gm, level) * (isShadow ? bs.shadow_atk : 1.0);
+        return ((nFast * fDmg + cDmg) / Math.max(0.5, cycleS)) * atk * Math.pow(Math.max(100, pk[1] * pk[2]), 0.12);
+      }
+
+      function bestMovesetForBoss(gm, bossSpecies, sp, weather) {
+        const pk = gm.pokemon[sp];
+        if (!pk) return { fastMove: "", chargedMove: "", score: 0 };
+        let best = { fastMove: pk[5][0] || "", chargedMove: pk[6][0] || "", score: -1 };
+        for (const q of pk[5]) {
+          for (const c of pk[6]) {
+            if (c === "RETURN" || c === "FRUSTRATION") continue;
+            const sc = scoreSpeciesForBoss(gm, bossSpecies, sp, weather, q, c, 40, false, 15);
+            if (sc > best.score) best = { fastMove: q, chargedMove: c, score: sc };
+          }
+        }
+        return best;
+      }
+
+      function parsePokeGenieCsvText(csvText, gm) {
+        const lines = String(csvText || "").trim().split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return { error: "Paste a CSV header row plus at least 1 Pokémon row.", items: [] };
+        const splitCsvRow = (row) => {
+          const out = [];
+          let cur = "", inQ = false;
+          for (let i = 0; i < row.length; i++) {
+            const ch = row[i];
+            if (ch === '"') inQ = !inQ;
+            else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ""; }
+            else cur += ch;
+          }
+          out.push(cur.trim());
+          return out;
+        };
+        const hdr = splitCsvRow(lines[0]).map(h => h.toLowerCase());
+        const findCol = (...names) => hdr.findIndex(h => names.some(n => h.includes(n)));
+        const cName = findCol("name", "pokemon", "species");
+        const cForm = findCol("form");
+        const cLv = findCol("level min", "level", "lvl");
+        const cA = findCol("atk", "attack");
+        const cD = findCol("def", "defense");
+        const cS = findCol("sta", "hp");
+        const cQm = findCol("quick", "fast");
+        const cCm = findCol("charge");
+        const cSh = findCol("shadow");
+        const cBb = findCol("best buddy", "buddy");
+        const cMega = findCol("mega");
+        if (cName < 0) return { error: "Could not find a Name / Pokémon column in the CSV header.", items: [] };
+
+        const normId = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+        const resolveSpecies = (rawName, rawForm) => {
+          const base = normId(rawName);
+          const form = normId(rawForm);
+          const formAliases = { GALAR: "GALARIAN", ALOLAN: "ALOLA", HISUI: "HISUIAN", NORMAL: "" };
+          const fClean = formAliases[form] !== undefined ? formAliases[form] : form;
+          const candidates = [];
+          if (fClean) candidates.push(`${base}_${fClean}`);
+          candidates.push(base);
+          if (base === "ZACIAN_CROWN") candidates.unshift("ZACIAN_CROWNED_SWORD");
+          if (base === "ZAMAZENTA_CROWN") candidates.unshift("ZAMAZENTA_CROWNED_SHIELD");
+          for (const c of candidates) {
+            if (gm.pokemon[c]) return c;
+          }
+          return null;
+        };
+
+        const items = [];
+        for (let r = 1; r < lines.length; r++) {
+          const cols = splitCsvRow(lines[r]);
+          const rawName = cols[cName] || "";
+          if (!rawName) continue;
+          const spKey = resolveSpecies(rawName, cForm >= 0 ? cols[cForm] : "");
+          if (!spKey) continue;
+          const pk = gm.pokemon[spKey];
+          const fmClean = cQm >= 0 ? normId(cols[cQm].replace(/[*+]/g, "")) : "";
+          const cmClean = cCm >= 0 ? normId(cols[cCm].replace(/[*+]/g, "")) : "";
+          const fmCand = fmClean ? (gm.moves[fmClean] ? fmClean : (gm.moves[`${fmClean}_FAST`] ? `${fmClean}_FAST` : "")) : "";
+          const cmCand = cmClean && gm.moves[cmClean] ? cmClean : "";
+          const fastMove = pk[5].includes(fmCand) ? fmCand : (gm.moves[fmCand] ? fmCand : pk[5][0]);
+          const chargedMove = pk[6].includes(cmCand) ? cmCand : (gm.moves[cmCand] ? cmCand : pk[6][0]);
+          const lv = Math.max(1, Math.min(MAX_POKEMON_LEVEL, Math.round((parseFloat(cLv >= 0 ? cols[cLv] : "40") || 40) * 2) / 2));
+          const a = cA >= 0 ? parseInt(cols[cA], 10) : 15;
+          const d = cD >= 0 ? parseInt(cols[cD], 10) : 15;
+          const s = cS >= 0 ? parseInt(cols[cS], 10) : 15;
+          const shTxt = (cSh >= 0 ? cols[cSh] : "").toLowerCase();
+          const isShadow = (shTxt.includes("shadow") || shTxt === "1" || shTxt === "true" || rawName.toLowerCase().includes("shadow")) && canBeShadow(spKey, gm);
+          const bbTxt = (cBb >= 0 ? cols[cBb] : "").toLowerCase();
+          const bestBuddy = bbTxt === "1" || bbTxt === "true" || bbTxt === "yes";
+          const megaTxt = (cMega >= 0 ? cols[cMega] : "").toLowerCase();
+          let megaSpecies = spKey;
+          let megaTier = pk[7] === "PRIMAL" ? "primal" : (pk[7] !== "NONE" ? "mega" : "none");
+          if (megaTier === "none" && (megaTxt.includes("mega") || megaTxt.includes("primal") || megaTxt.includes("super"))) {
+            const mapped = (gm.mega_map && gm.mega_map[spKey]) || [];
+            if (mapped.length) {
+              megaSpecies = mapped[0];
+              megaTier = megaSpecies.startsWith("PRIMAL_") ? "primal" : (megaTxt.includes("super") || megaTxt.includes("4") ? "super_mega_4" : "mega");
+            }
+          }
+          items.push({
+            species: megaSpecies,
+            baseSpecies: spKey,
+            fastMove,
+            chargedMove,
+            level: lv,
+            atkIv: isNaN(a) ? 15 : Math.max(0, Math.min(15, a)),
+            defIv: isNaN(d) ? 15 : Math.max(0, Math.min(15, d)),
+            staIv: isNaN(s) ? 15 : Math.max(0, Math.min(15, s)),
+            bestBuddy,
+            isShadow,
+            megaTier,
+            isPlus: megaTier === "super_mega_4",
+          });
+        }
+        return { error: items.length ? null : "No recognized Pokémon species found in CSV.", items };
+      }
+
+      function packSimulationArrays(gm, catalog, bossMovesetStr, cond, squadSlots, allyTeams) {
+        const P = Math.max(1, Math.min(10, cond.nPlayers));
+        const S = 6;
+        const PS = P * S;
+        const cfgI32 = new Int32Array(64);
+        const cfgF32 = new Float32Array(200);
+        const slotI32 = new Int32Array(11 * PS);
+        const slotF32 = new Float32Array(26 * PS);
+
+        const bs = gm.battle_settings;
+        const bossSpec = catalog.boss;
+        const bPoke = gm.pokemon[bossSpec.species];
+        const [bfId, bcId] = parseBossMoveset(bossMovesetStr);
+        const bf = gm.moves[bfId];
+        const bc = gm.moves[bcId];
+        if (!bPoke || !bf || !bc) return null;
+
+        const tierCode = bossSpec.tier === "SHADOW_T5" ? 1 : (bossSpec.tier === "SUPER_MEGA" ? 2 : 0);
+        const bAtk = bossSpec.atk || ((bPoke[0] + 15) * (bossSpec.cpm || 0.79) * (tierCode === 1 ? bs.shadow_atk : 1.0));
+        const bDef = bossSpec.def || ((bPoke[1] + 15) * (bossSpec.cpm || 0.79) * (tierCode === 1 ? bs.shadow_def : 1.0));
+        const bHp = bossSpec.hp;
+        const enrRatio = bossSpec.enrage_ratio || (tierCode === 2 ? 0.80 : (tierCode === 1 ? 0.60 : 0.0));
+
+        const bType1 = bPoke[3], bType2 = bPoke[4];
+        const bfStab = (bf[0] === bType1 || bf[0] === bType2) ? bs.stab : 1.0;
+        const bcStab = (bc[0] === bType1 || bc[0] === bType2) ? bs.stab : 1.0;
+        const bfW = isWeatherBoosted(gm, cond.weather, bf[0]) ? 1.2 : 1.0;
+        const bcW = isWeatherBoosted(gm, cond.weather, bc[0]) ? 1.2 : 1.0;
+
+        const friendMult = P >= 2 ? cond.friendship : 1.0;
+        let advP = 1.0, advB = 1.0;
+        if (cond.advEffect === "blade_boost") advP = 1.10;
+        else if (cond.advEffect === "shield_boost") advB = 0.90;
+        else if (cond.advEffect === "dynamic_punch_plus") {
+          if (["MEGA", "T6", "PRIMAL", "SUPER_MEGA"].includes(bossSpec.tier)) advP = 1.15;
+        }
+
+        cfgI32[0] = P;
+        cfgI32[1] = S;
+        cfgI32[2] = bossSpec.timer_s * 2;
+        cfgI32[3] = bossSpec.timer_s;
+        cfgI32[4] = tierCode;
+        cfgI32[5] = (cond.ppOn && P >= 2) ? 1 : 0;
+        cfgI32[6] = cond.dodgeCharged ? 1 : 0;
+        cfgI32[7] = 1;
+        cfgI32[8] = 0;
+        cfgI32[9] = 0;
+        cfgI32[10] = cond.autoMegaSwap ? 1 : 0;
+        cfgI32[11] = 1;
+        cfgI32[12] = -1;
+        cfgI32[13] = Math.max(0, cond.shields || 0);
+        cfgI32[14] = cond.advEffect === "dynamic_punch_plus" ? 2 : 1;
+        cfgI32[15] = bf[4]; cfgI32[16] = bf[5]; cfgI32[17] = bf[3];
+        cfgI32[18] = Math.max(1, bc[3]); cfgI32[19] = bc[4]; cfgI32[20] = bc[5];
+
+        const partySize = Math.max(1, Math.min(6, cond.partySize || 6));
+        cfgI32[23] = partySize;
+        for (let p = 1; p < P; p++) cfgI32[23 + p] = 6;
+        let idx = 0, grp = 0;
+        if (cond.ppOn && P >= 2) {
+          while (idx < P) {
+            const chunk = Math.min(4, P - idx);
+            for (let q = idx; q < idx + chunk; q++) cfgI32[33 + q] = grp;
+            cfgI32[43 + grp] = PARTY_THRESH[chunk] || 999999;
+            idx += chunk; grp++;
+          }
+        } else {
+          cfgI32[43] = 999999;
+        }
+
+        cfgF32[0] = bHp; cfgF32[1] = bAtk; cfgF32[2] = bDef;
+        cfgF32[3] = bHp * enrRatio; cfgF32[4] = bHp * 0.15;
+        cfgF32[5] = 1.5; cfgF32[6] = 3.6; cfgF32[7] = 0.0;
+        cfgF32[8] = bf[2]; cfgF32[9] = bc[2];
+        cfgF32[10] = bs.energy_per_hp_lost;
+        cfgF32[11] = bs.boss_energy_per_hp_lost;
+        cfgF32[12] = 0.85; cfgF32[13] = bs.dodge_dmg_factor;
+        cfgF32[14] = cond.relobbyS; cfgF32[15] = 1.5; cfgF32[16] = Math.max(4.0, cond.relobbyS - 4.0); cfgF32[17] = cond.relobbyS + 6.0;
+
+        for (let p = 0; p < P; p++) {
+          const team = p === 0 ? squadSlots : (allyTeams && allyTeams[p - 1] ? allyTeams[p - 1] : squadSlots);
+          for (let s = 0; s < S; s++) {
+            const sl = team[s];
+            const pk = gm.pokemon[sl.species];
+            const fm = gm.moves[sl.fastMove];
+            const cm = gm.moves[sl.chargedMove];
+            const i = p * S + s;
+            if (!pk || !fm || !cm) continue;
+
+            const baseLv = Math.max(1, Math.min(MAX_POKEMON_LEVEL, Number(sl.level) || 40));
+            let effLv = baseLv + (sl.bestBuddy ? 1 : 0) + (sl.megaTier === "super_mega_4" ? 2 : 0);
+            effLv = Math.min(55, Math.max(1, effLv));
+            const cpm = getCpm(gm, effLv);
+            const shAtk = sl.isShadow ? bs.shadow_atk : 1.0;
+            const shDef = sl.isShadow ? bs.shadow_def : 1.0;
+            const atk = (pk[0] + sl.atkIv) * cpm * shAtk;
+            const defn = (pk[1] + sl.defIv) * cpm * shDef;
+            const hp = Math.max(10, Math.floor((pk[2] + sl.staIv) * cpm));
+
+            const fStab = (fm[0] === pk[3] || fm[0] === pk[4]) ? bs.stab : 1.0;
+            const cStab = (cm[0] === pk[3] || cm[0] === pk[4]) ? bs.stab : 1.0;
+            const fEff = getTypeEff(gm, fm[0], bType1, bType2);
+            const cEff = getTypeEff(gm, cm[0], bType1, bType2);
+            const fW = isWeatherBoosted(gm, cond.weather, fm[0]) ? 1.2 : 1.0;
+            const cW = isWeatherBoosted(gm, cond.weather, cm[0]) ? 1.2 : 1.0;
+            const plusMult = (sl.isPlus && sl.megaTier === "super_mega_4") ? 1.3 : 1.0;
+
+            slotI32[0 * PS + i] = hp;
+            slotI32[1 * PS + i] = Math.max(0, fm[3]);
+            slotI32[2 * PS + i] = fm[4];
+            slotI32[3 * PS + i] = fm[5];
+            slotI32[4 * PS + i] = fm[0];
+            slotI32[5 * PS + i] = Math.max(1, cm[3]);
+            slotI32[6 * PS + i] = cm[4];
+            slotI32[7 * PS + i] = cm[5];
+            slotI32[8 * PS + i] = cm[0];
+
+            const isBreaker = (sl.megaTier === "mega" || sl.megaTier === "super_mega_4") ? 1 : 0;
+            slotI32[9 * PS + i] = isBreaker;
+            slotI32[10 * PS + i] = isBreaker;
+
+            slotF32[0 * PS + i] = atk;
+            slotF32[1 * PS + i] = defn;
+            slotF32[2 * PS + i] = fm[2];
+            slotF32[3 * PS + i] = fStab * fEff * fW * friendMult * cond.season * advP;
+            slotF32[4 * PS + i] = cm[2] * plusMult;
+            slotF32[5 * PS + i] = cStab * cEff * cW * friendMult * cond.season * advP;
+            slotF32[6 * PS + i] = bfStab * getTypeEff(gm, bf[0], pk[3], pk[4]) * bfW * advB;
+            slotF32[7 * PS + i] = bcStab * getTypeEff(gm, bc[0], pk[3], pk[4]) * bcW * advB;
+
+            for (let k = 0; k < 18; k++) {
+              const boostVal = (k === pk[3] || k === pk[4]) ? 1.3 : 1.1;
+              slotF32[(8 + k) * PS + i] = isBreaker ? boostVal : 1.0;
+            }
+            if (sl.megaTier === "primal") {
+              cfgI32[53 + p] = 1;
+              const trio = (gm.primal_boost_types && gm.primal_boost_types[sl.species]) || [pk[3], pk[4]].filter(x => x >= 0);
+              for (let k = 0; k < 18; k++) {
+                const pv = trio.includes(k) ? 1.3 : 1.1;
+                const idxP = 18 + p * 18 + k;
+                if (pv > cfgF32[idxP]) cfgF32[idxP] = pv;
+              }
+            }
+          }
+          if (cfgI32[53 + p]) {
+            for (let k = 0; k < 18; k++) if (cfgF32[18 + p * 18 + k] < 1.1) cfgF32[18 + p * 18 + k] = 1.1;
+          }
+        }
+        return { cfgI32, cfgF32, slotI32, slotF32 };
+      }
+
+      if (typeof globalThis !== "undefined") {
+        globalThis.__POGO_SIM_TEST__ = {
+          RAW_DATA,
+          packSimulationArrays,
+          WORKER_SCRIPT,
+          sanitizeTeam,
+          canBeShadow,
+          baseSpeciesOf,
+          computePokemonCp,
+          computeNextBreakpoint,
+          lookupPrecomputedPct,
+          parsePokeGenieCsvText,
+        };
+        if (globalThis.__POGO_SIM_SKIP_DOM__) return;
+      }
+      if (typeof document === "undefined") return;
+
+      const els = {
+        backLink: document.getElementById("back-link"),
+        srStatus: document.getElementById("sr-status"),
+        toastBanner: document.getElementById("toast-banner"),
+        engineBadge: document.getElementById("engine-badge"),
+        upload: document.getElementById("catalog-upload"),
+        bossTitle: document.getElementById("boss-title"),
+        bossTierBadge: document.getElementById("boss-tier-badge"),
+        bossTypesRow: document.getElementById("boss-types-row"),
+        bossWeaknesses: document.getElementById("boss-weaknesses"),
+        bossSpecsRow: document.getElementById("boss-specs-row"),
+        bossSelectorWrap: document.getElementById("boss-selector-wrap"),
+        bossSwitcher: document.getElementById("boss-switcher"),
+        tierBar: document.getElementById("tier-filter-bar"),
+        boss4xOnly: document.getElementById("boss-4x-only"),
+        moveset: document.getElementById("boss-moveset"),
+        nPlayers: document.getElementById("n-players"),
+        btnPlayersDec: document.getElementById("btn-players-dec"),
+        btnPlayersInc: document.getElementById("btn-players-inc"),
+        weather: document.getElementById("weather"),
+        levelCap: document.getElementById("level-cap"),
+        partyPower: document.getElementById("party-power"),
+        ppLabelText: document.getElementById("pp-label-text"),
+        allyMode: document.getElementById("ally-mode"),
+        friendship: document.getElementById("friendship"),
+        advEffect: document.getElementById("adv-effect"),
+        advEffectNote: document.getElementById("adv-effect-note"),
+        partySize: document.getElementById("party-size"),
+        relobby: document.getElementById("relobby-s"),
+        relobbyVal: document.getElementById("relobby-val"),
+        season: document.getElementById("season-bonus"),
+        seasonVal: document.getElementById("season-val"),
+        mcTrials: document.getElementById("mc-trials"),
+        dodgeCharged: document.getElementById("dodge-charged"),
+        superMegaRow: document.getElementById("super-mega-row"),
+        autoMegaSwap: document.getElementById("auto-mega-swap"),
+        kpiVerdict: document.getElementById("kpi-verdict"),
+        kpiGroupPct: document.getElementById("kpi-group-pct"),
+        hudBarLobby: document.getElementById("hud-bar-lobby"),
+        hudBarMine: document.getElementById("hud-bar-mine"),
+        kpiMyPct: document.getElementById("kpi-my-pct"),
+        kpiMyHp: document.getElementById("kpi-my-hp"),
+        kpiTtw: document.getElementById("kpi-ttw"),
+        kpiDps: document.getElementById("kpi-dps"),
+        kpiMinP: document.getElementById("kpi-minp"),
+        kpiFaints: document.getElementById("kpi-faints"),
+        tablist: document.getElementById("workspace-tablist"),
+        btnAutofill: document.getElementById("btn-autofill"),
+        btnOpenBox: document.getElementById("btn-open-box"),
+        btnApplySavedBox: document.getElementById("btn-apply-saved-box"),
+        btnClone1: document.getElementById("btn-clone1"),
+        btnRunNow: document.getElementById("btn-run-now"),
+        btnReset: document.getElementById("btn-reset"),
+        slotsContainer: document.getElementById("slots-container"),
+        refBossName: document.getElementById("ref-boss-name"),
+        refBody: document.getElementById("ref-body"),
+        scorecardBody: document.getElementById("scorecard-body"),
+        movesetChips: document.getElementById("moveset-chips"),
+        coachList: document.getElementById("coach-list"),
+        spDlg: document.getElementById("species-picker-dialog"),
+        spDlgTitle: document.getElementById("species-picker-title"),
+        btnCloseSpDlg: document.getElementById("btn-close-species-dlg"),
+        spSearch: document.getElementById("species-search"),
+        spList: document.getElementById("species-picker-list"),
+        boxDlg: document.getElementById("box-import-dialog"),
+        btnCloseBoxDlg: document.getElementById("btn-close-box-dlg"),
+        pgCsvFile: document.getElementById("pg-csv-file"),
+        pgCsvText: document.getElementById("pg-csv-text"),
+        btnImportCsv: document.getElementById("btn-import-csv"),
+        btnClearBox: document.getElementById("btn-clear-box"),
+        pgCsvStatus: document.getElementById("pg-csv-status"),
+      };
+
+      const slotState = Array.from({ length: 6 }, () => ({
+        species: "",
+        fastMove: "",
+        chargedMove: "",
+        level: 40,
+        atkIv: 15,
+        defIv: 15,
+        staIv: 15,
+        bestBuddy: false,
+        isShadow: false,
+        megaTier: "none",
+        isPlus: false,
+        counterId: "",
+      }));
+
+      let activeCatalogKey = BUNDLE ? Object.keys(BUNDLE)[0] : "";
+      let activeTierFilter = "ALL";
+      let activeCounterFilter = "all";
+      let activeSpeciesFilter = "best";
+      let editingSlotIdx = 0;
+      let lastSimOut = null;
+      let worker = null;
+      let simReqId = 0;
+      let debounceTimer = null;
+      let toastTimer = null;
+
+      function announce(msg) {
+        if (!msg) return;
+        els.srStatus.textContent = msg;
+        els.toastBanner.textContent = msg;
+        els.toastBanner.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { els.toastBanner.hidden = true; }, 4500);
+      }
+
+      // Safari light-dismiss fallback for <dialog closedby="any">
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dlg); });
+          dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+        }
+      }
+
+      function populateDropdown(selectEl, options) {
+        const nodes = options.map(opt => {
+          const o = document.createElement("option");
+          o.value = String(opt.value);
+          o.textContent = String(opt.label);
+          return o;
+        });
+        selectEl.replaceChildren(...nodes);
+      }
+
+      function getBossWeaknesses(bossSpecies) {
+        if (!GM || !GM.pokemon || !GM.pokemon[bossSpecies]) return [];
+        const pk = GM.pokemon[bossSpecies];
+        const out = [];
+        for (let i = 0; i < GM.type_names.length; i++) {
+          const mult = getTypeEff(GM, i, pk[3], pk[4]);
+          if (mult > 1.05) out.push({ typeIdx: i, type: GM.type_names[i], mult });
+        }
+        out.sort((a, b) => b.mult - a.mult || a.type.localeCompare(b.type));
+        return out;
+      }
+
+      function getMaxLevelCap() {
+        return Math.max(1, Math.min(MAX_POKEMON_LEVEL, parseFloat(els.levelCap.value) || MAX_POKEMON_LEVEL));
+      }
+
+      function getConditions() {
+        const nP = parseInt(els.nPlayers.value, 10) || 1;
+        const b = CATALOG.boss;
+        return {
+          moveset: els.moveset.value,
+          shields: b.tier === "SUPER_MEGA" ? (b.shields || 8) : 0,
+          weather: els.weather.value,
+          nPlayers: nP,
+          allyMode: els.allyMode.value,
+          ppOn: els.partyPower.checked && nP >= 2,
+          friendship: nP >= 2 ? parseFloat(els.friendship.value) : 1.0,
+          advEffect: els.advEffect.value,
+          partySize: parseInt(els.partySize.value, 10) || 6,
+          season: parseFloat(els.season.value),
+          relobbyS: parseFloat(els.relobby.value),
+          nTrials: parseInt(els.mcTrials.value, 10) || 250,
+          dodgeCharged: els.dodgeCharged.checked,
+          autoMegaSwap: b.tier === "SUPER_MEGA" ? els.autoMegaSwap.checked : false,
+        };
+      }
+
+      function syncLobbyControls() {
+        const nP = parseInt(els.nPlayers.value, 10) || 1;
+        els.btnPlayersDec.disabled = nP <= 1;
+        els.btnPlayersInc.disabled = nP >= 10;
+        els.partyPower.disabled = nP < 2;
+        els.ppLabelText.textContent = nP < 2 ? "Party Power (Needs 2+)" : "Party Power (2×)";
+
+        const tier = CATALOG.boss.tier;
+        els.superMegaRow.hidden = tier !== "SUPER_MEGA";
+        if (els.advEffect.value === "dynamic_punch_plus" && !["MEGA", "T6", "PRIMAL", "SUPER_MEGA"].includes(tier)) {
+          els.advEffectNote.textContent = "Note: Dynamic Punch+ only applies to Mega/Primal/T6/Super Mega bosses.";
+          els.advEffectNote.className = "field-hint warn";
+        } else {
+          els.advEffectNote.textContent = "";
+          els.advEffectNote.className = "field-hint";
+        }
+      }
+
+      function buildAllyTeams(cond) {
+        if (cond.nPlayers <= 1 || cond.allyMode === "mirror") return null;
+        const lvl = cond.allyMode === "top40" ? 40 : (cond.allyMode === "budget35" ? 35 : 30);
+        const top = (CATALOG.counters || []).filter(c => c.mega_tier === "none");
+        const pool = top.length ? top : CATALOG.counters;
+        const allyBase = Array.from({ length: 6 }, (_, idx) => {
+          const c = pool[idx % Math.max(1, pool.length)];
+          return {
+            species: c.species, fastMove: c.fast_move, chargedMove: c.charged_move,
+            level: lvl, atkIv: 14, defIv: 14, staIv: 14,
+            bestBuddy: false, isShadow: cond.allyMode === "top40" ? !!c.is_shadow : false,
+            megaTier: "none", isPlus: false,
+          };
+        });
+        return Array.from({ length: cond.nPlayers - 1 }, () => allyBase);
+      }
+
+      function renderBossHeader() {
+        const b = CATALOG.boss;
+        const tierInfo = TIER_META[b.tier] || { label: b.tier };
+        els.bossTitle.textContent = prettySpecies(b.species);
+        els.bossTierBadge.textContent = tierInfo.label;
+        els.bossTierBadge.className = `tier-badge tier-${b.tier}`;
+
+        els.bossTypesRow.replaceChildren(...(b.types || []).map(t => {
+          const sp = document.createElement("span");
+          sp.className = "type-pill";
+          sp.textContent = t;
+          return sp;
+        }));
+
+        const weaks = getBossWeaknesses(b.species);
+        if (weaks.length) {
+          const lbl = document.createElement("span");
+          lbl.style.fontSize = "0.75rem";
+          lbl.style.fontWeight = "700";
+          lbl.style.color = "var(--muted)";
+          lbl.textContent = "Weak to:";
+          els.bossWeaknesses.replaceChildren(lbl, ...weaks.slice(0, 6).map(w => {
+            const p = document.createElement("span");
+            p.className = "weak-pill" + (w.mult >= 2.0 ? " double" : "");
+            p.textContent = `${w.mult >= 2.0 ? "★ " : ""}${w.mult.toFixed(2).replace(/\.00$/, "")}× ${w.type}`;
+            return p;
+          }));
+        } else {
+          els.bossWeaknesses.replaceChildren();
+        }
+
+        const specs = [
+          `${b.hp.toLocaleString()} HP`,
+          `${b.timer_s}s Timer`,
+        ];
+        if (b.tier === "SUPER_MEGA") {
+          specs.push(`🛡️ ${b.shields || 8} Enrage Shields @ 80% HP`);
+        } else if (b.tier === "SHADOW_T5") {
+          specs.push("🔥 Shadow Enrage @ 60% HP (Purified Gems help in 2+)");
+        } else if (b.tier === "ELITE") {
+          specs.push(`⚡ Elite Raid (${b.cpm} CPM)`);
+        } else if (b.tier === "PRIMAL") {
+          specs.push("🌋 Primal Reversion (6★)");
+        }
+        els.bossSpecsRow.replaceChildren(...specs.map(txt => {
+          const s = document.createElement("span");
+          s.className = "spec-pill";
+          s.textContent = txt;
+          return s;
+        }));
+      }
+
+      function renderMovesetSelects() {
+        const b = CATALOG.boss;
+        const w = els.weather.value || "NONE";
+        const curMs = els.moveset.value;
+        const opts = b.movesets.map(ms => {
+          const [q, c] = parseBossMoveset(ms);
+          let tag = "";
+          if (GM && GM.moves) {
+            const qm = GM.moves[q], cm = GM.moves[c];
+            const qt = qm ? GM.type_names[qm[0]] : "";
+            const ct = cm ? GM.type_names[cm[0]] : "";
+            const qBoost = qm && isWeatherBoosted(GM, w, qm[0]) ? "☀" : "";
+            const cBoost = cm && isWeatherBoosted(GM, w, cm[0]) ? "☀" : "";
+            tag = ` [${qt}${qBoost} / ${ct}${cBoost}]`;
+          }
+          return { value: ms, label: `${prettyMove(q)} / ${prettyMove(c)}${tag}` };
+        });
+        populateDropdown(els.moveset, opts);
+        if (b.movesets.includes(curMs)) els.moveset.value = curMs;
+
+        els.movesetChips.replaceChildren(...b.movesets.map(ms => {
+          const [q, c] = parseBossMoveset(ms);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn";
+          btn.setAttribute("aria-pressed", String(ms === els.moveset.value));
+          btn.textContent = `${prettyMove(q)} / ${prettyMove(c)}`;
+          btn.addEventListener("click", () => {
+            els.moveset.value = ms;
+            renderMovesetSelects();
+            scheduleLiveSim(true);
+          });
+          return btn;
+        }));
+      }
+
+      function buildSlotCard(idx) {
+        const st = slotState[idx];
+        const cap = getMaxLevelCap();
+        const pk = GM && GM.pokemon ? GM.pokemon[st.species] : null;
+        const kind = pk ? pk[7] : (st.species.startsWith("PRIMAL_") ? "PRIMAL" : (st.species.startsWith("MEGA_") ? "MEGA" : "NONE"));
+        const bPoke = GM && GM.pokemon ? GM.pokemon[CATALOG.boss.species] : null;
+        const effLv = effectiveLevelOf(st);
+        const cp = computePokemonCp(GM, st);
+
+        const card = document.createElement("article");
+        card.className = "slot-card";
+        card.setAttribute("aria-label", `Slot ${idx + 1}: ${prettySpecies(st.species)}`);
+
+        // Header
+        const head = document.createElement("div");
+        head.className = "slot-head";
+        const leftGrp = document.createElement("div");
+        leftGrp.className = "slot-title-grp";
+        const slotLbl = document.createElement("span");
+        slotLbl.textContent = `Slot #${idx + 1}`;
+        const cpBadge = document.createElement("span");
+        cpBadge.className = "cp-badge";
+        cpBadge.textContent = cp > 0 ? `CP ${cp.toLocaleString()}` : "CP —";
+        leftGrp.append(slotLbl, cpBadge);
+        const perf = document.createElement("span");
+        perf.id = `slot-badge-${idx}`;
+        perf.className = "slot-perf";
+        perf.textContent = "—";
+        head.append(leftGrp, perf);
+
+        const bar = document.createElement("div");
+        bar.className = "slot-bar";
+        bar.setAttribute("aria-hidden", "true");
+        const barFill = document.createElement("span");
+        barFill.id = `slot-bar-${idx}`;
+        barFill.style.width = "0%";
+        bar.append(barFill);
+
+        // Species button + quick Mega/Primal toggle
+        const spRow = document.createElement("div");
+        spRow.className = "species-row";
+        const spBtn = document.createElement("button");
+        spBtn.type = "button";
+        spBtn.className = "species-btn";
+        spBtn.setAttribute("aria-label", `Change Pokémon in Slot ${idx + 1}, currently ${prettySpecies(st.species)}`);
+        const spName = document.createElement("span");
+        spName.className = "species-btn-name";
+        const typeStr = pk && GM.type_names ? ` (${GM.type_names[pk[3]]}${pk[4] >= 0 ? "/" + GM.type_names[pk[4]] : ""})` : "";
+        spName.textContent = `${st.isShadow ? "Shadow " : ""}${prettySpecies(st.species)}${typeStr}`;
+        const spHint = document.createElement("span");
+        spHint.style.fontSize = "0.75rem";
+        spHint.style.color = "var(--brand)";
+        spHint.textContent = "Change ▾";
+        spBtn.append(spName, spHint);
+        spBtn.addEventListener("click", () => openSpeciesPicker(idx));
+        spRow.append(spBtn);
+
+        const baseSp = baseSpeciesOf(st.species);
+        const megaTargets = (GM && GM.mega_map && GM.mega_map[baseSp]) || [];
+        if (kind !== "NONE") {
+          const revertBtn = document.createElement("button");
+          revertBtn.type = "button";
+          revertBtn.className = "btn btn-sm";
+          revertBtn.textContent = "De-Mega";
+          revertBtn.addEventListener("click", () => {
+            if (GM && GM.pokemon && GM.pokemon[baseSp]) {
+              st.species = baseSp;
+              st.megaTier = "none";
+              st.isPlus = false;
+              const bpk = GM.pokemon[baseSp];
+              if (!bpk[5].includes(st.fastMove)) st.fastMove = bpk[5][0] || "";
+              if (!bpk[6].includes(st.chargedMove)) st.chargedMove = bpk[6][0] || "";
+              renderSlots();
+              scheduleLiveSim(false);
+            }
+          });
+          spRow.append(revertBtn);
+        } else if (megaTargets.length && GM && GM.pokemon[megaTargets[0]]) {
+          const evoBtn = document.createElement("button");
+          evoBtn.type = "button";
+          evoBtn.className = "btn btn-sm";
+          evoBtn.textContent = megaTargets[0].startsWith("PRIMAL_") ? "Primal" : "Mega";
+          evoBtn.addEventListener("click", () => {
+            const target = megaTargets[0];
+            st.species = target;
+            st.isShadow = false;
+            st.megaTier = target.startsWith("PRIMAL_") ? "primal" : "mega";
+            const res = sanitizeTeam(slotState, cap, GM, idx, -1);
+            if (res.notes.length) announce(res.notes[0]);
+            renderSlots();
+            scheduleLiveSim(false);
+          });
+          spRow.append(evoBtn);
+        }
+
+        // Moves
+        if (GM && pk) {
+          const moveRow = document.createElement("div");
+          moveRow.className = "slot-two";
+          const fWrap = document.createElement("label");
+          fWrap.className = "field";
+          fWrap.textContent = "Fast Move";
+          const fSel = document.createElement("select");
+          populateDropdown(fSel, pk[5].map(m => {
+            const mv = GM.moves[m];
+            let extra = "";
+            if (mv && bPoke) {
+              const eff = getTypeEff(GM, mv[0], bPoke[3], bPoke[4]);
+              const wb = isWeatherBoosted(GM, els.weather.value, mv[0]) ? "☀" : "";
+              extra = ` [${GM.type_names[mv[0]]} · ${eff.toFixed(2).replace(/\.?0+$/, "")}×${wb}]`;
+            }
+            return { value: m, label: prettyMove(m) + extra };
+          }));
+          fSel.value = st.fastMove;
+          fSel.addEventListener("change", () => { st.fastMove = fSel.value; scheduleLiveSim(false); });
+          fWrap.append(fSel);
+
+          const cWrap = document.createElement("label");
+          cWrap.className = "field";
+          cWrap.textContent = "Charged Move";
+          const cSel = document.createElement("select");
+          populateDropdown(cSel, pk[6].filter(m => m !== "RETURN" && m !== "FRUSTRATION").map(m => {
+            const mv = GM.moves[m];
+            let extra = "";
+            if (mv && bPoke) {
+              const eff = getTypeEff(GM, mv[0], bPoke[3], bPoke[4]);
+              const wb = isWeatherBoosted(GM, els.weather.value, mv[0]) ? "☀" : "";
+              extra = ` [${GM.type_names[mv[0]]} · ${eff.toFixed(2).replace(/\.?0+$/, "")}×${wb}]`;
+            }
+            return { value: m, label: prettyMove(m) + extra };
+          }));
+          cSel.value = st.chargedMove;
+          cSel.addEventListener("change", () => { st.chargedMove = cSel.value; scheduleLiveSim(false); });
+          cWrap.append(cSel);
+
+          moveRow.append(fWrap, cWrap);
+          card.append(head, bar, spRow, moveRow);
+        } else {
+          card.append(head, bar, spRow);
+        }
+
+        // Level & Presets
+        const lvRow = document.createElement("div");
+        lvRow.className = "slot-lv-row";
+
+        const lvField = document.createElement("div");
+        lvField.className = "field";
+        lvField.style.flex = "1 1 140px";
+        const lvLbl = document.createElement("label");
+        lvLbl.setAttribute("for", `slot-lv-${idx}`);
+        lvLbl.textContent = `Level (Max ${cap})`;
+        const lvStep = document.createElement("div");
+        lvStep.className = "stepper";
+        const btnDec = document.createElement("button");
+        btnDec.type = "button"; btnDec.className = "btn"; btnDec.textContent = "−";
+        btnDec.setAttribute("aria-label", `Decrease Slot ${idx + 1} level`);
+        const lvInp = document.createElement("input");
+        lvInp.id = `slot-lv-${idx}`;
+        lvInp.type = "number"; lvInp.inputMode = "decimal"; lvInp.min = "1"; lvInp.max = String(cap); lvInp.step = "0.5";
+        lvInp.value = String(st.level);
+        const btnInc = document.createElement("button");
+        btnInc.type = "button"; btnInc.className = "btn"; btnInc.textContent = "+";
+        btnInc.setAttribute("aria-label", `Increase Slot ${idx + 1} level`);
+
+        const setLv = (nextLv) => {
+          st.level = nextLv;
+          const res = sanitizeTeam(slotState, cap, GM);
+          if (res.notes.length) announce(res.notes[0]);
+          renderSlots();
+          scheduleLiveSim(false);
+        };
+        btnDec.addEventListener("click", () => setLv(st.level - 0.5));
+        btnInc.addEventListener("click", () => setLv(st.level + 0.5));
+        lvInp.addEventListener("change", () => setLv(parseFloat(lvInp.value) || 40));
+        lvStep.append(btnDec, lvInp, btnInc);
+        lvField.append(lvLbl, lvStep);
+
+        const chips = document.createElement("div");
+        chips.className = "lv-chips";
+        for (const lvPreset of [30, 35, 40, 45, 50]) {
+          if (lvPreset > cap) continue;
+          const cb = document.createElement("button");
+          cb.type = "button";
+          cb.className = "chip-btn";
+          cb.setAttribute("aria-pressed", String(Math.abs(st.level - lvPreset) < 0.01));
+          cb.textContent = String(lvPreset);
+          cb.addEventListener("click", () => setLv(lvPreset));
+          chips.append(cb);
+        }
+        lvRow.append(lvField, chips);
+
+        // IVs
+        const ivRow = document.createElement("div");
+        ivRow.className = "iv-row";
+        const mkIv = (lbl, val, onChg) => {
+          const wrap = document.createElement("label");
+          wrap.className = "field";
+          wrap.textContent = lbl;
+          const inp = document.createElement("input");
+          inp.type = "number"; inp.inputMode = "numeric"; inp.min = "0"; inp.max = "15"; inp.step = "1";
+          inp.value = String(val);
+          inp.addEventListener("change", () => {
+            onChg(Math.max(0, Math.min(15, parseInt(inp.value, 10) || 0)));
+            renderSlots();
+            scheduleLiveSim(false);
+          });
+          wrap.append(inp);
+          return wrap;
+        };
+        const btnHundo = document.createElement("button");
+        btnHundo.type = "button";
+        btnHundo.className = "chip-btn";
+        btnHundo.style.minBlockSize = "var(--target-size)";
+        btnHundo.textContent = "15/15/15";
+        btnHundo.setAttribute("aria-label", `Set Slot ${idx + 1} IVs to 15 15 15`);
+        btnHundo.addEventListener("click", () => {
+          st.atkIv = 15; st.defIv = 15; st.staIv = 15;
+          renderSlots();
+          scheduleLiveSim(false);
+        });
+        ivRow.append(
+          mkIv("ATK IV", st.atkIv, v => { st.atkIv = v; }),
+          mkIv("DEF IV", st.defIv, v => { st.defIv = v; }),
+          mkIv("HP IV", st.staIv, v => { st.staIv = v; }),
+          btnHundo
+        );
+
+        // Legal-Only Modifiers Row
+        const flagsRow = document.createElement("div");
+        flagsRow.className = "slot-flags";
+        const mkChk = (label, checked, onChg) => {
+          const lbl = document.createElement("label");
+          lbl.className = "chk-pill";
+          lbl.style.minBlockSize = "34px";
+          lbl.style.fontSize = "0.78rem";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.addEventListener("change", () => onChg(cb.checked));
+          const txt = document.createElement("span");
+          txt.textContent = label;
+          lbl.append(cb, txt);
+          return lbl;
+        };
+
+        if (kind === "PRIMAL") {
+          const pPill = document.createElement("span");
+          pPill.className = "eff-lv-pill";
+          pPill.textContent = "Primal Bench Boost (1.3×)";
+          flagsRow.append(pPill);
+        } else if (kind !== "NONE") {
+          const mSel = document.createElement("select");
+          mSel.setAttribute("aria-label", `Slot ${idx + 1} Mega Level`);
+          mSel.style.width = "auto";
+          mSel.style.minBlockSize = "var(--target-size)";
+          populateDropdown(mSel, [
+            { value: "mega", label: "Mega L1–3" },
+            { value: "super_mega_4", label: "Super Max L4 (+2 Lv)" },
+          ]);
+          mSel.value = st.megaTier === "super_mega_4" ? "super_mega_4" : "mega";
+          mSel.addEventListener("change", () => {
+            st.megaTier = mSel.value;
+            if (st.megaTier !== "super_mega_4") st.isPlus = false;
+            else st.isPlus = true;
+            renderSlots();
+            scheduleLiveSim(false);
+          });
+          flagsRow.append(mSel);
+          if (st.megaTier === "super_mega_4") {
+            flagsRow.append(mkChk("+Move (1.3×)", st.isPlus, v => {
+              st.isPlus = v;
+              scheduleLiveSim(false);
+            }));
+          }
+        } else if (canBeShadow(st.species, GM)) {
+          flagsRow.append(mkChk("Shadow (+20% ATK)", st.isShadow, v => {
+            st.isShadow = v;
+            renderSlots();
+            scheduleLiveSim(false);
+          }));
+        }
+
+        flagsRow.append(mkChk("Best Buddy (+1 Lv)", st.bestBuddy, v => {
+          st.bestBuddy = v;
+          const res = sanitizeTeam(slotState, cap, GM, -1, v ? idx : -1);
+          if (res.notes.length) announce(res.notes[0]);
+          renderSlots();
+          scheduleLiveSim(false);
+        }));
+
+        if (effLv !== st.level) {
+          const effPill = document.createElement("span");
+          effPill.className = "eff-lv-pill";
+          effPill.textContent = `Eff. Lv ${effLv}`;
+          flagsRow.append(effPill);
+        }
+
+        card.append(lvRow, ivRow, flagsRow);
+        return card;
+      }
+
+      function renderSlots() {
+        els.slotsContainer.replaceChildren(...Array.from({ length: 6 }, (_, i) => buildSlotCard(i)));
+      }
+
+      function addCounterToTeam(ctr, preferSlot = -1) {
+        const cap = getMaxLevelCap();
+        const isMega = ctr.mega_tier !== "none";
+        let targetIdx = preferSlot;
+        if (targetIdx < 0) {
+          if (isMega) {
+            const curMega = slotState.findIndex(x => x.megaTier !== "none");
+            targetIdx = curMega >= 0 ? curMega : (CATALOG.boss.tier === "SUPER_MEGA" ? 5 : 0);
+          } else {
+            // Replace lowest-scoring or last non-Mega slot
+            targetIdx = slotState.findLastIndex(x => x.megaTier === "none");
+            if (targetIdx < 0) targetIdx = 5;
+          }
+        }
+        slotState[targetIdx] = {
+          species: ctr.species,
+          fastMove: ctr.fast_move,
+          chargedMove: ctr.charged_move,
+          level: Math.min(cap, 40),
+          atkIv: 15, defIv: 15, staIv: 15,
+          bestBuddy: slotState[targetIdx].bestBuddy,
+          isShadow: !!ctr.is_shadow && canBeShadow(ctr.species, GM),
+          megaTier: ctr.mega_tier || "none",
+          isPlus: !!ctr.is_plus_move,
+          counterId: ctr.id,
+        };
+        const res = sanitizeTeam(slotState, cap, GM, isMega ? targetIdx : -1, -1);
+        renderSlots();
+        scheduleLiveSim(true);
+        announce(`Added ${prettySpecies(ctr.species)} to Slot #${targetIdx + 1}.${res.notes.length ? " " + res.notes[0] : ""}`);
+      }
+
+      function renderPrecomputedTable(cond) {
+        els.refBossName.textContent = prettySpecies(CATALOG.boss.species);
+        const list = (CATALOG.counters || []).filter(c => {
+          if (activeCounterFilter === "no_mega" && c.mega_tier !== "none") return false;
+          if (activeCounterFilter === "no_shadow" && c.is_shadow) return false;
+          return true;
+        });
+        const rows = list.slice(0, 14).map((c, idx) => {
+          const p30 = lookupPrecomputedPct(CATALOG, cond.moveset, cond.weather, false, c.id, 30);
+          const p40 = lookupPrecomputedPct(CATALOG, cond.moveset, cond.weather, false, c.id, 40);
+          const p50 = lookupPrecomputedPct(CATALOG, cond.moveset, cond.weather, false, c.id, 50);
+          const pPP = lookupPrecomputedPct(CATALOG, cond.moveset, cond.weather, true, c.id, 50);
+
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.setAttribute("scope", "row");
+          th.textContent = `#${idx + 1}`;
+          const vals = [
+            ["Counter", c.label],
+            ["Lv30", p30 != null ? `${p30.toFixed(1)}%` : "—"],
+            ["Lv40", p40 != null ? `${p40.toFixed(1)}%` : "—"],
+            ["Lv50", p50 != null ? `${p50.toFixed(1)}%` : "—"],
+            ["Lv50 + PP", pPP != null ? `${pPP.toFixed(1)}%` : "—"],
+          ].map(([lbl, val]) => {
+            const td = document.createElement("td");
+            td.setAttribute("data-label", lbl);
+            td.textContent = val;
+            return td;
+          });
+          const tdAct = document.createElement("td");
+          tdAct.setAttribute("data-label", "Action");
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "btn btn-sm";
+          addBtn.textContent = "+ Add";
+          addBtn.setAttribute("aria-label", `Add ${c.label} to team`);
+          addBtn.addEventListener("click", () => {
+            addCounterToTeam(c);
+            activateTab("tab-team");
+          });
+          tdAct.append(addBtn);
+          tr.append(th, ...vals, tdAct);
+          return tr;
+        });
+        els.refBody.replaceChildren(...rows);
+      }
+
+      function autoFillBest() {
+        const cond = getConditions();
+        const cap = getMaxLevelCap();
+        const refLv = cap >= 50 ? 50 : (cap >= 40 ? 40 : 30);
+        const ranked = (CATALOG.counters || []).map(c => {
+          const pct = lookupPrecomputedPct(CATALOG, cond.moveset, cond.weather, cond.ppOn, c.id, refLv) ??
+                      lookupPrecomputedPct(CATALOG, cond.moveset, "NONE", false, c.id, refLv) ?? 0;
+          return { meta: c, pct };
+        }).sort((a, b) => b.pct - a.pct);
+
+        if (!ranked.length) return;
+        let megaUsed = false;
+        for (let s = 0; s < 6; s++) {
+          let chosen = ranked.find(r => r.meta.mega_tier === "none")?.meta || ranked[0].meta;
+          for (const item of ranked) {
+            if (item.meta.mega_tier !== "none" && megaUsed) continue;
+            chosen = item.meta;
+            if (item.meta.mega_tier !== "none") megaUsed = true;
+            break;
+          }
+          slotState[s] = {
+            species: chosen.species,
+            fastMove: chosen.fast_move,
+            chargedMove: chosen.charged_move,
+            level: Math.min(cap, 40),
+            atkIv: 15, defIv: 15, staIv: 15,
+            bestBuddy: s === 0,
+            isShadow: !!chosen.is_shadow && canBeShadow(chosen.species, GM),
+            megaTier: chosen.mega_tier || "none",
+            isPlus: !!chosen.is_plus_move,
+            counterId: chosen.id,
+          };
+        }
+        if (CATALOG.boss.tier === "SUPER_MEGA") {
+          const mIdx = slotState.findIndex(x => x.megaTier === "mega" || x.megaTier === "super_mega_4");
+          if (mIdx >= 0 && mIdx < 5) {
+            const tmp = { ...slotState[5] };
+            slotState[5] = { ...slotState[mIdx] };
+            slotState[mIdx] = tmp;
+          }
+        }
+        sanitizeTeam(slotState, cap, GM);
+        renderSlots();
+        renderPrecomputedTable(cond);
+        scheduleLiveSim(true);
+      }
+
+      function renderLiveResult(out, usedWasm, dtMs) {
+        lastSimOut = out;
+        const cond = getConditions();
+        const winRate = out[0], meanTtw = out[1], p50Ttw = out[2], p90Ttw = out[3];
+        const remPct = out[5], totalDps = out[6], meanFaints = out[7], meanRel = out[8], meanSh = out[9];
+        const myDmg = out[10], myPct = out[20];
+        const bHp = CATALOG.boss.hp;
+
+        els.engineBadge.textContent = `${usedWasm ? "⚡ WASM" : "⚙️ JS"} · ${cond.nTrials}× in ${dtMs.toFixed(0)}ms`;
+
+        const wrPct = winRate * 100;
+        let verdictTxt = `✕ FAIL (${wrPct.toFixed(0)}%)`;
+        let verdictCls = "bad";
+        if (wrPct >= 90) { verdictTxt = `✓ CLEAR (${wrPct.toFixed(0)}%)`; verdictCls = "good"; }
+        else if (wrPct >= 50) { verdictTxt = `✓ LIKELY (${wrPct.toFixed(0)}%)`; verdictCls = "good"; }
+        else if (wrPct >= 10) { verdictTxt = `⚠ TIGHT (${wrPct.toFixed(0)}%)`; verdictCls = "warn"; }
+
+        els.kpiVerdict.className = `verdict-pill ${verdictCls}`;
+        els.kpiVerdict.textContent = verdictTxt;
+
+        const dealtPct = Math.max(0, Math.min(100, 100.0 - remPct));
+        els.hudBarLobby.style.width = `${dealtPct.toFixed(1)}%`;
+        els.hudBarMine.style.width = `${Math.max(0, Math.min(100, myPct)).toFixed(1)}%`;
+        els.kpiGroupPct.textContent = `Lobby dealt ${dealtPct.toFixed(1)}% · Boss left: ${remPct.toFixed(1)}%`;
+
+        els.kpiMyPct.textContent = `${myPct.toFixed(1)}%`;
+        els.kpiMyHp.textContent = `${Math.round(myDmg).toLocaleString()} / ${bHp.toLocaleString()} HP`;
+
+        const ttwLeft = p50Ttw > 0 ? Math.max(0, CATALOG.boss.timer_s - p50Ttw) : 0;
+        els.kpiTtw.textContent = p50Ttw > 0 ? `${p50Ttw.toFixed(1)}s (${ttwLeft.toFixed(0)}s left)` : `>${CATALOG.boss.timer_s}s`;
+        els.kpiDps.textContent = `Lobby ${totalDps.toFixed(1)} DPS · P90 ${p90Ttw > 0 ? p90Ttw.toFixed(0) + "s" : "—"}`;
+
+        const estMinP = Math.max(1, Math.ceil(100 / Math.max(1, myPct)));
+        els.kpiMinP.textContent = `~${estMinP} trainer${estMinP > 1 ? "s" : ""}`;
+        const shStr = CATALOG.boss.tier === "SUPER_MEGA" ? ` · Shields: ${meanSh.toFixed(1)}` : "";
+        els.kpiFaints.textContent = `Faints: ${meanFaints.toFixed(1)} · Relobbies: ${meanRel.toFixed(1)}${shStr}`;
+
+        // Scorecard + Slot Badges
+        const S = 6;
+        const rows = slotState.map((sl, s) => {
+          const sdmg = out[30 + s], spct = out[90 + s], sdps = out[150 + s], sfnt = out[210 + s], swst = out[270 + s];
+          const badge = document.getElementById(`slot-badge-${s}`);
+          if (badge) badge.textContent = s < cond.partySize ? `${spct.toFixed(1)}% · ${sdps.toFixed(1)} DPS` : "Bench (Unused)";
+          const sbar = document.getElementById(`slot-bar-${s}`);
+          if (sbar) sbar.style.width = `${Math.min(100, spct * 2.5).toFixed(1)}%`;
+
+          const cp = computePokemonCp(GM, sl);
+          const bp = computeNextBreakpoint(GM, CATALOG, cond, sl, slotState);
+          let bpTxt = "At Lv50 Cap";
+          if (bp && bp.nextLevel != null) {
+            const parts = [];
+            if (bp.fastGain > 0) parts.push(`+${bp.fastGain} Fast`);
+            if (bp.chargedGain > 0) parts.push(`+${bp.chargedGain} Chg`);
+            bpTxt = `Lv ${bp.nextLevel} (${parts.join(", ")})`;
+          }
+
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.setAttribute("scope", "row");
+          th.textContent = `#${s + 1}`;
+          const spLabel = `${sl.isShadow ? "Shadow " : ""}${prettySpecies(sl.species)}`;
+          const statsTxt = `CP ${cp.toLocaleString()} · Lv${sl.level}${sl.bestBuddy ? "+BB" : ""} (${sl.atkIv}/${sl.defIv}/${sl.staIv})`;
+          const cells = [
+            ["Pokémon", spLabel],
+            ["CP & Lv", statsTxt],
+            ["Est. DMG", Math.round(sdmg).toLocaleString()],
+            ["% HP", `${spct.toFixed(2)}%`],
+            ["DPS", sdps.toFixed(1)],
+            ["Faints", sfnt.toFixed(2)],
+            ["Wasted E", `${(swst / Math.max(1, sfnt)).toFixed(0)} e/fnt`],
+            ["Next Breakpoint", bpTxt],
+          ].map(([lbl, val]) => {
+            const td = document.createElement("td");
+            td.setAttribute("data-label", lbl);
+            td.textContent = val;
+            return td;
+          });
+          tr.append(th, ...cells);
+          return tr;
+        });
+        els.scorecardBody.replaceChildren(...rows);
+
+        renderCoach(out, cond);
+      }
+
+      function renderCoach(out, cond) {
+        const winRate = out[0], meanSh = out[9];
+        const cap = getMaxLevelCap();
+        const tips = [];
+
+        // 1. Optimal moveset check per slot
+        if (GM && GM.pokemon) {
+          for (let i = 0; i < Math.min(6, cond.partySize); i++) {
+            const sl = slotState[i];
+            const best = bestMovesetForBoss(GM, CATALOG.boss.species, sl.species, cond.weather);
+            const curSc = scoreSpeciesForBoss(GM, CATALOG.boss.species, sl.species, cond.weather, sl.fastMove, sl.chargedMove, sl.level, sl.isShadow, sl.atkIv);
+            if (best.fastMove && best.score > curSc * 1.05) {
+              tips.push({
+                title: `Slot #${i + 1}: Optimal Moveset Available`,
+                desc: `Switch ${prettySpecies(sl.species)} from ${prettyMove(sl.fastMove)} / ${prettyMove(sl.chargedMove)} to ${prettyMove(best.fastMove)} / ${prettyMove(best.chargedMove)}.`,
+                badge: "+Move Upgrade",
+                applyLabel: "Apply Moves",
+                onApply: () => {
+                  sl.fastMove = best.fastMove;
+                  sl.chargedMove = best.chargedMove;
+                  renderSlots();
+                  scheduleLiveSim(true);
+                },
+              });
+              break;
+            }
+          }
+        }
+
+        // 2. Super Mega Shield Warning
+        if (CATALOG.boss.tier === "SUPER_MEGA" && meanSh > 0.5) {
+          tips.push({
+            title: "Unbroken Super Mega Shields Detected",
+            desc: "Use an active Mega in Slot 6 with Reserve Auto-Swap ON, or activate Dynamic Punch+ (2 shields/trainer) — or brute-force with Lv50 Shadows + Blade Boost.",
+            badge: `${meanSh.toFixed(1)} shields left`,
+            applyLabel: "Enable Dynamic Punch+",
+            onApply: () => {
+              els.advEffect.value = "dynamic_punch_plus";
+              els.autoMegaSwap.checked = true;
+              syncLobbyControls();
+              scheduleLiveSim(true);
+            },
+          });
+        }
+
+        // 3. Party Power off in 2+ raid
+        if (winRate < 0.95 && !cond.ppOn && cond.nPlayers >= 2) {
+          tips.push({
+            title: "Enable Party Power",
+            desc: "Party Power doubles Charged Move damage every 9–18 fast moves with 2–4 trainers.",
+            badge: "+20–40% DPS",
+            applyLabel: "Enable Party Power",
+            onApply: () => {
+              els.partyPower.checked = true;
+              scheduleLiveSim(true);
+            },
+          });
+        }
+
+        // 4. Exact Breakpoint within Cap
+        for (let i = 0; i < Math.min(6, cond.partySize); i++) {
+          const sl = slotState[i];
+          const bp = computeNextBreakpoint(GM, CATALOG, cond, sl, slotState);
+          if (bp && bp.nextLevel != null && bp.nextLevel <= cap) {
+            tips.push({
+              title: `Slot #${i + 1} Attack Breakpoint at Lv ${bp.nextLevel}`,
+              desc: `Powering ${prettySpecies(sl.species)} from Lv ${sl.level} → Lv ${bp.nextLevel} adds +${bp.fastGain} Fast / +${bp.chargedGain} Charged damage per hit.`,
+              badge: `Lv ${bp.nextLevel} BP`,
+              applyLabel: `Set Lv ${bp.nextLevel}`,
+              onApply: () => {
+                sl.level = bp.nextLevel;
+                sanitizeTeam(slotState, cap, GM);
+                renderSlots();
+                scheduleLiveSim(true);
+              },
+            });
+            break;
+          }
+        }
+
+        // 5. Lean Top-3 hint
+        if (cond.partySize === 6) {
+          const top3Dps = (out[150] + out[151] + out[152]) / 3;
+          const bot3Dps = (out[153] + out[154] + out[155]) / 3;
+          if (top3Dps > bot3Dps * 1.25 && out[153] > 0) {
+            tips.push({
+              title: "Try Lean Top-3 Recycle",
+              desc: `Your top 3 slots average ${top3Dps.toFixed(1)} DPS vs ${bot3Dps.toFixed(1)} DPS in slots 4–6. Relobbying early with Top 3 can boost clear speed.`,
+              badge: "Pro Strat",
+              applyLabel: "Use Top-3 Party",
+              onApply: () => {
+                els.partySize.value = "3";
+                scheduleLiveSim(true);
+              },
+            });
+          }
+        }
+
+        if (!tips.length) {
+          tips.push({
+            title: winRate >= 0.9 ? "Squad Optimized & Ready" : "Tight Margin — Check Easier Boss Moveset",
+            desc: "Adjusting any slot level, move, weather, or trainer count updates Monte Carlo odds immediately.",
+            badge: `${(winRate * 100).toFixed(0)}% Win`,
+          });
+        }
+
+        els.coachList.replaceChildren(...tips.map(t => {
+          const li = document.createElement("li");
+          li.className = "coach-item";
+          const left = document.createElement("div");
+          const ti = document.createElement("div"); ti.className = "coach-title"; ti.textContent = t.title;
+          const de = document.createElement("div"); de.className = "coach-desc"; de.textContent = t.desc;
+          left.append(ti, de);
+          const right = document.createElement("div");
+          right.className = "coach-actions";
+          const badge = document.createElement("span");
+          badge.className = "coach-badge";
+          badge.textContent = t.badge;
+          right.append(badge);
+          if (t.onApply) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-primary btn-sm";
+            btn.textContent = t.applyLabel || "Apply";
+            btn.addEventListener("click", t.onApply);
+            right.append(btn);
+          }
+          li.append(left, right);
+          return li;
+        }));
+      }
+
+      function scheduleLiveSim(immediate) {
+        els.seasonVal.textContent = `${parseFloat(els.season.value).toFixed(2)}×`;
+        els.relobbyVal.textContent = `${els.relobby.value}s`;
+        syncLobbyControls();
+        const cond = getConditions();
+        renderPrecomputedTable(cond);
+        if (!GM || !worker) return;
+        const runNow = () => {
+          const allyTeams = buildAllyTeams(cond);
+          const packed = packSimulationArrays(GM, CATALOG, cond.moveset, cond, slotState, allyTeams);
+          if (!packed) return;
+          simReqId += 1;
+          worker.postMessage({
+            type: "run",
+            id: simReqId,
+            cfgI32: packed.cfgI32,
+            cfgF32: packed.cfgF32,
+            slotI32: packed.slotI32,
+            slotF32: packed.slotF32,
+            nTrials: cond.nTrials,
+            seed: 42,
+          });
+        };
+        if (debounceTimer) clearTimeout(debounceTimer);
+        if (immediate) runNow();
+        else debounceTimer = setTimeout(runNow, 75);
+      }
+
+      function initFromCatalog() {
+        const b = CATALOG.boss;
+        renderBossHeader();
+        populateDropdown(els.weather, ALL_WEATHERS);
+        const recWeather = (CATALOG.weathers && CATALOG.weathers[0]) || "NONE";
+        els.weather.value = ALL_WEATHERS.some(w => w.value === recWeather) ? recWeather : "NONE";
+        populateDropdown(els.nPlayers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ value: n, label: `${n}` })));
+        els.nPlayers.value = b.tier === "SUPER_MEGA" ? "4" : (b.tier === "PRIMAL" || b.tier === "T6" || b.tier === "ELITE" ? "3" : "2");
+        renderMovesetSelects();
+        syncLobbyControls();
+        autoFillBest();
+      }
+
+      function synthesizeBossCatalog(idxRow) {
+        const [, species, tier, hp, shields, types, minPP] = idxRow;
+        if (!GM || !GM.pokemon || !GM.pokemon[species]) return null;
+        const pk = GM.pokemon[species];
+        const movesets = [];
+        for (const q of pk[5]) {
+          for (const c of pk[6]) {
+            if (c === "RETURN" || c === "FRUSTRATION") continue;
+            movesets.push(`${q} / ${c}`);
+          }
+        }
+        if (!movesets.length) return null;
+
+        const ranked = [];
+        for (const sp of Object.keys(GM.pokemon)) {
+          const cp = GM.pokemon[sp];
+          if (cp[0] < 155) continue;
+          const best = bestMovesetForBoss(GM, species, sp, "NONE");
+          if (best.score > 0 && best.fastMove && best.chargedMove) {
+            ranked.push({ sp, cp, best });
+          }
+        }
+        ranked.sort((a, b) => b.best.score - a.best.score);
+
+        const counters = [];
+        let megaCnt = 0;
+        for (const item of ranked) {
+          if (counters.length >= 12) break;
+          const isTemp = item.cp[7] !== "NONE";
+          if (isTemp) {
+            if (megaCnt >= 3) continue;
+            megaCnt += 1;
+          }
+          const megaTier = item.cp[7] === "PRIMAL" ? "primal" : (isTemp ? "mega" : "none");
+          counters.push({
+            id: `${item.sp}__${item.best.fastMove}__${item.best.chargedMove}${megaTier !== "none" ? "__" + megaTier.toUpperCase() : ""}`,
+            label: `${prettySpecies(item.sp)} (${prettyMove(item.best.fastMove)} / ${prettyMove(item.best.chargedMove)})${isTemp ? (megaTier === "primal" ? " [Primal]" : " [Mega]") : ""}`,
+            species: item.sp,
+            fast_move: item.best.fastMove,
+            charged_move: item.best.chargedMove,
+            is_shadow: false,
+            mega_tier: megaTier,
+            is_plus_move: false,
+          });
+        }
+        const cpm = tier === "SHADOW_T5" ? 0.82 : (tier === "ELITE" ? 1.0 : 0.79);
+        return {
+          schema_version: 4,
+          boss: {
+            species,
+            tier,
+            hp,
+            cpm,
+            timer_s: 300,
+            shields: tier === "SUPER_MEGA" ? shields : 0,
+            types: types || [],
+            movesets,
+            min_p_pp: minPP || 0,
+          },
+          weathers: ["NONE"],
+          levels: [30, 40, 50],
+          counters,
+          pct_summary: [],
+        };
+      }
+
+      async function loadBossByKey(k) {
+        if (BUNDLE && BUNDLE[k]) return BUNDLE[k];
+        const idxRow = BOSS_INDEX ? BOSS_INDEX.find(r => r[0] === k) : null;
+        if (!idxRow) return null;
+        if (BOSSES_BASE) {
+          try {
+            const url = `${BOSSES_BASE.replace(/\/$/, "")}/${idxRow[2]}_${idxRow[1]}.json`;
+            const resp = await fetch(url);
+            if (resp.ok) {
+              const cat = await resp.json();
+              if (!BUNDLE) BUNDLE = {};
+              BUNDLE[k] = cat;
+              return cat;
+            }
+          } catch (_) {}
+        }
+        const synth = synthesizeBossCatalog(idxRow);
+        if (synth) {
+          if (!BUNDLE) BUNDLE = {};
+          BUNDLE[k] = synth;
+          announce(`Offline mode: loaded live simulator for ${prettySpecies(idxRow[1])}.`);
+        }
+        return synth;
+      }
+
+      // Raid Boss Dropdown + Tier Filters
+      function formatBossOptionLabel(b, includeTier = false) {
+        const name = prettySpecies(b.species);
+        const types = b.types.join("/");
+        const sh = b.tier === "SUPER_MEGA" ? ` · ${b.shields || 8} Shields` : "";
+        const minP = b.minPP ? ` (~${b.minPP}p)` : "";
+        const tierTag = includeTier ? `[${TIER_META[b.tier]?.label || b.tier}] ` : "";
+        return `${tierTag}${name} · ${types}${sh}${minP}`;
+      }
+
+      function renderBossDropdown() {
+        const entries = BOSS_INDEX
+          ? BOSS_INDEX.map(r => ({
+              key: r[0], species: r[1], tier: r[2], hp: r[3], shields: r[4], types: r[5] || [], minPP: r[6] || 0,
+            }))
+          : (BUNDLE
+              ? Object.keys(BUNDLE).map(k => {
+                  const b = BUNDLE[k].boss;
+                  return {
+                    key: k, species: b.species, tier: b.tier, hp: b.hp,
+                    shields: b.shields || 0, types: b.types || [], minPP: b.min_p_pp || 0,
+                  };
+                })
+              : []);
+        if (!entries.length) {
+          if (els.bossSelectorWrap) els.bossSelectorWrap.hidden = true;
+          return;
+        }
+        if (els.bossSelectorWrap) els.bossSelectorWrap.hidden = false;
+
+        const counts = { ALL: entries.length, UPCOMING: 0 };
+        for (const e of entries) {
+          counts[e.tier] = (counts[e.tier] || 0) + 1;
+          if (ROTATION_KEYS.has(e.key)) counts.UPCOMING += 1;
+        }
+        const showUpcoming = counts.UPCOMING > 0 && counts.UPCOMING < entries.length;
+        const tierOrder = showUpcoming
+          ? ["UPCOMING", "ALL", "T5", "SHADOW_T5", "SUPER_MEGA", "PRIMAL", "T6", "MEGA", "ELITE"]
+          : ["ALL", "T5", "SHADOW_T5", "SUPER_MEGA", "PRIMAL", "T6", "MEGA", "ELITE"];
+        const presentTiers = tierOrder.filter(t => counts[t] > 0);
+        if (!presentTiers.includes(activeTierFilter)) activeTierFilter = presentTiers[0] || "ALL";
+
+        els.tierBar.replaceChildren(...presentTiers.map(t => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn";
+          btn.setAttribute("aria-pressed", String(t === activeTierFilter));
+          const lbl = t === "UPCOMING" ? "Upcoming" : (t === "ALL" ? "All" : (TIER_META[t] ? TIER_META[t].label : t));
+          btn.textContent = `${lbl} (${counts[t]})`;
+          btn.addEventListener("click", () => {
+            activeTierFilter = t;
+            renderBossDropdown();
+          });
+          return btn;
+        }));
+
+        const only4x = els.boss4xOnly.checked;
+        let filtered = entries.filter(b => {
+          if (activeTierFilter === "UPCOMING" && !ROTATION_KEYS.has(b.key)) return false;
+          if (activeTierFilter !== "ALL" && activeTierFilter !== "UPCOMING" && b.tier !== activeTierFilter) return false;
+          if (only4x) {
+            const weaks = getBossWeaknesses(b.species);
+            if (!weaks.some(w => w.mult >= 2.0)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((ba, bb) => {
+          const oa = TIER_META[ba.tier]?.order ?? 99;
+          const ob = TIER_META[bb.tier]?.order ?? 99;
+          return oa - ob || ba.species.localeCompare(bb.species);
+        });
+
+        const nodes = [];
+        if (filtered.length === 0) {
+          const emptyOpt = document.createElement("option");
+          emptyOpt.value = "";
+          emptyOpt.textContent = "No bosses match current filter";
+          nodes.push(emptyOpt);
+        } else if (activeTierFilter === "ALL") {
+          if (showUpcoming) {
+            const upEntries = filtered.filter(b => ROTATION_KEYS.has(b.key));
+            if (upEntries.length) {
+              const ogUp = document.createElement("optgroup");
+              ogUp.label = "★ Upcoming Rotation";
+              for (const b of upEntries) {
+                const o = document.createElement("option");
+                o.value = b.key;
+                o.textContent = formatBossOptionLabel(b, true);
+                ogUp.append(o);
+              }
+              nodes.push(ogUp);
+            }
+          }
+          for (const t of ["T5", "SHADOW_T5", "SUPER_MEGA", "PRIMAL", "T6", "MEGA", "ELITE"]) {
+            const group = filtered.filter(b => b.tier === t);
+            if (!group.length) continue;
+            const og = document.createElement("optgroup");
+            og.label = TIER_META[t]?.label || t;
+            for (const b of group) {
+              const o = document.createElement("option");
+              o.value = b.key;
+              o.textContent = formatBossOptionLabel(b, false);
+              og.append(o);
+            }
+            nodes.push(og);
+          }
+        } else {
+          for (const b of filtered) {
+            const o = document.createElement("option");
+            o.value = b.key;
+            o.textContent = formatBossOptionLabel(b, activeTierFilter === "UPCOMING");
+            nodes.push(o);
+          }
+        }
+        els.bossSwitcher.replaceChildren(...nodes);
+
+        if (filtered.length) {
+          const hasActive = filtered.some(b => b.key === activeCatalogKey);
+          if (hasActive) {
+            els.bossSwitcher.value = activeCatalogKey;
+          } else {
+            els.bossSwitcher.value = filtered[0].key;
+            selectBossKey(filtered[0].key);
+          }
+        }
+      }
+
+      async function selectBossKey(k) {
+        if (!k) return;
+        const cat = await loadBossByKey(k);
+        if (!cat) return;
+        activeCatalogKey = k;
+        CATALOG = cat;
+        if (els.bossSwitcher && Array.from(els.bossSwitcher.options).some(o => o.value === k)) {
+          els.bossSwitcher.value = k;
+        }
+        if (location.protocol.startsWith("http")) {
+          try {
+            const u = new URL(location.href);
+            u.searchParams.set("boss", k);
+            history.replaceState(null, "", u.toString());
+          } catch (_) {}
+        }
+        initFromCatalog();
+      }
+
+      // Species Picker Dialog
+      function openSpeciesPicker(slotIdx) {
+        editingSlotIdx = slotIdx;
+        els.spDlgTitle.textContent = `Select Pokémon for Slot #${slotIdx + 1}`;
+        els.spSearch.value = "";
+        renderSpeciesPicker();
+        els.spDlg.showModal();
+      }
+
+      function renderSpeciesPicker() {
+        if (!GM || !GM.pokemon) return;
+        const q = (els.spSearch.value || "").trim().toLowerCase();
+        const weather = els.weather.value || "NONE";
+        const bSp = CATALOG.boss.species;
+
+        const candidates = [];
+        for (const sp of Object.keys(GM.pokemon)) {
+          const pk = GM.pokemon[sp];
+          const isTemp = pk[7] !== "NONE";
+          if (activeSpeciesFilter === "mega" && !isTemp) continue;
+          const t1 = GM.type_names[pk[3]] || "";
+          const t2 = pk[4] >= 0 ? (GM.type_names[pk[4]] || "") : "";
+          if (q) {
+            const hay = `${prettySpecies(sp)} ${t1} ${t2}`.toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
+          const best = bestMovesetForBoss(GM, bSp, sp, weather);
+          candidates.push({ sp, pk, best, t1, t2, isTemp });
+        }
+        candidates.sort((a, b) => b.best.score - a.best.score);
+        const slice = activeSpeciesFilter === "best" && !q ? candidates.slice(0, 40) : candidates.slice(0, 80);
+
+        els.spList.replaceChildren(...slice.map(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "picker-row";
+          const main = document.createElement("div");
+          main.className = "picker-main";
+          const title = document.createElement("div");
+          title.className = "picker-title";
+          title.textContent = prettySpecies(item.sp);
+          if (item.isTemp) {
+            const b = document.createElement("span");
+            b.className = "tier-badge";
+            b.textContent = item.pk[7] === "PRIMAL" ? "Primal" : "Mega";
+            title.append(b);
+          }
+          const meta = document.createElement("div");
+          meta.className = "picker-meta";
+          const types = item.t2 ? `${item.t1}/${item.t2}` : item.t1;
+          meta.textContent = `${types} · Best moves: ${prettyMove(item.best.fastMove)} / ${prettyMove(item.best.chargedMove)}`;
+          main.append(title, meta);
+
+          const atk = document.createElement("span");
+          atk.className = "spec-pill";
+          atk.textContent = `ATK ${item.pk[0]}`;
+          btn.append(main, atk);
+
+          btn.addEventListener("click", () => {
+            const cap = getMaxLevelCap();
+            const sl = slotState[editingSlotIdx];
+            sl.species = item.sp;
+            sl.fastMove = item.best.fastMove;
+            sl.chargedMove = item.best.chargedMove;
+            sl.megaTier = item.pk[7] === "PRIMAL" ? "primal" : (item.pk[7] !== "NONE" ? "mega" : "none");
+            sl.isPlus = false;
+            if (sl.megaTier !== "none" || !canBeShadow(item.sp, GM)) sl.isShadow = false;
+            const res = sanitizeTeam(slotState, cap, GM, sl.megaTier !== "none" ? editingSlotIdx : -1, -1);
+            if (res.notes.length) announce(res.notes[0]);
+            els.spDlg.close();
+            renderSlots();
+            scheduleLiveSim(true);
+          });
+          return btn;
+        }));
+      }
+
+      // Tabs with accessible keyboard navigation
+      const tabButtons = Array.from(els.tablist.querySelectorAll('[role="tab"]'));
+      function activateTab(tabId) {
+        for (const tab of tabButtons) {
+          const sel = tab.id === tabId;
+          tab.setAttribute("aria-selected", String(sel));
+          tab.tabIndex = sel ? 0 : -1;
+          const panel = document.getElementById(tab.dataset.panel);
+          if (panel) panel.hidden = !sel;
+          if (sel) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      }
+      tabButtons.forEach((tab, idx) => {
+        tab.addEventListener("click", () => activateTab(tab.id));
+        tab.addEventListener("keydown", (e) => {
+          let nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabButtons.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            tabButtons[nextIdx].focus();
+            activateTab(tabButtons[nextIdx].id);
+          }
+        });
+      });
+
+      // Box CSV Import & localStorage
+      function loadSavedBox() {
+        try {
+          const raw = localStorage.getItem(STORAGE_BOX_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+      function updateSavedBoxButton() {
+        const saved = loadSavedBox();
+        els.btnApplySavedBox.hidden = !(Array.isArray(saved) && saved.length > 0);
+        if (saved && saved.length) els.btnApplySavedBox.textContent = `Load Saved Box (${saved.length})`;
+      }
+      function applyBoxAgainstBoss(items) {
+        if (!GM || !items || !items.length) return;
+        const cap = getMaxLevelCap();
+        const weather = els.weather.value || "NONE";
+        const bSp = CATALOG.boss.species;
+        const scored = items.map(it => {
+          const lv = Math.min(cap, it.level || 40);
+          const sc = scoreSpeciesForBoss(GM, bSp, it.species, weather, it.fastMove, it.chargedMove, lv, it.isShadow, it.atkIv);
+          return { ...it, level: lv, score: sc };
+        }).sort((a, b) => b.score - a.score);
+
+        let megaUsed = false;
+        let bbUsed = false;
+        const chosen = [];
+        for (const it of scored) {
+          if (chosen.length >= 6) break;
+          const next = { ...it };
+          if (next.megaTier !== "none") {
+            if (megaUsed) {
+              const baseSp = next.baseSpecies && GM.pokemon[next.baseSpecies] ? next.baseSpecies : baseSpeciesOf(next.species);
+              next.species = baseSp;
+              next.megaTier = "none";
+              next.isPlus = false;
+            } else {
+              megaUsed = true;
+            }
+          }
+          if (next.bestBuddy) {
+            if (bbUsed) next.bestBuddy = false;
+            else bbUsed = true;
+          }
+          chosen.push(next);
+        }
+        for (let s = 0; s < 6; s++) {
+          Object.assign(slotState[s], chosen[s % chosen.length]);
+        }
+        sanitizeTeam(slotState, cap, GM);
+        renderSlots();
+        scheduleLiveSim(true);
+        announce(`Loaded top ${Math.min(6, items.length)} from your box (${items.length} total) vs ${prettySpecies(bSp)}.`);
+      }
+
+      // Wire events
+      els.bossSwitcher.addEventListener("change", () => {
+        if (els.bossSwitcher.value) selectBossKey(els.bossSwitcher.value);
+      });
+      els.boss4xOnly.addEventListener("change", renderBossDropdown);
+
+      els.btnCloseSpDlg.addEventListener("click", () => els.spDlg.close());
+      els.spSearch.addEventListener("input", renderSpeciesPicker);
+      for (const btn of document.querySelectorAll(".sp-filter")) {
+        btn.addEventListener("click", () => {
+          activeSpeciesFilter = btn.dataset.filter;
+          for (const b of document.querySelectorAll(".sp-filter")) b.setAttribute("aria-pressed", String(b === btn));
+          renderSpeciesPicker();
+        });
+      }
+
+      for (const btn of document.querySelectorAll(".ctr-filter")) {
+        btn.addEventListener("click", () => {
+          activeCounterFilter = btn.dataset.filter;
+          for (const b of document.querySelectorAll(".ctr-filter")) b.setAttribute("aria-pressed", String(b === btn));
+          renderPrecomputedTable(getConditions());
+        });
+      }
+
+      els.btnPlayersDec.addEventListener("click", () => {
+        const v = Math.max(1, (parseInt(els.nPlayers.value, 10) || 1) - 1);
+        els.nPlayers.value = String(v);
+        scheduleLiveSim(true);
+      });
+      els.btnPlayersInc.addEventListener("click", () => {
+        const v = Math.min(10, (parseInt(els.nPlayers.value, 10) || 1) + 1);
+        els.nPlayers.value = String(v);
+        scheduleLiveSim(true);
+      });
+
+      els.levelCap.addEventListener("change", () => {
+        const cap = getMaxLevelCap();
+        const res = sanitizeTeam(slotState, cap, GM);
+        if (res.notes.length) announce(`Team capped at Lv ${cap}.`);
+        renderSlots();
+        scheduleLiveSim(true);
+      });
+
+      els.weather.addEventListener("change", () => {
+        renderMovesetSelects();
+        renderSlots();
+        scheduleLiveSim(true);
+      });
+      els.moveset.addEventListener("change", () => {
+        renderMovesetSelects();
+        scheduleLiveSim(true);
+      });
+
+      [els.nPlayers, els.allyMode, els.friendship, els.advEffect, els.partySize, els.season, els.relobby, els.mcTrials, els.partyPower, els.dodgeCharged, els.autoMegaSwap].forEach(el => {
+        el.addEventListener("change", () => scheduleLiveSim(false));
+        el.addEventListener("input", () => scheduleLiveSim(false));
+      });
+
+      for (const btn of document.querySelectorAll(".relobby-preset")) {
+        btn.addEventListener("click", () => {
+          els.relobby.value = btn.dataset.val;
+          scheduleLiveSim(true);
+        });
+      }
+
+      els.btnAutofill.addEventListener("click", autoFillBest);
+      els.btnRunNow.addEventListener("click", () => scheduleLiveSim(true));
+      els.btnClone1.addEventListener("click", () => {
+        const src = slotState[0];
+        const baseSp = baseSpeciesOf(src.species);
+        const useBase = src.megaTier !== "none" && (!GM || !GM.pokemon || GM.pokemon[baseSp]);
+        const cloneSp = useBase ? baseSp : src.species;
+        const pk = GM && GM.pokemon ? GM.pokemon[cloneSp] : null;
+        for (let i = 1; i < 6; i++) {
+          slotState[i] = {
+            ...src,
+            species: cloneSp,
+            fastMove: pk && !pk[5].includes(src.fastMove) ? pk[5][0] : src.fastMove,
+            chargedMove: pk && !pk[6].includes(src.chargedMove) ? pk[6][0] : src.chargedMove,
+            megaTier: "none",
+            isPlus: false,
+            bestBuddy: false,
+          };
+        }
+        sanitizeTeam(slotState, getMaxLevelCap(), GM, 0, 0);
+        renderSlots();
+        scheduleLiveSim(true);
+        announce("Cloned Slot #1 cleanly into Slots #2–#6 (respecting 1-Mega & 1-Best-Buddy rules).");
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        els.levelCap.value = "50";
+        els.friendship.value = "1.10";
+        els.season.value = "1.0";
+        els.relobby.value = "10";
+        els.advEffect.value = "none";
+        els.partySize.value = "6";
+        els.partyPower.checked = true;
+        els.dodgeCharged.checked = false;
+        els.autoMegaSwap.checked = true;
+        els.allyMode.value = "mirror";
+        autoFillBest();
+      });
+
+      els.btnOpenBox.addEventListener("click", () => {
+        els.pgCsvStatus.textContent = "";
+        els.boxDlg.showModal();
+      });
+      els.btnCloseBoxDlg.addEventListener("click", () => els.boxDlg.close());
+      els.pgCsvFile.addEventListener("change", (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { els.pgCsvText.value = String(r.result || ""); };
+        r.readAsText(f);
+      });
+      els.btnImportCsv.addEventListener("click", () => {
+        if (!GM) { els.pgCsvStatus.textContent = "Bundle is missing gm_compact data."; return; }
+        const parsed = parsePokeGenieCsvText(els.pgCsvText.value, GM);
+        if (parsed.error) { els.pgCsvStatus.textContent = parsed.error; return; }
+        try { localStorage.setItem(STORAGE_BOX_KEY, JSON.stringify(parsed.items)); } catch (_) {}
+        updateSavedBoxButton();
+        els.pgCsvStatus.textContent = `Imported ${parsed.items.length} Pokémon! Loaded best 6 for ${prettySpecies(CATALOG.boss.species)}.`;
+        applyBoxAgainstBoss(parsed.items);
+        els.boxDlg.close();
+      });
+      els.btnApplySavedBox.addEventListener("click", () => {
+        const saved = loadSavedBox();
+        if (saved && saved.length) applyBoxAgainstBoss(saved);
+      });
+      els.btnClearBox.addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_BOX_KEY); } catch (_) {}
+        updateSavedBoxButton();
+        els.pgCsvStatus.textContent = "Cleared saved box.";
+      });
+
+      els.upload.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed.gm_compact) GM = parsed.gm_compact;
+            if (parsed && parsed.catalogs) {
+              BUNDLE = parsed.catalogs;
+              BOSS_INDEX = Array.isArray(parsed.boss_index) ? parsed.boss_index : null;
+              ROTATION_KEYS = new Set(Array.isArray(parsed.rotation_keys) ? parsed.rotation_keys : Object.keys(BUNDLE));
+              activeCatalogKey = Object.keys(BUNDLE)[0];
+              CATALOG = BUNDLE[activeCatalogKey];
+              renderBossDropdown();
+              initFromCatalog();
+            } else if (parsed && parsed.boss && (parsed.results || parsed.pct_grid || parsed.pct_summary)) {
+              BUNDLE = null;
+              BOSS_INDEX = null;
+              CATALOG = parsed;
+              renderBossDropdown();
+              initFromCatalog();
+            }
+          } catch (err) {
+            announce("Invalid catalog JSON: " + err);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      async function initWorker() {
+        try {
+          const blob = new Blob([WORKER_SCRIPT], { type: "application/javascript" });
+          const url = URL.createObjectURL(blob);
+          worker = new Worker(url);
+          let wasmBytes = null;
+          if (WASM_B64) {
+            const bin = atob(WASM_B64);
+            wasmBytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) wasmBytes[i] = bin.charCodeAt(i);
+          } else if (location.protocol.startsWith("http")) {
+            try {
+              const resp = await fetch("./pogo_sim_engine.wasm");
+              if (resp.ok) wasmBytes = new Uint8Array(await resp.arrayBuffer());
+            } catch (_) {}
+          }
+          worker.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg.type === "ready") {
+              els.engineBadge.textContent = msg.hasWasm ? "⚡ WASM Ready" : "⚙️ JS Worker Ready";
+              scheduleLiveSim(true);
+            } else if (msg.type === "result") {
+              if (msg.id === simReqId) renderLiveResult(msg.out, msg.usedWasm, msg.dtMs);
+            }
+          };
+          worker.postMessage({ type: "init", wasmBytes }, wasmBytes ? [wasmBytes.buffer] : []);
+        } catch (_) {
+          els.engineBadge.textContent = "Catalog Mode";
+        }
+      }
+
+      async function bootApp() {
+        if (BACK_HREF && els.backLink) {
+          els.backLink.href = BACK_HREF;
+          els.backLink.hidden = false;
+        }
+        if (!CATALOG && DATA_SRC) {
+          els.engineBadge.textContent = "Loading raid rotation...";
+          try {
+            const resp = await fetch(DATA_SRC);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const loaded = await resp.json();
+            if (loaded.gm_compact) GM = loaded.gm_compact;
+            if (loaded.catalogs) {
+              BUNDLE = loaded.catalogs;
+              BOSS_INDEX = Array.isArray(loaded.boss_index) ? loaded.boss_index : null;
+              ROTATION_KEYS = new Set(
+                Array.isArray(loaded.rotation_keys) ? loaded.rotation_keys : Object.keys(BUNDLE)
+              );
+              const firstKey = Object.keys(BUNDLE)[0];
+              if (firstKey) {
+                activeCatalogKey = firstKey;
+                CATALOG = BUNDLE[firstKey];
+              }
+            }
+          } catch (err) {
+            els.engineBadge.textContent = "Failed to load raid bundle";
+            announce("Could not load raid rotation data: " + err);
+            return;
+          }
+        }
+        if (BOSS_INDEX && ROTATION_KEYS.size > 0 && BOSS_INDEX.length > ROTATION_KEYS.size) {
+          activeTierFilter = "UPCOMING";
+        }
+        const urlBoss = new URLSearchParams(location.search).get("boss");
+        if (urlBoss) {
+          const allKeys = BOSS_INDEX ? BOSS_INDEX.map(r => r[0]) : (BUNDLE ? Object.keys(BUNDLE) : []);
+          const upper = urlBoss.toUpperCase();
+          const matched = allKeys.find(k => k.toUpperCase() === upper) ||
+                          allKeys.find(k => k.split(":")[1] === upper);
+          if (matched) {
+            const loadedCat = await loadBossByKey(matched);
+            if (loadedCat) {
+              activeCatalogKey = matched;
+              CATALOG = loadedCat;
+              if (BOSS_INDEX && !ROTATION_KEYS.has(matched)) activeTierFilter = "ALL";
+            }
+          }
+        }
+        renderBossDropdown();
+        updateSavedBoxButton();
+        if (CATALOG) initFromCatalog();
+        initWorker();
+      }
+
+      bootApp();
+    })();
+  </script>
+</body>
+</html>
