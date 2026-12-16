@@ -1,219 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T06:52:04.008Z",
+  "generatedAt": "2026-12-15T00:57:43.303Z",
   "source": "ScrapedDuck / LeekDuck.com",
   "events": [
-    {
-      "eventID": "tropical-paradise-2026",
-      "name": "Tropical Paradise",
-      "eventType": "event",
-      "heading": "Event",
-      "link": "https://leekduck.com/events/tropical-paradise-2026/",
-      "start": "2026-12-01T10:00:00.000",
-      "end": "2026-12-07T20:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": true,
-          "hasFieldResearchTasks": false,
-          "spawns": [
-            {
-              "name": "Slowpoke",
-              "canBeShiny": true
-            },
-            {
-              "name": "Shellder",
-              "canBeShiny": true
-            },
-            {
-              "name": "Wingull",
-              "canBeShiny": true
-            },
-            {
-              "name": "Slakoth",
-              "canBeShiny": true
-            },
-            {
-              "name": "Rowlet",
-              "canBeShiny": true
-            },
-            {
-              "name": "Litten",
-              "canBeShiny": true
-            },
-            {
-              "name": "Popplio",
-              "canBeShiny": true
-            },
-            {
-              "name": "Sandygast",
-              "canBeShiny": true
-            },
-            {
-              "name": "Snorlax",
-              "canBeShiny": true
-            },
-            {
-              "name": "Hoppip",
-              "canBeShiny": true
-            },
-            {
-              "name": "Lotad",
-              "canBeShiny": true
-            },
-            {
-              "name": "Shroomish",
-              "canBeShiny": true
-            },
-            {
-              "name": "Cherubi",
-              "canBeShiny": true
-            },
-            {
-              "name": "Alolan Exeggutor",
-              "canBeShiny": true
-            }
-          ]
-        }
-      }
-    },
-    {
-      "eventID": "max-mondays-2026-12-07",
-      "name": "Dynamax Deino during Max Monday",
-      "eventType": "max-mondays",
-      "heading": "Max Mondays",
-      "link": "https://leekduck.com/events/max-mondays-2026-12-07/",
-      "start": "2026-12-07T06:00:00.000",
-      "end": "2026-12-07T21:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-1",
-      "name": "Great League: Mega Edition, Ultra League: Mega Edition, and Master League: Mega Edition | Daydream Destinations",
-      "eventType": "go-battle-league",
-      "heading": "GO Battle League",
-      "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-1/",
-      "start": "2026-12-01T21:00:00.000Z",
-      "end": "2026-12-08T21:00:00.000Z",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "mega-slowbro-in-mega-raids-december-2026",
-      "name": "Mega Slowbro in Mega Raids",
-      "eventType": "raid-battles",
-      "heading": "Raid Battles",
-      "link": "https://leekduck.com/events/mega-slowbro-in-mega-raids-december-2026/",
-      "start": "2026-12-02T06:00:00.000",
-      "end": "2026-12-08T22:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        },
-        "raidbattles": {
-          "bosses": [
-            {
-              "name": "Mega Slowbro",
-              "canBeShiny": true
-            }
-          ],
-          "shinies": [
-            {
-              "name": "Slowbro"
-            },
-            {
-              "name": "Mega Slowbro"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "eventID": "regidrago-in-5-star-raid-battles-december-2026",
-      "name": "Regidrago in 5-star Raid Battles",
-      "eventType": "raid-battles",
-      "heading": "Raid Battles",
-      "link": "https://leekduck.com/events/regidrago-in-5-star-raid-battles-december-2026/",
-      "start": "2026-12-02T06:00:00.000",
-      "end": "2026-12-08T22:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        },
-        "raidbattles": {
-          "bosses": [
-            {
-              "name": "Regidrago",
-              "canBeShiny": true
-            }
-          ],
-          "shinies": [
-            {
-              "name": "Regidrago"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "eventID": "raidhour20261209",
-      "name": "Unannounced Raid Hour",
-      "eventType": "raid-hour",
-      "heading": "Raid Hour",
-      "link": "https://leekduck.com/events/raidhour20261209/",
-      "start": "2026-12-09T18:00:00.000",
-      "end": "2026-12-09T19:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "pokemonspotlighthour2026-12-10",
-      "name": "Starly Spotlight Hour",
-      "eventType": "pokemon-spotlight-hour",
-      "heading": "Pokémon Spotlight Hour",
-      "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-10/",
-      "start": "2026-12-10T18:00:00.000",
-      "end": "2026-12-10T19:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": true,
-          "hasFieldResearchTasks": false
-        },
-        "spotlight": {
-          "name": "Starly",
-          "canBeShiny": true,
-          "bonus": "2× Catch Stardust",
-          "list": [
-            {
-              "name": "Starly",
-              "canBeShiny": true
-            }
-          ]
-        }
-      }
-    },
     {
       "eventID": "december-communityday2026",
       "name": "December Community Day 2026",
       "eventType": "community-day",
       "heading": "Community Day",
       "link": "https://leekduck.com/events/december-communityday2026/",
-      "start": "2026-12-12T14:00:00.000",
-      "end": "2026-12-13T17:00:00.000",
+      "start": null,
+      "end": null,
       "extraData": {
         "generic": {
           "hasSpawns": true,
@@ -413,7 +210,172 @@
               "name": "Hydreigon"
             }
           ],
-          "specialresearch": []
+          "specialresearch": [
+            {
+              "name": "December Community Day 2026 (1/4)",
+              "step": 1,
+              "tasks": [
+                {
+                  "text": "Catch 15 Pokémon",
+                  "reward": {
+                    "text": "Grookey"
+                  }
+                },
+                {
+                  "text": "Make 10 Nice Throws",
+                  "reward": {
+                    "text": "Vulpix"
+                  }
+                },
+                {
+                  "text": "Catch 30 Pokémon",
+                  "reward": {
+                    "text": "Alolan Vulpix"
+                  }
+                },
+                {
+                  "text": "Make 20 Nice Throws",
+                  "reward": {
+                    "text": "Scorbunny"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "Piplup"
+                },
+                {
+                  "text": "×2"
+                },
+                {
+                  "text": "×2026"
+                }
+              ]
+            },
+            {
+              "name": "December Community Day 2026 (2/4)",
+              "step": 2,
+              "tasks": [
+                {
+                  "text": "Catch 15 Pokémon",
+                  "reward": {
+                    "text": "Tinkatink"
+                  }
+                },
+                {
+                  "text": "Make 10 Nice Throws",
+                  "reward": {
+                    "text": "Lechonk"
+                  }
+                },
+                {
+                  "text": "Catch 30 Pokémon",
+                  "reward": {
+                    "text": "Frigibax"
+                  }
+                },
+                {
+                  "text": "Make 20 Nice Throws",
+                  "reward": {
+                    "text": "Sobble"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "Deino"
+                },
+                {
+                  "text": "×2"
+                },
+                {
+                  "text": "2026 XP"
+                }
+              ]
+            },
+            {
+              "name": "December Community Day 2026 (3/4)",
+              "step": 3,
+              "tasks": [
+                {
+                  "text": "Catch 15 Pokémon",
+                  "reward": {
+                    "text": "Nickit"
+                  }
+                },
+                {
+                  "text": "Make 10 Nice Throws",
+                  "reward": {
+                    "text": "Zorua"
+                  }
+                },
+                {
+                  "text": "Catch 30 Pokémon",
+                  "reward": {
+                    "text": "Pawniard"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "Gible"
+                },
+                {
+                  "text": "×2"
+                },
+                {
+                  "text": "×2026"
+                }
+              ]
+            },
+            {
+              "name": "December Community Day 2026 (4/4)",
+              "step": 4,
+              "tasks": [
+                {
+                  "text": "Claim Reward!",
+                  "reward": {
+                    "text": "Rocket Radar ×1"
+                  }
+                },
+                {
+                  "text": "Claim Reward!",
+                  "reward": {
+                    "text": "Silver Pinap Berry ×3"
+                  }
+                },
+                {
+                  "text": "Claim Reward!",
+                  "reward": {
+                    "text": "Poffin ×1"
+                  }
+                },
+                {
+                  "text": "Claim Reward!",
+                  "reward": {
+                    "text": "Incubator ×2"
+                  }
+                },
+                {
+                  "text": "Claim Reward!",
+                  "reward": {
+                    "text": "Rare Candy ×3"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "×1"
+                },
+                {
+                  "text": "×1"
+                },
+                {
+                  "text": "2026 XP"
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -1049,7 +1011,7 @@
     },
     {
       "eventID": "january-communitydayclassic2027",
-      "name": "January Community Day Classic",
+      "name": "Treecko Community Day Classic",
       "eventType": "community-day",
       "heading": "Community Day",
       "link": "https://leekduck.com/events/january-communitydayclassic2027/",
@@ -1057,8 +1019,205 @@
       "end": "2027-01-02T17:00:00.000",
       "extraData": {
         "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
+          "hasSpawns": true,
+          "hasFieldResearchTasks": true
+        },
+        "communityday": {
+          "spawns": [
+            {
+              "name": "Treecko"
+            }
+          ],
+          "bonuses": [
+            {
+              "text": "Increased Spawns"
+            },
+            {
+              "text": "3x Catch XP"
+            },
+            {
+              "text": "3-hour Incense*"
+            },
+            {
+              "text": "1-hour Lures**"
+            }
+          ],
+          "bonusDisclaimers": [
+            "* Incense activated during the event lasts for three hours. This excludes Daily Adventure Incense.",
+            "** The one-hour Lure Module bonus runs from 2:00 p.m. to 9:00 p.m. local time."
+          ],
+          "shinies": [
+            {
+              "name": "Treecko"
+            },
+            {
+              "name": "Grovyle"
+            },
+            {
+              "name": "Sceptile"
+            }
+          ],
+          "specialresearch": [
+            {
+              "name": "Treecko Community Day Classic (1/3)",
+              "step": 1,
+              "tasks": [
+                {
+                  "text": "Catch 3 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Catch 5 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Catch 10 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Make 7 Nice Throws",
+                  "reward": {
+                    "text": "Ultra Ball ×20"
+                  }
+                },
+                {
+                  "text": "Make 5 Great Throws",
+                  "reward": {
+                    "text": "Lucky Egg ×1"
+                  }
+                },
+                {
+                  "text": "Make 5 Curveball Throws",
+                  "reward": {
+                    "text": "Incense ×1"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "Treecko"
+                },
+                {
+                  "text": "×50"
+                },
+                {
+                  "text": "×5"
+                }
+              ]
+            },
+            {
+              "name": "Treecko Community Day Classic (2/3)",
+              "step": 2,
+              "tasks": [
+                {
+                  "text": "Catch 3 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Catch 5 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Catch 10 Pokémon",
+                  "reward": {
+                    "text": "Grovyle"
+                  }
+                },
+                {
+                  "text": "Use 3 Berries to help catch Pokémon",
+                  "reward": {
+                    "text": "Ultra Ball ×20"
+                  }
+                },
+                {
+                  "text": "Use 5 Berries to help catch Pokémon",
+                  "reward": {
+                    "text": "Charged TM ×1"
+                  }
+                },
+                {
+                  "text": "Use 7 Berries to help catch Pokémon",
+                  "reward": {
+                    "text": "Silver Pinap Berry ×3"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "Treecko"
+                },
+                {
+                  "text": "×7500"
+                },
+                {
+                  "text": "×3"
+                }
+              ]
+            },
+            {
+              "name": "Treecko Community Day Classic (3/3)",
+              "step": 3,
+              "tasks": [
+                {
+                  "text": "Catch 3 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Catch 5 Pokémon",
+                  "reward": {
+                    "text": "Treecko"
+                  }
+                },
+                {
+                  "text": "Catch 10 Pokémon",
+                  "reward": {
+                    "text": "Sceptile"
+                  }
+                },
+                {
+                  "text": "Spin 3 PokéStops or Gyms",
+                  "reward": {
+                    "text": "Ultra Ball ×20"
+                  }
+                },
+                {
+                  "text": "Spin 5 PokéStops or Gyms",
+                  "reward": {
+                    "text": "Rocket Radar ×1"
+                  }
+                },
+                {
+                  "text": "Explore 1 km",
+                  "reward": {
+                    "text": "Premium Battle Pass ×1"
+                  }
+                }
+              ],
+              "rewards": [
+                {
+                  "text": "Treecko"
+                },
+                {
+                  "text": "10000 XP"
+                },
+                {
+                  "text": "×1"
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -2367,11 +2526,185 @@
   ],
   "raids": [
     {
-      "name": "Alolan Diglett",
+      "name": "Bagon",
       "tier": "1-Star Raids",
       "canBeShiny": true,
       "types": [
-        "ground",
+        "dragon"
+      ],
+      "boostedWeather": [
+        "windy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 612,
+          "max": 660
+        },
+        "boosted": {
+          "min": 765,
+          "max": 826
+        }
+      }
+    },
+    {
+      "name": "Litten",
+      "tier": "1-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "fire"
+      ],
+      "boostedWeather": [
+        "sunny"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 545,
+          "max": 591
+        },
+        "boosted": {
+          "min": 682,
+          "max": 739
+        }
+      }
+    },
+    {
+      "name": "Frigibax",
+      "tier": "1-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "dragon",
+        "ice"
+      ],
+      "boostedWeather": [
+        "windy",
+        "snow"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 662,
+          "max": 712
+        },
+        "boosted": {
+          "min": 827,
+          "max": 891
+        }
+      }
+    },
+    {
+      "name": "Raichu",
+      "tier": "3-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "electric"
+      ],
+      "boostedWeather": [
+        "rainy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 1180,
+          "max": 1247
+        },
+        "boosted": {
+          "min": 1476,
+          "max": 1558
+        }
+      }
+    },
+    {
+      "name": "Garchomp",
+      "tier": "3-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "dragon",
+        "ground"
+      ],
+      "boostedWeather": [
+        "windy",
+        "sunny"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 2174,
+          "max": 2264
+        },
+        "boosted": {
+          "min": 2718,
+          "max": 2830
+        }
+      }
+    },
+    {
+      "name": "Rillaboom",
+      "tier": "3-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "grass"
+      ],
+      "boostedWeather": [
+        "sunny"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 1817,
+          "max": 1899
+        },
+        "boosted": {
+          "min": 2272,
+          "max": 2374
+        }
+      }
+    },
+    {
+      "name": "Latias",
+      "tier": "5-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "boostedWeather": [
+        "windy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 1921,
+          "max": 2006
+        },
+        "boosted": {
+          "min": 2402,
+          "max": 2507
+        }
+      }
+    },
+    {
+      "name": "Latios",
+      "tier": "5-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "boostedWeather": [
+        "windy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 2090,
+          "max": 2178
+        },
+        "boosted": {
+          "min": 2613,
+          "max": 2723
+        }
+      }
+    },
+    {
+      "name": "Heatran",
+      "tier": "5-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "fire",
         "steel"
       ],
       "boostedWeather": [
@@ -2380,102 +2713,102 @@
       ],
       "combatPower": {
         "normal": {
-          "min": 352,
-          "max": 389
+          "min": 2058,
+          "max": 2145
         },
         "boosted": {
-          "min": 440,
-          "max": 486
+          "min": 2573,
+          "max": 2681
         }
       }
     },
     {
-      "name": "Frillish",
-      "tier": "1-Star Raids",
+      "name": "Cobalion",
+      "tier": "5-Star Raids",
       "canBeShiny": true,
       "types": [
-        "water",
-        "ghost"
+        "steel",
+        "fighting"
       ],
       "boostedWeather": [
-        "rainy",
-        "fog"
+        "snow",
+        "cloudy"
       ],
       "combatPower": {
         "normal": {
-          "min": 668,
-          "max": 718
+          "min": 1649,
+          "max": 1727
         },
         "boosted": {
-          "min": 835,
-          "max": 898
+          "min": 2061,
+          "max": 2159
         }
       }
     },
     {
-      "name": "Frillish (Female)",
-      "tier": "1-Star Raids",
+      "name": "Terrakion",
+      "tier": "5-Star Raids",
       "canBeShiny": true,
       "types": [
-        "water",
-        "ghost"
+        "rock",
+        "fighting"
       ],
       "boostedWeather": [
-        "rainy",
-        "fog"
+        "partly cloudy",
+        "cloudy"
       ],
       "combatPower": {
         "normal": {
-          "min": 668,
-          "max": 718
+          "min": 2026,
+          "max": 2113
         },
         "boosted": {
-          "min": 835,
-          "max": 898
+          "min": 2533,
+          "max": 2641
         }
       }
     },
     {
-      "name": "Sandygast",
-      "tier": "1-Star Raids",
+      "name": "Virizion",
+      "tier": "5-Star Raids",
       "canBeShiny": true,
       "types": [
-        "ghost",
-        "ground"
+        "grass",
+        "fighting"
       ],
       "boostedWeather": [
-        "fog",
-        "sunny"
+        "sunny",
+        "cloudy"
       ],
       "combatPower": {
         "normal": {
-          "min": 655,
-          "max": 705
+          "min": 1649,
+          "max": 1727
         },
         "boosted": {
-          "min": 819,
-          "max": 881
+          "min": 2061,
+          "max": 2159
         }
       }
     },
     {
-      "name": "Pyukumuku",
-      "tier": "3-Star Raids",
+      "name": "Regieleki",
+      "tier": "5-Star Raids",
       "canBeShiny": true,
       "types": [
-        "water"
+        "electric"
       ],
       "boostedWeather": [
         "rainy"
       ],
       "combatPower": {
         "normal": {
-          "min": 729,
-          "max": 784
+          "min": 1524,
+          "max": 1602
         },
         "boosted": {
-          "min": 912,
-          "max": 980
+          "min": 1905,
+          "max": 2002
         }
       }
     },
@@ -2501,25 +2834,25 @@
       }
     },
     {
-      "name": "Mega Slowbro",
+      "name": "Mega Gengar",
       "tier": "Mega Raids",
       "canBeShiny": true,
       "types": [
-        "water",
-        "psychic"
+        "ghost",
+        "poison"
       ],
       "boostedWeather": [
-        "rainy",
-        "windy"
+        "fog",
+        "cloudy"
       ],
       "combatPower": {
         "normal": {
-          "min": 1382,
-          "max": 1454
+          "min": 1566,
+          "max": 1644
         },
         "boosted": {
-          "min": 1728,
-          "max": 1817
+          "min": 1958,
+          "max": 2055
         }
       }
     },
@@ -2681,129 +3014,355 @@
   ],
   "research": [
     {
-      "text": "Catch 10 Grass-type Pokémon",
+      "text": "Catch 3 Pokémon",
       "type": "event",
       "rewards": [
         {
-          "name": "Tangela",
+          "name": "Vulpix",
           "canBeShiny": false,
           "combatPower": {
-            "min": 909,
-            "max": 959
+            "min": 347,
+            "max": 378
           }
         },
         {
-          "name": "Shroomish",
+          "name": "Alolan Vulpix",
           "canBeShiny": false,
           "combatPower": {
-            "min": 316,
-            "max": 347
+            "min": 347,
+            "max": 378
           }
         },
         {
-          "name": "Bounsweet",
+          "name": "Piplup",
           "canBeShiny": false,
           "combatPower": {
-            "min": 178,
-            "max": 201
+            "min": 426,
+            "max": 460
+          }
+        },
+        {
+          "name": "Gible",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 441,
+            "max": 477
+          }
+        },
+        {
+          "name": "Zorua",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 466,
+            "max": 503
+          }
+        },
+        {
+          "name": "Pawniard",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 574,
+            "max": 614
+          }
+        },
+        {
+          "name": "Deino",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 420,
+            "max": 455
+          }
+        },
+        {
+          "name": "Grookey",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 430,
+            "max": 465
+          }
+        },
+        {
+          "name": "Scorbunny",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 434,
+            "max": 470
+          }
+        },
+        {
+          "name": "Sobble",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 434,
+            "max": 470
+          }
+        },
+        {
+          "name": "Nickit",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 278,
+            "max": 306
+          }
+        },
+        {
+          "name": "Lechonk",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 285,
+            "max": 314
+          }
+        },
+        {
+          "name": "Tinkatink",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 337,
+            "max": 368
+          }
+        },
+        {
+          "name": "Frigibax",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 496,
+            "max": 534
           }
         }
       ]
     },
     {
-      "text": "Catch 10 Water-type Pokémon",
+      "text": "Catch 5 Pokémon while in a party",
       "type": "event",
       "rewards": [
         {
-          "name": "Psyduck",
+          "name": "Vulpix",
           "canBeShiny": false,
           "combatPower": {
-            "min": 439,
-            "max": 474
+            "min": 347,
+            "max": 378
           }
         },
         {
-          "name": "Tentacool",
+          "name": "Alolan Vulpix",
           "canBeShiny": false,
           "combatPower": {
-            "min": 411,
-            "max": 446
+            "min": 347,
+            "max": 378
           }
         },
         {
-          "name": "Shellder",
+          "name": "Piplup",
           "canBeShiny": false,
           "combatPower": {
-            "min": 428,
-            "max": 463
+            "min": 426,
+            "max": 460
+          }
+        },
+        {
+          "name": "Gible",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 441,
+            "max": 477
+          }
+        },
+        {
+          "name": "Zorua",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 466,
+            "max": 503
+          }
+        },
+        {
+          "name": "Pawniard",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 574,
+            "max": 614
+          }
+        },
+        {
+          "name": "Deino",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 420,
+            "max": 455
+          }
+        },
+        {
+          "name": "Grookey",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 430,
+            "max": 465
+          }
+        },
+        {
+          "name": "Scorbunny",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 434,
+            "max": 470
+          }
+        },
+        {
+          "name": "Sobble",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 434,
+            "max": 470
+          }
+        },
+        {
+          "name": "Nickit",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 278,
+            "max": 306
+          }
+        },
+        {
+          "name": "Lechonk",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 285,
+            "max": 314
+          }
+        },
+        {
+          "name": "Tinkatink",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 337,
+            "max": 368
+          }
+        },
+        {
+          "name": "Frigibax",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 496,
+            "max": 534
           }
         }
       ]
     },
     {
-      "text": "Catch 20 Grass- or Water-type Pokémon",
+      "text": "Catch 50 Pokémon",
       "type": "event",
       "rewards": [
         {
-          "name": "Slowbro",
+          "name": "Vulpix",
           "canBeShiny": false,
           "combatPower": {
-            "min": 1037,
-            "max": 1090
+            "min": 347,
+            "max": 378
           }
         },
         {
-          "name": "Ludicolo",
+          "name": "Alolan Vulpix",
           "canBeShiny": false,
           "combatPower": {
-            "min": 944,
-            "max": 995
+            "min": 347,
+            "max": 378
           }
         },
         {
-          "name": "Breloom",
+          "name": "Piplup",
           "canBeShiny": false,
           "combatPower": {
-            "min": 1071,
-            "max": 1126
-          }
-        }
-      ]
-    },
-    {
-      "text": "Win a raid",
-      "type": "event",
-      "rewards": [
-        {
-          "name": "Shellder",
-          "canBeShiny": false,
-          "combatPower": {
-            "min": 428,
-            "max": 463
+            "min": 426,
+            "max": 460
           }
         },
         {
-          "name": "Cloyster",
+          "name": "Gible",
           "canBeShiny": false,
           "combatPower": {
-            "min": 1037,
-            "max": 1092
+            "min": 441,
+            "max": 477
           }
         },
         {
-          "name": "Staryu",
+          "name": "Zorua",
           "canBeShiny": false,
           "combatPower": {
-            "min": 459,
-            "max": 495
+            "min": 466,
+            "max": 503
           }
         },
         {
-          "name": "Starmie",
+          "name": "Pawniard",
           "canBeShiny": false,
           "combatPower": {
-            "min": 1053,
-            "max": 1107
+            "min": 574,
+            "max": 614
+          }
+        },
+        {
+          "name": "Deino",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 420,
+            "max": 455
+          }
+        },
+        {
+          "name": "Grookey",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 430,
+            "max": 465
+          }
+        },
+        {
+          "name": "Scorbunny",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 434,
+            "max": 470
+          }
+        },
+        {
+          "name": "Sobble",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 434,
+            "max": 470
+          }
+        },
+        {
+          "name": "Nickit",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 278,
+            "max": 306
+          }
+        },
+        {
+          "name": "Lechonk",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 285,
+            "max": 314
+          }
+        },
+        {
+          "name": "Tinkatink",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 337,
+            "max": 368
+          }
+        },
+        {
+          "name": "Frigibax",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 496,
+            "max": 534
           }
         }
       ]
@@ -5014,16 +5573,16 @@
       }
     },
     {
-      "name": "Tyrogue",
+      "name": "Chingling",
       "eggType": "5 km",
       "isAdventureSync": true,
       "isRegional": false,
       "isGiftExchange": false,
       "canBeShiny": true,
-      "rarity": 0,
+      "rarity": 1,
       "combatPower": {
-        "min": 281,
-        "max": 281
+        "min": 574,
+        "max": 574
       }
     },
     {
@@ -5033,10 +5592,36 @@
       "isRegional": false,
       "isGiftExchange": false,
       "canBeShiny": true,
-      "rarity": 0,
+      "rarity": 1,
       "combatPower": {
         "min": 212,
         "max": 212
+      }
+    },
+    {
+      "name": "Sableye",
+      "eggType": "5 km",
+      "isAdventureSync": true,
+      "isRegional": false,
+      "isGiftExchange": false,
+      "canBeShiny": true,
+      "rarity": 1,
+      "combatPower": {
+        "min": 843,
+        "max": 843
+      }
+    },
+    {
+      "name": "Tyrogue",
+      "eggType": "5 km",
+      "isAdventureSync": true,
+      "isRegional": false,
+      "isGiftExchange": false,
+      "canBeShiny": true,
+      "rarity": 1,
+      "combatPower": {
+        "min": 281,
+        "max": 281
       }
     },
     {
@@ -5046,7 +5631,7 @@
       "isRegional": false,
       "isGiftExchange": false,
       "canBeShiny": false,
-      "rarity": 0,
+      "rarity": 1,
       "combatPower": {
         "min": 799,
         "max": 799
@@ -5293,10 +5878,36 @@
       "isRegional": false,
       "isGiftExchange": false,
       "canBeShiny": true,
-      "rarity": 0,
+      "rarity": 1,
       "combatPower": {
         "min": 635,
         "max": 635
+      }
+    },
+    {
+      "name": "Toxel",
+      "eggType": "10 km",
+      "isAdventureSync": true,
+      "isRegional": false,
+      "isGiftExchange": false,
+      "canBeShiny": true,
+      "rarity": 1,
+      "combatPower": {
+        "min": 415,
+        "max": 415
+      }
+    },
+    {
+      "name": "Druddigon",
+      "eggType": "10 km",
+      "isAdventureSync": true,
+      "isRegional": false,
+      "isGiftExchange": false,
+      "canBeShiny": true,
+      "rarity": 1,
+      "combatPower": {
+        "min": 1561,
+        "max": 1561
       }
     },
     {
@@ -5306,7 +5917,7 @@
       "isRegional": false,
       "isGiftExchange": false,
       "canBeShiny": true,
-      "rarity": 0,
+      "rarity": 1,
       "combatPower": {
         "min": 1665,
         "max": 1665
@@ -5319,7 +5930,7 @@
       "isRegional": false,
       "isGiftExchange": false,
       "canBeShiny": true,
-      "rarity": 0,
+      "rarity": 1,
       "combatPower": {
         "min": 712,
         "max": 712
