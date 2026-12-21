@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T00:57:43.129Z",
+  "generatedAt": "2026-12-21T14:35:11.508Z",
   "sources": {
     "pvpoke": "https://github.com/pvpoke/pvpoke (MIT)",
     "pokebattler": "https://fight.pokebattler.com/pokemon & /moves",
@@ -1516,6 +1516,9 @@
         94,
         353,
         354,
+        361,
+        362,
+        478,
         487,
         607,
         608,
@@ -1525,7 +1528,6 @@
         791,
         792,
         800,
-        806,
         885,
         886,
         887,
@@ -1598,8 +1600,6 @@
         698,
         699,
         903,
-        974,
-        975,
         996,
         997,
         998

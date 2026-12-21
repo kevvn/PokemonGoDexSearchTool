@@ -12015,7 +12015,7 @@
       "sta": 172
     },
     "evolveCandy": null,
-    "hasMega": false,
+    "hasMega": true,
     "hasGmax": false,
     "regionalForms": [],
     "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/478.png"
