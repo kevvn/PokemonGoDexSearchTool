@@ -103,7 +103,7 @@ function matchBossKeysFromText(rawText, tierHint, catalogs, lookup) {
 
   // Strip event suffixes so species tokens stand out cleanly
   const cleaned = text
-    .replace(/\b(in\s+)?(5-star|4-star|3-star|1-star|mega|super mega|primal|shadow|elite)?\s*raid\s*(battles|hour|day|weekends?)?\b/gi, ' ')
+    .replace(/\b(in\s+)?(5-star|4-star|3-star|1-star|mega|super mega|primal|shadow|elite)?\s*raids?\s*(battles|hour|day|weekends?)?\b/gi, ' ')
     .replace(/\b(forme|formes)\b/gi, ' ')
     .replace(/shadow/gi, ' ')
     .trim();
@@ -239,6 +239,23 @@ export function buildRaidRotation(masterBundle, liveEventsSnapshot, options = {}
     if (k && catalogs[k] && !matchedKeys.includes(k)) matchedKeys.push(k);
   };
 
+  const genMs = liveEventsSnapshot?.generatedAt ? Date.parse(liveEventsSnapshot.generatedAt) : NaN;
+  const snapshotIsStale = Number.isFinite(genMs) && genMs < minEndMs;
+  const expiredEventKeys = new Set();
+  const activeEventKeys = new Set();
+  for (const ev of raidEvents) {
+    const startMs = Date.parse(ev?.start || '');
+    const endMs = Date.parse(ev?.end || ev?.start || '');
+    const name = String(ev?.name || '').trim();
+    if (!name || /unannounced/i.test(name)) continue;
+    const found = matchBossKeysFromText(name, '', catalogs, lookup);
+    if (Number.isFinite(endMs) && endMs < minEndMs) {
+      found.forEach((k) => expiredEventKeys.add(k));
+    } else if (!Number.isFinite(startMs) || startMs <= maxStartMs) {
+      found.forEach((k) => activeEventKeys.add(k));
+    }
+  }
+
   // 1. Active raid bosses from raids[] (5-Star, Mega, Primal, Super Mega, Elite, Shadow 5-Star)
   for (const r of raids) {
     const tierRaw = String(r?.tier || '').toLowerCase();
@@ -253,8 +270,14 @@ export function buildRaidRotation(masterBundle, liveEventsSnapshot, options = {}
     else if (tierRaw.includes('elite')) tierHint = 'ELITE';
 
     const found = matchBossKeysFromText(name, tierHint, catalogs, lookup);
-    if (found.length) found.forEach(addKey);
-    else unmatchedNames.push(`[raid] ${name}`);
+    if (found.length) {
+      for (const k of found) {
+        if (snapshotIsStale && expiredEventKeys.has(k) && !activeEventKeys.has(k)) continue;
+        addKey(k);
+      }
+    } else {
+      unmatchedNames.push(`[raid] ${name}`);
+    }
   }
 
   // 2. Upcoming & active raid events from events[]
@@ -272,10 +295,9 @@ export function buildRaidRotation(masterBundle, liveEventsSnapshot, options = {}
     else unmatchedNames.push(`[event] ${name}`);
   }
 
-  // 3. Ensure evergreen meta anchors when rotation is sparse
-  for (const fb of EVERGREEN_FALLBACK_KEYS) {
-    if (matchedKeys.length >= 4 && !matchedKeys.includes(fb)) continue;
-    addKey(fb);
+  // 3. Ensure evergreen meta anchors only when no active/upcoming bosses matched
+  if (matchedKeys.length === 0) {
+    for (const fb of EVERGREEN_FALLBACK_KEYS) addKey(fb);
   }
   if (matchedKeys.length === 0) {
     for (const k of Object.keys(catalogs).slice(0, 6)) addKey(k);

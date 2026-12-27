@@ -133,4 +133,35 @@ describe('buildRaidRotation', () => {
     expect(rotationBundle.rotation_keys).toContain('PRIMAL:PRIMAL_GROUDON');
     expect(Object.keys(rotationBundle.catalogs).length).toBeGreaterThanOrEqual(1);
   });
+
+  test('prunes stale raids[] entries whose event window ended after snapshot generatedAt and avoids Primal fallback on non-empty rotations', () => {
+    const snapshot = {
+      generatedAt: '2026-12-21T14:00:00.000Z',
+      raids: [
+        { name: 'Ho-Oh', tier: '5-Star Raids' },
+        { name: 'Shadow Dialga', tier: '5-Star Raids' },
+      ],
+      events: [
+        {
+          name: 'Ho-Oh in 5-star Raid Battles',
+          eventType: 'raid-battles',
+          start: '2026-12-16T06:00:00.000',
+          end: '2026-12-22T22:00:00.000',
+        },
+        {
+          name: 'Lugia in 5-star Raid Battles',
+          eventType: 'raid-battles',
+          start: '2026-12-23T06:00:00.000',
+          end: '2026-12-29T22:00:00.000',
+        },
+      ],
+    };
+    const { rotationBundle } = buildRaidRotation(MOCK_MASTER, snapshot, {
+      now: Date.parse('2026-12-27T12:00:00.000Z'),
+      windowDays: 35,
+    });
+    expect(rotationBundle.rotation_keys).toEqual(['SHADOW_T5:DIALGA', 'T5:LUGIA']);
+    expect(rotationBundle.rotation_keys).not.toContain('T5:HO_OH');
+    expect(rotationBundle.rotation_keys).not.toContain('PRIMAL:PRIMAL_GROUDON');
+  });
 });

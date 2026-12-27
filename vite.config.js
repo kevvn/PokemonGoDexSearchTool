@@ -49,7 +49,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/raid-sim\/(?:index\.html|rotation_bundle\.json)?(?:\?.*)?$/i,
+            urlPattern: /\/raid-sim\/(?:index\.html|rotation_bundle\.json|pogo_sim_engine\.wasm)?(?:\?.*)?$/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'raid-sim-shell',
