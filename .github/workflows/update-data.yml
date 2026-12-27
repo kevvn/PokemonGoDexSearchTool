@@ -41,6 +41,9 @@ jobs:
       - name: Update Live Events snapshot (ScrapedDuck / LeekDuck)
         run: npm run update:events
 
+      - name: Build Upcoming Raid Simulator rotation pack
+        run: npm run update:raids
+
       - name: Run unit & data pipeline tests
         run: npm run test:run
 
@@ -68,3 +71,5 @@ jobs:
             src/data/pokedex.json
             src/data/meta_snapshot.json
             src/data/live_events_snapshot.json
+            public/raid-sim/rotation_bundle.json
+            public/raid-sim/bosses

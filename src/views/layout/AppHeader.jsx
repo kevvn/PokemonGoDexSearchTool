@@ -128,6 +128,14 @@ function AppHeader({
             <span aria-hidden="true">🧭</span>
             <span>Pokédex Builder ({selectedIds.size})</span>
           </button>
+
+          <a
+            href="/raid-sim/"
+            className="h-8 sm:h-9 px-3 sm:px-3.5 text-[11px] sm:text-xs uppercase inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer pogo-pill"
+          >
+            <span aria-hidden="true">⚔️</span>
+            <span>Raid Sim</span>
+          </a>
         </nav>
       </div>
 
