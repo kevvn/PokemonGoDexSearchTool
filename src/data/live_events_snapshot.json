@@ -1,176 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T14:35:11.621Z",
+  "generatedAt": "2026-12-28T15:51:56.994Z",
   "source": "ScrapedDuck / LeekDuck.com",
   "events": [
-    {
-      "eventID": "clone-special-raid-day-2026",
-      "name": "Clone Special Raid Day",
-      "eventType": "raid-day",
-      "heading": "Raid Day",
-      "link": "https://leekduck.com/events/clone-special-raid-day-2026/",
-      "start": null,
-      "end": null,
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "choose-your-path-daydream-destinations-2026-12-15",
-      "name": "Choose Your Path: Daydream Destinations (December 15, 2026)",
-      "eventType": "choose-your-path",
-      "heading": "Choose Your Path",
-      "link": "https://leekduck.com/events/choose-your-path-daydream-destinations-2026-12-15/",
-      "start": "2026-12-15T10:00:00.000",
-      "end": "2026-12-21T20:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "max-mondays-2026-12-21",
-      "name": "Dynamax Alolan Sandshrew during Max Monday",
-      "eventType": "max-mondays",
-      "heading": "Max Mondays",
-      "link": "https://leekduck.com/events/max-mondays-2026-12-21/",
-      "start": "2026-12-21T06:00:00.000",
-      "end": "2026-12-21T21:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition",
-      "name": "Ultra League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations",
-      "eventType": "go-battle-league",
-      "heading": "GO Battle League",
-      "link": "https://leekduck.com/events/gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition/",
-      "start": "2026-12-15T21:00:00.000Z",
-      "end": "2026-12-22T21:00:00.000Z",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "ho-oh-in-5-star-raid-battles-december-2026",
-      "name": "Ho-Oh in 5-star Raid Battles",
-      "eventType": "raid-battles",
-      "heading": "Raid Battles",
-      "link": "https://leekduck.com/events/ho-oh-in-5-star-raid-battles-december-2026/",
-      "start": "2026-12-16T06:00:00.000",
-      "end": "2026-12-22T22:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        },
-        "raidbattles": {
-          "bosses": [
-            {
-              "name": "Ho-Oh",
-              "canBeShiny": true
-            }
-          ],
-          "shinies": [
-            {
-              "name": "Ho-Oh"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "eventID": "mega-skarmory-in-mega-raids-december-2026",
-      "name": "Mega Skarmory in Mega Raids",
-      "eventType": "raid-battles",
-      "heading": "Raid Battles",
-      "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
-      "start": "2026-12-16T06:00:00.000",
-      "end": "2026-12-22T22:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        },
-        "raidbattles": {
-          "bosses": [
-            {
-              "name": "Mega Skarmory",
-              "canBeShiny": true
-            }
-          ],
-          "shinies": [
-            {
-              "name": "Skarmory"
-            },
-            {
-              "name": "Mega Skarmory"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "eventID": "raidhour20261223",
-      "name": "Lugia Raid Hour",
-      "eventType": "raid-hour",
-      "heading": "Raid Hour",
-      "link": "https://leekduck.com/events/raidhour20261223/",
-      "start": "2026-12-23T18:00:00.000",
-      "end": "2026-12-23T19:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": false,
-          "hasFieldResearchTasks": false
-        }
-      }
-    },
-    {
-      "eventID": "pokemonspotlighthour2026-12-24",
-      "name": "Delibird Spotlight Hour",
-      "eventType": "pokemon-spotlight-hour",
-      "heading": "Pokémon Spotlight Hour",
-      "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/",
-      "start": "2026-12-24T18:00:00.000",
-      "end": "2026-12-24T19:00:00.000",
-      "extraData": {
-        "generic": {
-          "hasSpawns": true,
-          "hasFieldResearchTasks": false
-        },
-        "spotlight": {
-          "name": "Delibird",
-          "canBeShiny": true,
-          "bonus": "2× Catch XP",
-          "list": [
-            {
-              "name": "Delibird",
-              "canBeShiny": true
-            }
-          ]
-        }
-      }
-    },
     {
       "eventID": "chingling-hatch-day-2026",
       "name": "Chingling Hatch Day",
       "eventType": "event",
       "heading": "Event",
       "link": "https://leekduck.com/events/chingling-hatch-day-2026/",
-      "start": "2026-12-26T11:00:00.000",
-      "end": "2026-12-26T17:00:00.000",
+      "start": null,
+      "end": null,
       "extraData": {
         "generic": {
           "hasSpawns": false,
@@ -196,11 +36,27 @@
               "canBeShiny": true
             },
             {
+              "name": "Snorunt",
+              "canBeShiny": true
+            },
+            {
+              "name": "Snover",
+              "canBeShiny": true
+            },
+            {
+              "name": "Galarian Darumaka",
+              "canBeShiny": true
+            },
+            {
               "name": "Vanillite",
               "canBeShiny": true
             },
             {
               "name": "Cryogonal",
+              "canBeShiny": true
+            },
+            {
+              "name": "Bergmite",
               "canBeShiny": true
             },
             {
@@ -1341,11 +1197,11 @@
       }
     },
     {
-      "eventID": "max-battle-day-january-2027",
-      "name": "Max Battle Day",
+      "eventID": "gigantamax-toxtricity-max-battle-day-2027",
+      "name": "Gigantamax Toxtricity Max Battle Day",
       "eventType": "max-battles",
       "heading": "Max Battles",
-      "link": "https://leekduck.com/events/max-battle-day-january-2027/",
+      "link": "https://leekduck.com/events/gigantamax-toxtricity-max-battle-day-2027/",
       "start": "2027-01-23T14:00:00.000",
       "end": "2027-01-23T17:00:00.000",
       "extraData": {
@@ -2726,76 +2582,7 @@
   ],
   "raids": [
     {
-      "name": "Hisuian Growlithe",
-      "tier": "1-Star Raids",
-      "canBeShiny": true,
-      "types": [
-        "fire",
-        "rock"
-      ],
-      "boostedWeather": [
-        "sunny",
-        "partly cloudy"
-      ],
-      "combatPower": {
-        "normal": {
-          "min": 703,
-          "max": 755
-        },
-        "boosted": {
-          "min": 879,
-          "max": 944
-        }
-      }
-    },
-    {
-      "name": "Bronzor",
-      "tier": "1-Star Raids",
-      "canBeShiny": true,
-      "types": [
-        "steel",
-        "psychic"
-      ],
-      "boostedWeather": [
-        "snow",
-        "windy"
-      ],
-      "combatPower": {
-        "normal": {
-          "min": 305,
-          "max": 344
-        },
-        "boosted": {
-          "min": 381,
-          "max": 430
-        }
-      }
-    },
-    {
-      "name": "Helioptile",
-      "tier": "1-Star Raids",
-      "canBeShiny": true,
-      "types": [
-        "electric",
-        "normal"
-      ],
-      "boostedWeather": [
-        "rainy",
-        "partly cloudy"
-      ],
-      "combatPower": {
-        "normal": {
-          "min": 489,
-          "max": 533
-        },
-        "boosted": {
-          "min": 612,
-          "max": 666
-        }
-      }
-    },
-    {
-      "name": "Dedenne",
+      "name": "Dedenne wearing Holiday Attire",
       "tier": "1-Star Raids",
       "canBeShiny": true,
       "types": [
@@ -2818,117 +2605,174 @@
       }
     },
     {
-      "name": "Alolan Golem",
+      "name": "Wooloo wearing Holiday Attire",
+      "tier": "1-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "normal"
+      ],
+      "boostedWeather": [
+        "partly cloudy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 366,
+          "max": 403
+        },
+        "boosted": {
+          "min": 457,
+          "max": 504
+        }
+      }
+    },
+    {
+      "name": "Rolycoly",
+      "tier": "1-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "rock"
+      ],
+      "boostedWeather": [
+        "partly cloudy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 315,
+          "max": 349
+        },
+        "boosted": {
+          "min": 393,
+          "max": 437
+        }
+      }
+    },
+    {
+      "name": "Sudowoodo wearing winter attire",
       "tier": "3-Star Raids",
       "canBeShiny": true,
       "types": [
-        "rock",
+        "rock"
+      ],
+      "boostedWeather": [
+        "partly cloudy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 1162,
+          "max": 1227
+        },
+        "boosted": {
+          "min": 1452,
+          "max": 1534
+        }
+      }
+    },
+    {
+      "name": "Tangrowth wearing holiday attire",
+      "tier": "3-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "grass"
+      ],
+      "boostedWeather": [
+        "sunny"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 1653,
+          "max": 1731
+        },
+        "boosted": {
+          "min": 2067,
+          "max": 2164
+        }
+      }
+    },
+    {
+      "name": "Charjabug wearing winter attire",
+      "tier": "3-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "bug",
         "electric"
       ],
       "boostedWeather": [
-        "partly cloudy",
         "rainy"
       ],
       "combatPower": {
         "normal": {
-          "min": 1608,
-          "max": 1685
+          "min": 912,
+          "max": 970
         },
         "boosted": {
-          "min": 2010,
-          "max": 2106
+          "min": 1140,
+          "max": 1212
         }
       }
     },
     {
-      "name": "Magneton",
+      "name": "Clodsire wearing holiday attire",
       "tier": "3-Star Raids",
       "canBeShiny": true,
       "types": [
-        "electric",
-        "steel"
+        "poison",
+        "ground"
       ],
       "boostedWeather": [
-        "rainy",
+        "cloudy",
+        "sunny"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 1051,
+          "max": 1115
+        },
+        "boosted": {
+          "min": 1313,
+          "max": 1394
+        }
+      }
+    },
+    {
+      "name": "Lugia",
+      "tier": "5-Star Raids",
+      "canBeShiny": true,
+      "types": [
+        "psychic",
+        "flying"
+      ],
+      "boostedWeather": [
+        "windy"
+      ],
+      "combatPower": {
+        "normal": {
+          "min": 2028,
+          "max": 2115
+        },
+        "boosted": {
+          "min": 2535,
+          "max": 2645
+        }
+      }
+    },
+    {
+      "name": "Mega Glalie",
+      "tier": "Mega Raids",
+      "canBeShiny": true,
+      "types": [
+        "ice"
+      ],
+      "boostedWeather": [
         "snow"
       ],
       "combatPower": {
         "normal": {
-          "min": 1348,
-          "max": 1420
+          "min": 1138,
+          "max": 1203
         },
         "boosted": {
-          "min": 1686,
-          "max": 1775
-        }
-      }
-    },
-    {
-      "name": "Alolan Marowak",
-      "tier": "3-Star Raids",
-      "canBeShiny": true,
-      "types": [
-        "fire",
-        "ghost"
-      ],
-      "boostedWeather": [
-        "sunny",
-        "fog"
-      ],
-      "combatPower": {
-        "normal": {
-          "min": 988,
-          "max": 1048
-        },
-        "boosted": {
-          "min": 1235,
-          "max": 1311
-        }
-      }
-    },
-    {
-      "name": "Ho-Oh",
-      "tier": "5-Star Raids",
-      "canBeShiny": true,
-      "types": [
-        "fire",
-        "flying"
-      ],
-      "boostedWeather": [
-        "sunny",
-        "windy"
-      ],
-      "combatPower": {
-        "normal": {
-          "min": 2119,
-          "max": 2207
-        },
-        "boosted": {
-          "min": 2649,
-          "max": 2759
-        }
-      }
-    },
-    {
-      "name": "Mega Skarmory",
-      "tier": "Mega Raids",
-      "canBeShiny": true,
-      "types": [
-        "steel",
-        "flying"
-      ],
-      "boostedWeather": [
-        "snow",
-        "windy"
-      ],
-      "combatPower": {
-        "normal": {
-          "min": 1139,
-          "max": 1204
-        },
-        "boosted": {
-          "min": 1424,
-          "max": 1506
+          "min": 1423,
+          "max": 1504
         }
       }
     },
@@ -3089,6 +2933,118 @@
     }
   ],
   "research": [
+    {
+      "text": "Catch 10 Ice-type Pokémon",
+      "type": "event",
+      "rewards": [
+        {
+          "name": "Swinub",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 288,
+            "max": 317
+          }
+        },
+        {
+          "name": "Galarian Darumaka",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 576,
+            "max": 618
+          }
+        },
+        {
+          "name": "Cubchoo",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 422,
+            "max": 458
+          }
+        }
+      ]
+    },
+    {
+      "text": "Spin 10 PokéStops or Gyms",
+      "type": "event",
+      "rewards": [
+        {
+          "name": "Alolan Sandshrew",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 516,
+            "max": 554
+          }
+        },
+        {
+          "name": "Alolan Vulpix",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 347,
+            "max": 378
+          }
+        },
+        {
+          "name": "Cetoddle",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 516,
+            "max": 557
+          }
+        }
+      ]
+    },
+    {
+      "text": "Send 5 Gifts to friends",
+      "type": "event",
+      "rewards": [
+        {
+          "name": "Delibird",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 433,
+            "max": 469
+          }
+        },
+        {
+          "name": "Delibird wearing a holiday ribbon",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 433,
+            "max": 469
+          }
+        }
+      ]
+    },
+    {
+      "text": "Win a raid",
+      "type": "event",
+      "rewards": [
+        {
+          "name": "Galarian Mr. Mime",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 838,
+            "max": 886
+          }
+        },
+        {
+          "name": "Lapras",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 1076,
+            "max": 1131
+          }
+        },
+        {
+          "name": "Sneasel",
+          "canBeShiny": false,
+          "combatPower": {
+            "min": 831,
+            "max": 879
+          }
+        }
+      ]
+    },
     {
       "text": "Catch 7 Pokémon",
       "type": "catch",
