@@ -26,6 +26,7 @@ import {
   getNamespaceHashes,
   getNamespaceExclusions,
 } from './tagModel';
+import { createPersistentStore } from './storage/createPersistentStore';
 
 export { DEFAULT_FAST_MOVES_500MS };
 export const DEFAULT_CANDY_12_FODDER = CANDY_12_FODDER_IDS;
@@ -1166,3 +1167,40 @@ export function buildTriageFunnels(metaSnapshot = {}, customTagMap = null, optio
     },
   };
 }
+
+const VALID_TRIAGE_MODES = new Set(['modeA', 'modeB', 'modeC', 'modeD']);
+const VALID_AGE_SCOPES = new Set(AGE_SCOPES.map((s) => s.token));
+
+export function createDefaultTriageUiState() {
+  return {
+    activeMode: 'modeA',
+    ageScope: 'age0',
+    pveType: 'fire',
+    emergencyOpen: true,
+    completedSteps: {},
+    lastCopiedStepId: null,
+  };
+}
+
+function normalizeTriageUiState(raw) {
+  const defaults = createDefaultTriageUiState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults;
+  const activeMode = VALID_TRIAGE_MODES.has(raw.activeMode) ? raw.activeMode : defaults.activeMode;
+  const ageScope = VALID_AGE_SCOPES.has(raw.ageScope) ? raw.ageScope : defaults.ageScope;
+  const pveType = TYPES.includes(raw.pveType) ? raw.pveType : defaults.pveType;
+  const emergencyOpen = typeof raw.emergencyOpen === 'boolean' ? raw.emergencyOpen : defaults.emergencyOpen;
+  const completedSteps =
+    raw.completedSteps && typeof raw.completedSteps === 'object' && !Array.isArray(raw.completedSteps)
+      ? raw.completedSteps
+      : {};
+  const lastCopiedStepId = typeof raw.lastCopiedStepId === 'string' ? raw.lastCopiedStepId : null;
+  return { activeMode, ageScope, pveType, emergencyOpen, completedSteps, lastCopiedStepId };
+}
+
+export const triageUiStore = createPersistentStore({
+  key: 'pogo_triage_ui_v1',
+  schemaVersion: 1,
+  getDefaultValue: createDefaultTriageUiState,
+  deserialize: (raw) => normalizeTriageUiState(JSON.parse(raw)),
+  migrate: (oldData) => normalizeTriageUiState(oldData),
+});

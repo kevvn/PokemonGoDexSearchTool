@@ -4,6 +4,7 @@ import {
   useUpcomingEventsController,
 } from '../../controllers/events/useUpcomingEventsController';
 import { TAG_PRESET_OPTIONS } from '../../models/events/eventTagGenerator';
+import { buildRaidSimBossUrl } from '../../models/events/upcomingEventsModel';
 import { PogoSearchInput } from '../shared/PogoDesignSystem';
 import UpcomingEventCard from './UpcomingEventCard';
 
@@ -481,8 +482,19 @@ function UpcomingEventsPanel({
                             ({raid.tier})
                           </span>
                         </span>
-                        <span className="font-mono text-[10px] font-bold text-[#1b4d60]">
-                          {[normalCp, boostedPart].filter(Boolean).join(' • ')}
+                        <span className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-bold text-[#1b4d60]">
+                          <span>{[normalCp, boostedPart].filter(Boolean).join(' • ')}</span>
+                          {(() => {
+                            const simUrl = buildRaidSimBossUrl(raid.name, raid.tier);
+                            return simUrl ? (
+                              <a
+                                href={simUrl}
+                                className="compact-inline-chip font-sans px-2 py-0.5 rounded-full bg-[#0b698e] text-white text-[11px] font-extrabold whitespace-nowrap"
+                              >
+                                ⚔️ Sim
+                              </a>
+                            ) : null;
+                          })()}
                         </span>
                       </li>
                     );
@@ -513,7 +525,7 @@ function UpcomingEventsPanel({
                       className="text-[11px] border-b border-white/60 pb-1 last:border-b-0"
                     >
                       <p className="font-bold text-[#123c4d]">
-                        <span className="uppercase text-[9px] px-1.5 py-0.5 rounded bg-[#dff4fb] text-[#0b698e] mr-1">
+                        <span className="uppercase text-[11px] px-1.5 py-0.5 rounded bg-[#dff4fb] text-[#0b698e] mr-1">
                           {task.type || 'event'}
                         </span>
                         {task.text}

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PokéSearch — Offline Figma-Like UX Audit &amp; Design Language Canvas</title>
+  <style>
+    :root {
+      --bg: #dff6fc;
+      --card: #f8fdff;
+      --border: #9cd6ec;
+      --fg: #123c4d;
+      --muted: #285d72;
+      --primary: #0b698e;
+      --primary-fg: #ffffff;
+      --safe: #1d7a4d;
+      --warn: #d97706;
+      --danger: #e11d48;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #131c31;
+        --border: #2c3b59;
+        --fg: #f8fafc;
+        --muted: #cbd5e1;
+        --primary: #0d7da8;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.4; }
+    .hidden { display: none !important; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .subbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
+    .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-safe { background: var(--safe); color: #fff; border-color: var(--safe); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .layout { display: flex; min-height: calc(100vh - 108px); }
+    .canvas { flex: 1; padding: 16px; overflow-x: auto; background-image: radial-gradient(rgba(13,125,168,0.18) 1px, transparent 1px); background-size: 20px 20px; }
+    .artboards-row { display: flex; gap: 22px; align-items: flex-start; min-width: max-content; padding-bottom: 20px; }
+    .phone { width: 300px; min-height: 530px; border-radius: 28px; border: 6px solid #0f2c38; background: linear-gradient(180deg, #c6effa 0%, #9ee0f5 60%, #78cceb 100%); color: #123c4d; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 18px 34px rgba(7,59,80,0.22); }
+    .notch { width: 88px; height: 15px; border-radius: 0 0 12px 12px; background: #0f2c38; margin: 0 auto 4px; }
+    .p-card { background: rgba(248,253,255,0.95); border: 1.5px solid #fff; border-radius: 14px; padding: 9px; box-shadow: 0 2px 8px rgba(9,88,120,0.08); }
+    .p-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1.5px solid #fff; background: rgba(255,255,255,0.9); color: #1b4d60; white-space: nowrap; }
+    .p-pill-active { background: #0b698e; color: #fff; }
+    .pin { position: absolute; z-index: 30; width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; color: #fff; font-weight: 900; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+    .pin-p0 { background: #e11d48; }
+    .pin-p1 { background: #d97706; }
+    .pin-p2 { background: #0d7da8; }
+    .pin.active { transform: scale(1.22); }
+    .inspector { width: 320px; flex: none; background: var(--card); border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+    @media (max-width: 960px) { .layout { flex-direction: column; } .inspector { width: 100%; border-left: 0; border-top: 1px solid var(--border); } }
+    .tab-fade { mask-image: linear-gradient(to right, black 78%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 78%, transparent 100%); }
+    .thumb-svg { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .swatch { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; }
+    .flow-wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: stretch; margin: 16px 0; }
+    .flow-card { width: 210px; text-align: left; padding: 12px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+    .flow-card.active { border-color: var(--primary); box-shadow: 0 6px 18px rgba(13,125,168,0.25); transform: translateY(-2px); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; max-width: 980px; margin: 0 auto 14px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div style="font-weight:900;font-size:14px;">PokéSearch — Offline Figma-Like UX Canvas</div>
+      <div style="font-size:12px;color:var(--muted);">Zero-CDN self-contained board · 24 screens · Solo Raid Archive + Triage + Tag System</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-primary mode-btn" data-mode="artboards">Artboards</button>
+      <button class="btn mode-btn" data-mode="flows">User-Story Flows</button>
+      <button class="btn mode-btn" data-mode="tokens">Design Language</button>
+    </div>
+  </header>
+
+  <div id="subbar" class="subbar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button id="btn-before" class="btn">Before Audit</button>
+      <button id="btn-after" class="btn btn-safe">Optimized</button>
+      <button id="btn-pins" class="btn">Audit Pins: ON</button>
+      <label style="font-weight:700;color:var(--muted);">Thumb Zone
+        <select id="thumb-select" class="btn" style="padding:4px 8px;">
+          <option value="off">Off</option>
+          <option value="right">Right-Handed</option>
+          <option value="left">Left-Handed</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;font-weight:700;">
+      <span><strong style="color:#e11d48;">●</strong> P0 Misclick/Bug</span>
+      <span><strong style="color:#d97706;">●</strong> P1 Hierarchy</span>
+      <span><strong style="color:#0d7da8;">●</strong> P2 A11y/Glare</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <main id="view-artboards" class="canvas">
+      <div id="artboards-row" class="artboards-row"></div>
+    </main>
+
+    <main id="view-flows" class="canvas hidden">
+      <div class="panel" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-primary story-btn" data-story="raider">⚔️ Solo Raider</button>
+          <button class="btn story-btn" data-story="cleaner">⚡ Inventory Cleaner</button>
+          <button class="btn story-btn" data-story="tagger">🏷️ Tag Architect</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="flow-prev" class="btn">← Prev</button>
+          <span id="flow-counter" style="font-family:monospace;font-weight:800;font-size:12px;">1 / 4</span>
+          <button id="flow-next" class="btn btn-primary">Next →</button>
+        </div>
+      </div>
+      <div id="flow-board" class="flow-wrap"></div>
+      <div id="flow-detail" class="panel" style="font-size:12px;"></div>
+    </main>
+
+    <main id="view-tokens" class="canvas hidden">
+      <div class="panel">
+        <h2 style="margin:0 0 6px;font-size:16px;">Cerulean Field Kit — Design Language</h2>
+        <p style="margin:0;font-size:12px;color:var(--muted);">Unified across <code>/</code> and <code>/raid-sim/</code>: 44×44px coarse targets, zero sub-11px primary text, WCAG AA contrast, and 2-tap destructive safety guards.</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px;font-size:14px;">Semantic Tokens</h3>
+        <div id="swatch-grid" class="grid-2"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px;font-size:14px;">9 PoGO Tag Swatches (Color + Label for CVD Safety)</h3>
+        <div id="tag-swatches" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+    </main>
+
+    <aside id="inspector" class="inspector">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Audit Pin Inspector</strong>
+        <span id="inspector-badge" class="p-pill">Click a pin</span>
+      </div>
+      <div id="inspector-body" style="color:var(--muted);">Click any numbered pin on an artboard to inspect the finding, source file, and fix. Toggle <strong>Before Audit / Optimized</strong> above to compare.</div>
+    </aside>
+  </div>
+
+  <script>
+    const state = { mode: 'artboards', variant: 'after', showPins: true, thumb: 'off', selectedPin: null, story: 'raider', flowStep: 0 };
+    const BOARDS = [
+      { id: 'chrome', title: 'S01–S02 · Header & Dock', pins: [
+        { id: 'c1', sev: 'p0', n: '1', x: '84%', y: '14%', title: 'Invisible Tabs & Raid Sim Link', file: 'src/views/layout/AppHeader.jsx', before: 'Primary nav hid Pokédex Builder & Raid Sim off-screen with zero fade cue.', after: 'Added .mwg-scroll-strip scroll-edge fade + attachTablistFadeObserver.' },
+        { id: 'c2', sev: 'p0', n: '2', x: '70%', y: '86%', title: 'Transparent Dock & Clear Halo', file: 'src/views/dock/SearchStringDock.jsx', before: 'bg-[#d7f3fc]/92 dropped by Tailwind v3; ✕ -8px halo stole caret taps.', after: 'Solid /95 frosted fill, w-7 h-7 Clear with pr-24, 2-tap Clear Dex, ✓ COPIED.' }
+      ], body: (a) => `<div style="padding:6px 8px;background:rgba(196,239,250,.95);border-bottom:1px solid #fff;"><strong style="font-size:12px;">POKÉDEX</strong><div class="${a ? 'tab-fade' : ''}" style="display:flex;gap:4px;overflow:hidden;margin-top:5px;"><span class="p-pill p-pill-active">⚡ Triage</span><span class="p-pill">📅 Events</span><span class="p-pill">⚔️ Raid Sim</span></div></div><div style="flex:1;padding:12px;display:flex;align-items:center;"><div class="p-card" style="width:100%;font-size:12px;"><strong>${a ? '360px Safe Header' : '360px Wrap Overlap'}</strong><p style="margin:4px 0 0;color:#285d72;">${a ? 'Scroll fade reveals Builder & Raid Sim.' : 'Sticky Events/Trades tabs slide under header.'}</p></div></div><div style="padding:8px;${a ? 'background:rgba(215,243,252,.96);border-top:2px solid #fff;' : 'border-top:1px dashed #e11d48;'}display:flex;gap:5px;"><div style="flex:1;background:#fff;border:1.5px solid #0d7da8;border-radius:999px;padding:5px 8px;font-family:monospace;font-size:11px;font-weight:700;">!#&amp;age0</div><span class="p-pill p-pill-active" style="${a ? 'background:#1d7a4d;' : ''}">${a ? '✓ COPIED' : '✓ COPY'}</span></div>` },
+      { id: 'raid', title: 'S05–S08 · Solo Raid Archive', pins: [
+        { id: 'r1', sev: 'p1', n: '1', x: '22%', y: '10%', title: 'Theme Split & Hidden Back Link', file: 'public/raid-sim/index.html', before: 'Slate/Royal-Blue theme; #back-link hidden until JS ran.', after: 'Cerulean Field Kit light palette; ← PokéSearch visible immediately.' },
+        { id: 'r2', sev: 'p0', n: '2', x: '78%', y: '60%', title: '1-Tap Reset & No PoGO String', file: 'public/raid-sim/index.html', before: 'Unconfirmed Reset wiped team; no lobby search copy button.', after: '2-tap Confirm Reset? + Copy Team & Top 6 PoGO String buttons.' }
+      ], body: (a) => `<div style="padding:8px;flex:1;background:${a ? '#dff6fc' : '#f4f6fb'};display:flex;flex-direction:column;gap:8px;"><span class="p-pill" style="align-self:flex-start;">${a ? '← PokéSearch' : '(hidden)'}</span><div class="p-card"><strong>Shadow Dialga</strong><div style="font-size:11px;color:#285d72;">15,000 HP · 300s · 2P: 98% ✓</div></div><div class="p-card" style="display:flex;flex-wrap:wrap;gap:5px;">${a ? '<span class="p-pill p-pill-active">📋 Copy Team PoGO</span>' : '<span style="font-size:11px;color:#64748b;">No PoGO copy</span>'}<span class="p-pill" style="${a ? 'border-color:#e11d48;color:#be123c;' : ''}">${a ? 'Confirm Reset?' : 'Reset'}</span></div></div>` },
+      { id: 'triage', title: 'S09–S11 · Triage Funnels', pins: [
+        { id: 't1', sev: 'p0', n: '1', x: '78%', y: '34%', title: 'Zero Step Memory', file: 'src/views/triage/TriageFunnelsView.jsx', before: 'Reset on tab switch; no check-off tracking.', after: 'Persisted triageUiStore with ✓ Done & Last Copied ring.' },
+        { id: 't2', sev: 'p1', n: '2', x: '50%', y: '66%', title: 'Purge Visual Separation', file: 'src/views/triage/TriageStepCard.jsx', before: 'Identical cerulean copy button for keep & purge.', after: 'Amber Copy Purge + 🛡️ Transfer-Safe Purge banner.' }
+      ], body: (a) => `<div style="padding:8px;display:flex;flex-direction:column;gap:8px;flex:1;"><div class="p-card"><strong>A1 · Tag Grails</strong> ${a ? '<span class="p-pill" style="background:#d1fae5;color:#1d7a4d;">✓ Done</span>' : ''}</div><div class="p-card" style="${a ? 'background:#fffbeb;border:2px solid #f59e0b;' : ''}"><strong>${a ? '🛡️ A6 · Safe Purge' : 'A6 · Trash'}</strong><div style="margin-top:6px;"><span class="p-pill" style="${a ? 'background:#fbbf24;color:#123c4d;' : 'background:#0d7da8;color:#fff;'}">📋 Copy Purge</span></div></div></div>` },
+      { id: 'tags', title: 'S12–S13 · Tag System', pins: [
+        { id: 'g1', sev: 'p0', n: '1', x: '60%', y: '28%', title: 'Walkthrough Action Safety', file: 'src/views/tags/TagHydrationWalkthrough.jsx', before: 'Omitted actionMode & q.note warnings.', after: 'Shows ✓ Select All vs 👁 Sort by # & Pick + notes.' },
+        { id: 'g2', sev: 'p1', n: '2', x: '34%', y: '62%', title: 'Bare Name & CVD Label', file: 'src/views/tags/TagSystemView.jsx', before: 'Copied #ev-shbg (invalid in PoGO); dot-only color.', after: 'Copy Name (no #, no Dock overwrite) + visible color label.' }
+      ], body: (a) => `<div style="padding:8px;display:flex;flex-direction:column;gap:8px;flex:1;"><div class="p-card"><strong>EV-ShBG</strong><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;"><span class="p-pill" style="background:#fef3c7;color:#78350f;">● ${a ? 'Yellow' : ''}</span>${a ? '<span class="p-pill" style="background:#d1fae5;color:#1d7a4d;">✓ Select All</span><span class="p-pill">Copy Name</span>' : '<span class="p-pill">#ev-shbg</span>'}</div></div></div>` },
+      { id: 'events', title: 'S14–S18 · Events & Meta', pins: [
+        { id: 'e1', sev: 'p0', n: '1', x: '84%', y: '18%', title: '4px Edit/Delete Overlap', file: 'src/views/events/MajorEventCard.jsx', before: 'Negative halos overlapped 4px with 1-tap Delete.', after: 'Removed halo bleed + 2-tap armed Confirm? delete.' },
+        { id: 'e2', sev: 'p0', n: '2', x: '50%', y: '72%', title: 'Meta !# Self-Sabotage', file: 'src/views/events/MetaExplorerPanel.jsx', before: 'Default !#& hid tagged raid attackers & discarded eDPS.', after: 'Defaults ✓ Including Tagged Keepers + eDPS/PP/Elite TM + Top 6 copy.' }
+      ], body: (a) => `<div style="padding:8px;display:flex;flex-direction:column;gap:8px;flex:1;"><div class="p-card"><strong>Shadow Dialga Week</strong><div style="font-size:11px;margin-top:4px;">${a ? '100% Hundo: 2307 · ⚡ 2884 · ⚔️ Solo Raid Sim' : 'Hundo CP collapsed'}</div></div><div class="p-card"><strong>Dusk Mane Necrozma</strong><div style="font-size:11px;color:${a ? '#1d7a4d' : '#e11d48'};font-weight:700;">${a ? '✓ Tagged Keepers · eDPS 33.5 · PP: ELITE' : '!#&amp;800&amp;3*,4* hides built raids'}</div></div></div>` }
+    ];
+    const STORIES = {
+      raider: [
+        { s: 'S14 · Event Card', t: 'Spot Hundo CP', d: 'Read 100% Normal & Weather-Boosted Hundo CP inline.' },
+        { s: 'S05–S06 · /raid-sim/', t: 'Verify Solo/Duo Odds', d: 'Deep-link ?boss=DIALGA shows blind-entry moveset confidence.' },
+        { s: 'S07 · My Team', t: 'Tune & Guard Squad', d: 'Adjust Catch Tank #6 & breakpoints with 2-tap Reset safety.' },
+        { s: 'PoGO Raid Lobby', t: 'Copy Counter String', d: '1-tap 📋 Copy Team PoGO String → paste in raid lobby.' },
+      ],
+      cleaner: [
+        { s: 'S09 · Emergency Dump', t: '30s Bag Relief', d: 'Amber E1 Purge frees 50–100 slots safely.' },
+        { s: 'S10 · Mode A', t: 'Where Was I?', d: 'Persisted ✓ Done & Last Copied markers survive tab switches.' },
+        { s: 'S20 · Hoard Audit', t: 'Cap Duplicates', d: 'Clear dead trades and prune count4- duplicates.' },
+        { s: 'S22 · Wishlists', t: 'Protect Friends', d: 'Sprite-backed friend wishlists before safe cleanup.' },
+      ],
+      tagger: [
+        { s: 'S13 · Setup', t: 'Copy Bare Tag Name', d: 'No # prefix + visible color text for CVD safety.' },
+        { s: 'S12 · Hydration', t: 'Action-Mode Safety', d: '✓ Select All vs 👁 Sort by # & Pick on every step.' },
+        { s: 'S13 · Linter', t: 'Live Rename Safety', d: 'Zero keyword collisions, propagates to all tabs.' },
+        { s: 'S14 · Events', t: '15s Event Prep', d: '3 tag presets + ≤12-char nicknames with species names.' },
+      ],
+    };
+    const TOKENS = [
+      ['--pogo-sky-100', '#dff6fc', '#123c4d', '10.5:1'],
+      ['--pogo-cerulean-600', '#0d7da8', '#ffffff', '4.65:1'],
+      ['--pogo-cerulean-700', '#0b698e', '#ffffff', '6.0:1'],
+      ['--pogo-cerulean-900', '#073b50', '#dff6fc', '11.1:1'],
+      ['--pogo-emerald-safe', '#1d7a4d', '#ffffff', '5.33:1'],
+      ['--pogo-purple-event', '#7c52b5', '#ffffff', '5.63:1'],
+      ['--pogo-danger', '#e11d48', '#ffffff', '4.70:1'],
+      ['--pogo-ink-secondary', '#285d72', '#f8fdff', '7.1:1'],
+    ];
+    const TAG_COLORS = [
+      ['Purple', '#f3e8ff', '#5d3696', '#7c52b5'],
+      ['Yellow', '#fef3c7', '#78350f', '#f59e0b'],
+      ['Blue', '#dff6fc', '#0b698e', '#0d7da8'],
+      ['Red', '#ffe4e6', '#9f1239', '#e11d48'],
+      ['Pink', '#fce7f3', '#9d174d', '#ec4899'],
+      ['Green', '#d1fae5', '#064e3b', '#1d7a4d'],
+      ['Orange', '#ffedd5', '#7c2d12', '#f97316'],
+      ['Black', '#123c4d', '#ffffff', '#073b50'],
+      ['Grey', '#f8fdff', '#285d72', '#648897'],
+    ];
+    function thumbSvg(side) {
+      if (side === 'off') return '';
+      const cx = side === 'right' ? 265 : 35;
+      return `<svg class="thumb-svg" viewBox="0 0 300 530" preserveAspectRatio="none"><circle cx="${cx}" cy="435" r="285" fill="rgba(225,29,72,0.08)"/><circle cx="${cx}" cy="435" r="200" fill="rgba(245,158,11,0.12)"/><circle cx="${cx}" cy="435" r="130" fill="rgba(29,122,77,0.16)" stroke="rgba(29,122,77,0.45)" stroke-dasharray="6 4"/></svg>`;
+    }
+    function render() {
+      ['artboards', 'flows', 'tokens'].forEach((m) => document.getElementById('view-' + m).classList.toggle('hidden', state.mode !== m));
+      document.getElementById('subbar').classList.toggle('hidden', state.mode !== 'artboards');
+      document.getElementById('inspector').classList.toggle('hidden', state.mode !== 'artboards');
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('btn-primary', b.dataset.mode === state.mode));
+      document.getElementById('btn-before').classList.toggle('btn-danger', state.variant === 'before');
+      document.getElementById('btn-after').classList.toggle('btn-safe', state.variant === 'after');
+      document.getElementById('btn-pins').textContent = 'Audit Pins: ' + (state.showPins ? 'ON' : 'OFF');
+      if (state.mode === 'artboards') {
+        const after = state.variant === 'after';
+        const row = document.getElementById('artboards-row');
+        row.innerHTML = BOARDS.map((b) => {
+          const pins = state.showPins ? b.pins.map((p) => `<button class="pin pin-${p.sev} ${state.selectedPin?.id === p.id ? 'active' : ''}" data-b="${b.id}" data-p="${p.id}" style="left:${p.x};top:${p.y};">${p.n}</button>`).join('') : '';
+          return `<div><div style="font-size:12px;font-weight:800;margin-bottom:6px;">${b.title}</div><div class="phone"><div class="notch"></div>${b.body(after)}${thumbSvg(state.thumb)}${pins}</div></div>`;
+        }).join('');
+        row.querySelectorAll('.pin').forEach((el) => el.addEventListener('click', () => {
+          const b = BOARDS.find((x) => x.id === el.dataset.b);
+          state.selectedPin = b.pins.find((x) => x.id === el.dataset.p);
+          const p = state.selectedPin;
+          document.getElementById('inspector-badge').textContent = p.sev.toUpperCase();
+          document.getElementById('inspector-body').innerHTML = `<strong style="font-size:14px;">${p.title}</strong><div style="font-family:monospace;margin:6px 0;padding:4px 6px;background:var(--bg);border-radius:6px;">${p.file}</div><div style="margin:6px 0;"><strong>Before:</strong> ${p.before}</div><div><strong>Fix:</strong> ${p.after}</div>`;
+          render();
+        }));
+      } else if (state.mode === 'flows') {
+        const list = STORIES[state.story];
+        state.flowStep = Math.max(0, Math.min(list.length - 1, state.flowStep));
+        document.getElementById('flow-counter').textContent = `${state.flowStep + 1} / ${list.length}`;
+        document.getElementById('flow-board').innerHTML = list.map((it, i) => `<button class="flow-card ${i === state.flowStep ? 'active' : ''}" data-s="${i}"><div style="font-family:monospace;font-size:11px;font-weight:800;color:#0d7da8;">${i + 1}. ${it.s}</div><div style="font-weight:800;margin-top:4px;">${it.t}</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">${it.d}</div></button>`).join('');
+        document.querySelectorAll('.flow-card').forEach((c) => c.addEventListener('click', () => { state.flowStep = Number(c.dataset.s); render(); }));
+        const cur = list[state.flowStep];
+        document.getElementById('flow-detail').innerHTML = `<strong>Step ${state.flowStep + 1}: ${cur.t} (${cur.s})</strong> — ${cur.d}`;
+      } else {
+        document.getElementById('swatch-grid').innerHTML = TOKENS.map(([n, h, f, r]) => `<div class="swatch" style="background:${h};color:${f};"><span>${n}</span><span>${r}</span></div>`).join('');
+        document.getElementById('tag-swatches').innerHTML = TAG_COLORS.map(([l, b, f, d]) => `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:${b};color:${f};border:1px solid ${d};font-size:12px;font-weight:800;"><span style="width:9px;height:9px;border-radius:999px;background:${d};"></span>${l}</span>`).join('');
+      }
+    }
+    document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => { state.mode = b.dataset.mode; render(); }));
+    document.getElementById('btn-before').addEventListener('click', () => { state.variant = 'before'; render(); });
+    document.getElementById('btn-after').addEventListener('click', () => { state.variant = 'after'; render(); });
+    document.getElementById('btn-pins').addEventListener('click', () => { state.showPins = !state.showPins; render(); });
+    document.getElementById('thumb-select').addEventListener('change', (e) => { state.thumb = e.target.value; render(); });
+    document.querySelectorAll('.story-btn').forEach((b) => b.addEventListener('click', () => {
+      state.story = b.dataset.story; state.flowStep = 0;
+      document.querySelectorAll('.story-btn').forEach((x) => x.classList.toggle('btn-primary', x.dataset.story === state.story));
+      render();
+    }));
+    document.getElementById('flow-prev').addEventListener('click', () => { state.flowStep--; render(); });
+    document.getElementById('flow-next').addEventListener('click', () => { state.flowStep++; render(); });
+    render();
+  </script>
+</body>
+</html>

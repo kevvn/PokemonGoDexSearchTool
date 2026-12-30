@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { activeRegionStore } from '../../models/pokedexModel';
 import { REGIONS } from '../../models/searchEngine';
+import { attachTablistFadeObserver } from '../shared/tablistRef';
 
 function getScrollBehavior() {
   if (
@@ -28,9 +29,12 @@ function RegionSelector({
   selectedIds,
   pokemonList,
   activeRegion: activeRegionProp,
-  handleRegionSelection,
 }) {
   const scrollContainerRef = useRef(null);
+  const attachScrollRef = useCallback((el) => {
+    scrollContainerRef.current = el;
+    return attachTablistFadeObserver(el);
+  }, []);
   const storeActiveRegion = useSyncExternalStore(
     activeRegionStore.subscribe,
     activeRegionStore.getSnapshot,
@@ -85,13 +89,6 @@ function RegionSelector({
     scrollContainerRef.current?.scrollBy({ left: 240, behavior: getScrollBehavior() });
   }, []);
 
-  const onSelectAllToggle = (region, shouldSelect) => {
-    if (pokemonList && handleRegionSelection) {
-      const regionPokemonIds = pokemonList.filter((p) => p.region === region).map((p) => p.id);
-      handleRegionSelection(regionPokemonIds, shouldSelect);
-    }
-  };
-
   return (
     <nav aria-label="Region quick navigation" className="relative group">
       <button
@@ -113,8 +110,8 @@ function RegionSelector({
       </button>
 
       <div
-        ref={scrollContainerRef}
-        className="flex overflow-x-auto py-1 gap-2 no-scrollbar max-w-7xl mx-auto md:px-6 scroll-smooth"
+        ref={attachScrollRef}
+        className="mwg-scroll-strip flex overflow-x-auto py-1 gap-2 no-scrollbar max-w-7xl mx-auto md:px-6 scroll-smooth"
       >
         {orderedRegions.map((region) => {
           const stats = regionStats[region] || { total: 0, selected: 0 };
@@ -143,7 +140,7 @@ function RegionSelector({
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isActive
-                      ? 'bg-white/22 text-white'
+                      ? 'bg-white/25 text-white'
                       : isAllSelected
                         ? 'bg-[#1d7a4d] text-white'
                         : hasSelected
@@ -154,30 +151,6 @@ function RegionSelector({
                   {hasSelected ? `${stats.selected}/${stats.total}` : stats.total}
                 </span>
               </button>
-
-              {isActive && (
-                <div className="md:hidden mt-1 flex justify-center w-full select-none">
-                  {!isAllSelected ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelectAllToggle(region, true)}
-                      aria-label={`Select all ${region} Pokémon`}
-                      className="compact-inline-chip text-[9px] bg-white/95 text-[#0b698e] border border-[#0d7da8]/30 py-0.5 px-2.5 rounded-full font-extrabold uppercase tracking-wider shadow-2xs cursor-pointer"
-                    >
-                      Select All
-                    </button>
-                  ) : hasSelected ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelectAllToggle(region, false)}
-                      aria-label={`Deselect all ${region} Pokémon`}
-                      className="compact-inline-chip text-[9px] bg-rose-600 text-white py-0.5 px-2.5 rounded-full font-extrabold uppercase tracking-wider shadow-2xs cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  ) : null}
-                </div>
-              )}
             </div>
           );
         })}

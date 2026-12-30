@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import { useArmedConfirm } from '../../controllers/useArmedConfirm';
 import { useCnfCombinerController } from '../../controllers/events/useCnfCombinerController';
 import SearchRecipeCard from '../shared/SearchRecipeCard';
 
@@ -42,6 +43,9 @@ function CnfCombinerPanel({ untaggedOnly, onLoadSearchString }) {
     cnfTruncatedReason,
   } = useCnfCombinerController({ untaggedOnly });
 
+  const handleClearBranchesConfirmed = useCallback(() => setCnfBranches([]), [setCnfBranches]);
+  const [confirmClear, handleClearBranchesClick] = useArmedConfirm(handleClearBranchesConfirmed);
+
   return (
     <div className="pt-3.5 space-y-3 mwg-card-container">
       <div className="pogo-summary-card p-4 space-y-3 text-xs">
@@ -61,36 +65,57 @@ function CnfCombinerPanel({ untaggedOnly, onLoadSearchString }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {CNF_PRESETS.map((preset) => (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {CNF_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setCnfBranches(preset.branches)}
+                className="compact-inline-chip pogo-pill min-h-[28px] px-3 py-0.5 text-[10px] cursor-pointer"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+          {cnfBranches.length > 0 && (
             <button
-              key={preset.id}
               type="button"
-              onClick={() => setCnfBranches(preset.branches)}
-              className="compact-inline-chip pogo-pill min-h-[28px] px-3 py-0.5 text-[10px] cursor-pointer"
+              onClick={handleClearBranchesClick}
+              className={`compact-inline-chip min-h-[36px] px-3 py-0.5 rounded-full text-[11px] font-extrabold border cursor-pointer transition-colors ${
+                confirmClear
+                  ? 'bg-rose-600 text-white border-white shadow-sm'
+                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+              }`}
             >
-              {preset.label}
+              {confirmClear ? 'Confirm Clear?' : 'Clear Branches'}
             </button>
-          ))}
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 bg-white/80 p-2.5 rounded-2xl border border-white">
-          {cnfBranches.map((br, idx) => (
-            <React.Fragment key={`${br}-${idx}`}>
-              {idx > 0 && <span className="text-[10px] font-black text-[#0b698e] px-0.5">OR</span>}
-              <span className="inline-flex items-center gap-1 bg-[#dff4fb] border border-[#0d7da8]/30 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#123c4d]">
-                <span>({br})</span>
-                <button
-                  type="button"
-                  onClick={() => removeCnfBranch(idx)}
-                  aria-label={`Remove branch ${br}`}
-                  className="compact-inline-chip text-rose-600 hover:text-rose-800 font-black ml-0.5 cursor-pointer"
-                >
-                  ✕
-                </button>
-              </span>
-            </React.Fragment>
-          ))}
+          {cnfBranches.length === 0 ? (
+            <span className="text-[11px] text-[#285d72] font-medium px-1">
+              No OR branches yet. Pick a preset or add a branch below.
+            </span>
+          ) : (
+            cnfBranches.map((br, idx) => (
+              <React.Fragment key={`${br}-${idx}`}>
+                {idx > 0 && <span className="text-[10px] font-black text-[#0b698e] px-0.5">OR</span>}
+                <span className="inline-flex items-center gap-1 bg-[#dff4fb] border border-[#0d7da8]/30 rounded-full pl-2.5 pr-1 py-0.5 font-mono text-[11px] font-bold text-[#123c4d]">
+                  <span>({br})</span>
+                  <button
+                    type="button"
+                    onClick={() => removeCnfBranch(idx)}
+                    aria-label={`Remove branch ${br}`}
+                    className="compact-inline-chip w-7 h-7 rounded-full inline-flex items-center justify-center text-rose-700 hover:bg-rose-100 hover:text-rose-900 font-black cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </span>
+              </React.Fragment>
+            ))
+          )}
         </div>
 
         <div className="flex items-center gap-2">

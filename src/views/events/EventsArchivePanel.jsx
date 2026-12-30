@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import { useArmedConfirm, useKeyedArmedConfirm } from '../../controllers/useArmedConfirm';
 import { useEventsArchiveController } from '../../controllers/events/useEventsArchiveController';
 import {
   addTravelTrip,
@@ -76,6 +77,8 @@ function EventsArchivePanel({
   const [newTripEnd, setNewTripEnd] = useState(() => getTodayPlainDateString());
   const [newTripLocation, setNewTripLocation] = useState('');
   const [tripFormError, setTripFormError] = useState('');
+  const [confirmClearTrips, handleClearTripsClick] = useArmedConfirm(clearTravelTrips);
+  const [armedTripRemoveKey, triggerTripRemove] = useKeyedArmedConfirm();
 
   const tripsWithAge = useMemo(
     () =>
@@ -181,20 +184,42 @@ function EventsArchivePanel({
       </div>
 
       {/* Major Event Cards Grid */}
-      <div className="mwg-card-grid">
-        {filteredEvents.map((ev) => (
-          <MajorEventCard
-            key={ev.id}
-            ev={ev}
-            built={eventActionsById[ev.id]}
-            onToggleAttended={handleToggleEventAttended}
-            onEdit={openEditEventModal}
-            onDelete={handleDeleteCustomEvent}
-            onSelectSpeciesInGrid={onSelectSpeciesInGrid}
-            onLoadToBar={onLoadSearchString}
-          />
-        ))}
-      </div>
+      {filteredEvents.length === 0 ? (
+        <div className="pogo-summary-card p-8 text-center space-y-2">
+          <p className="font-display text-sm font-extrabold text-[#123c4d]">
+            No events match your current filters.
+          </p>
+          <p className="text-xs text-[#285d72] font-medium">
+            Try clearing your search term or switching back to All Years / All Series.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setEventDbSearch('');
+              setEventYearFilter('ALL');
+              setEventSeriesFilter('ALL');
+            }}
+            className="compact-inline-chip pogo-pill min-h-[36px] px-4 py-1 text-xs uppercase cursor-pointer"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="mwg-card-grid">
+          {filteredEvents.map((ev) => (
+            <MajorEventCard
+              key={ev.id}
+              ev={ev}
+              built={eventActionsById[ev.id]}
+              onToggleAttended={handleToggleEventAttended}
+              onEdit={openEditEventModal}
+              onDelete={handleDeleteCustomEvent}
+              onSelectSpeciesInGrid={onSelectSpeciesInGrid}
+              onLoadToBar={onLoadSearchString}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Collapsible Custom Date Calculator, Editable Personal Trips & JSON Backup */}
       <div className="mwg-accordion space-y-2.5 pt-1">
@@ -202,7 +227,7 @@ function EventsArchivePanel({
           <summary className="px-4 py-3 text-xs sm:text-sm font-display font-extrabold text-[#123c4d] select-none">
             <span>🧮 Custom Date Range → ageX-Y Calculator &amp; JSON Backup</span>
           </summary>
-          <div className="p-3.5 border-t border-[#0d7da8]/12 space-y-3">
+          <div className="p-3.5 border-t border-[#0d7da8]/15 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div className="bg-white/85 px-3 py-2 rounded-2xl border border-white">
                 <label htmlFor="custom-ev-lbl" className="text-[10px] font-extrabold uppercase text-[#0b698e]">
@@ -272,7 +297,7 @@ function EventsArchivePanel({
               onLoadToBar={onLoadSearchString}
             />
 
-            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#0d7da8]/12">
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#0d7da8]/15">
               <button
                 type="button"
                 onClick={handleExportEventsJson}
@@ -298,7 +323,7 @@ function EventsArchivePanel({
               <button
                 type="button"
                 onClick={handleResetEventsDb}
-                className={`compact-inline-chip min-h-[32px] px-3 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer ${
+                className={`compact-inline-chip min-h-[36px] px-3 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer ${
                   confirmReset
                     ? 'bg-rose-600 text-white border-white shadow-sm'
                     : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
@@ -314,7 +339,7 @@ function EventsArchivePanel({
           <summary className="px-4 py-3 text-xs sm:text-sm font-display font-extrabold text-[#123c4d] select-none">
             <span>✈️ Personal Travel Trips ({travelTrips.length})</span>
           </summary>
-          <div className="p-3.5 border-t border-[#0d7da8]/12 space-y-3">
+          <div className="p-3.5 border-t border-[#0d7da8]/15 space-y-3">
             <form onSubmit={handleAddTripSubmit} className="bg-white/75 p-3 rounded-2xl border border-white space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0b698e]">
@@ -324,10 +349,14 @@ function EventsArchivePanel({
                   {travelTrips.length > 0 && (
                     <button
                       type="button"
-                      onClick={clearTravelTrips}
-                      className="compact-inline-chip px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
+                      onClick={handleClearTripsClick}
+                      className={`compact-inline-chip min-h-[36px] px-3 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer transition-colors ${
+                        confirmClearTrips
+                          ? 'bg-rose-600 text-white border-white shadow-sm'
+                          : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                      }`}
                     >
-                      Clear All
+                      {confirmClearTrips ? 'Confirm Clear All?' : 'Clear All'}
                     </button>
                   )}
                   <button
@@ -406,29 +435,45 @@ function EventsArchivePanel({
               </p>
             ) : (
               <div className="mwg-card-grid mwg-card-grid-3">
-                {tripsWithAge.map(({ trip, calc }) => (
-                  <SearchRecipeCard
-                    key={`${trip.tag}-${trip.start}`}
-                    badge={calc.ageToken}
-                    title={trip.event_name}
-                    tagSuggestion={trip.tag}
-                    subtitle={`${trip.location} (${trip.start}${trip.end !== trip.start ? ` → ${trip.end}` : ''})`}
-                    searchString={calc.fullSearchString}
-                    accent="teal"
-                    onLoadToBar={onLoadSearchString}
-                  >
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => deleteTravelTrip(trip.tag, trip.start)}
-                        aria-label={`Remove trip ${trip.event_name}`}
-                        className="compact-inline-chip text-[10px] font-extrabold text-rose-700 hover:underline cursor-pointer"
-                      >
-                        Remove Trip
-                      </button>
-                    </div>
-                  </SearchRecipeCard>
-                ))}
+                {tripsWithAge.map(({ trip, calc }) => {
+                  const tripKey = `${trip.tag}-${trip.start}`;
+                  const isArmed = armedTripRemoveKey === tripKey;
+                  return (
+                    <SearchRecipeCard
+                      key={tripKey}
+                      badge={calc.ageToken}
+                      title={trip.event_name}
+                      tagSuggestion={trip.tag}
+                      subtitle={`${trip.location} (${trip.start}${trip.end !== trip.start ? ` → ${trip.end}` : ''})`}
+                      searchString={calc.fullSearchString}
+                      accent="teal"
+                      onLoadToBar={onLoadSearchString}
+                    >
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            triggerTripRemove(tripKey, () =>
+                              deleteTravelTrip(trip.tag, trip.start)
+                            )
+                          }
+                          aria-label={
+                            isArmed
+                              ? `Confirm remove trip ${trip.event_name}`
+                              : `Remove trip ${trip.event_name}`
+                          }
+                          className={`compact-inline-chip min-h-[36px] px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer transition-colors ${
+                            isArmed
+                              ? 'bg-rose-600 text-white border-white shadow-sm'
+                              : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                          }`}
+                        >
+                          {isArmed ? 'Confirm Remove?' : 'Remove Trip'}
+                        </button>
+                      </div>
+                    </SearchRecipeCard>
+                  );
+                })}
               </div>
             )}
           </div>

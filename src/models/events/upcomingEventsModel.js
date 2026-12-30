@@ -2406,3 +2406,52 @@ export function resetUpcomingEventsToBundled() {
 export function getActiveUpcomingEventsCache() {
   return upcomingEventsStore.getSnapshot();
 }
+
+export function buildRaidSimBossUrl(rawBossName, rawTier = '') {
+  if (typeof rawBossName !== 'string' || !rawBossName.trim()) return null;
+  const trimmedName = rawBossName.trim();
+  const tierStr = String(rawTier || '').trim();
+
+  if (tierStr) {
+    if (/\b[1234]\s*-\s*star\b|\btier\s*[1234]\b/i.test(tierStr)) return null;
+    if (!/\b(?:[56]\s*-\s*star|tier\s*[56]|mega|primal|elite|ultra\s*beast)\b/i.test(tierStr)) {
+      return null;
+    }
+  }
+
+  const isShadow =
+    /^shadow\s+(?!rider\b)/i.test(trimmedName) || /\bshadow\b/i.test(tierStr);
+  const isSuperMega =
+    /\bsuper\s+mega\b/i.test(trimmedName) || /\bsuper\s+mega\b/i.test(tierStr);
+  const isPrimal =
+    /\bprimal\b/i.test(trimmedName) || /\bprimal\b/i.test(tierStr);
+
+  const cleaned = trimmedName
+    .replace(/\bin\s+.*$/i, ' ')
+    .replace(/\braids?\b/gi, ' ')
+    .replace(/\bforme?\b/gi, ' ')
+    .replace(/^shadow\s+(?!rider\b)/i, ' ')
+    .replace(/\bsuper\s+mega\b/gi, 'MEGA')
+    .replace(/[()]/g, ' ')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+
+  if (!cleaned) return null;
+
+  let bossParam = cleaned;
+  if (isShadow) {
+    bossParam = `SHADOW_T5:${cleaned}`;
+  } else if (isSuperMega) {
+    bossParam = `SUPER_MEGA:${cleaned.startsWith('MEGA_') ? cleaned : `MEGA_${cleaned}`}`;
+  } else if (isPrimal) {
+    bossParam = `PRIMAL:${cleaned.startsWith('PRIMAL_') ? cleaned : `PRIMAL_${cleaned}`}`;
+  } else if (/\belite\b/i.test(tierStr)) {
+    bossParam = `ELITE:${cleaned}`;
+  } else if (/\b5\s*-\s*star\b|\bultra\s*beast\b/i.test(tierStr) && !cleaned.startsWith('MEGA_')) {
+    bossParam = `T5:${cleaned}`;
+  }
+
+  return `/raid-sim/?boss=${encodeURIComponent(bossParam)}`;
+}

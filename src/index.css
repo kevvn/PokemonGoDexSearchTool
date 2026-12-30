@@ -66,6 +66,7 @@
   button:not(.compact-inline-chip),
   select,
   textarea,
+  summary,
   input:not([type="checkbox"], [type="radio"]),
   [role="button"],
   [role="tab"],
@@ -152,8 +153,9 @@
   }
 }
 
-/* Single-row horizontally scrolling Pokémon GO Pill Tablist with animated edge fades (mwg: tabs) */
-.mwg-tablist {
+/* Single-row horizontally scrolling strips & Pill Tablist with animated edge fades */
+.mwg-tablist,
+.mwg-scroll-strip {
   display: flex;
   flex-wrap: nowrap;
   gap: 0.45rem;
@@ -175,28 +177,33 @@
 }
 
 @supports (animation-timeline: scroll()) {
-  .mwg-tablist {
+  .mwg-tablist,
+  .mwg-scroll-strip {
     animation: reveal-fade-start linear both, hide-fade-end linear both;
     animation-timeline: scroll(self inline);
     animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
   }
 }
 
-.mwg-tablist::-webkit-scrollbar {
+.mwg-tablist::-webkit-scrollbar,
+.mwg-scroll-strip::-webkit-scrollbar {
   display: none;
 }
 
-.mwg-tablist:dir(rtl) {
+.mwg-tablist:dir(rtl),
+.mwg-scroll-strip:dir(rtl) {
   --fade-dir: left;
   --fade-start-pos: 100%;
   --fade-end-pos: 0;
 }
 
-.mwg-tablist.more-start {
+.mwg-tablist.more-start,
+.mwg-scroll-strip.more-start {
   --fade-start: var(--fade-size);
 }
 
-.mwg-tablist.more-end {
+.mwg-tablist.more-end,
+.mwg-scroll-strip.more-end {
   --fade-end: var(--fade-size);
 }
 

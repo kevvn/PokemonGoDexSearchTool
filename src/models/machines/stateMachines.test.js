@@ -15,6 +15,7 @@ import {
 } from './triStateMachine';
 import {
   INITIAL_RESET_CONFIRM_STATE,
+  createKeyedResetConfirmStore,
   createResetConfirmStore,
   transitionResetConfirm,
 } from './resetConfirmMachine';
@@ -179,6 +180,46 @@ describe('resetConfirmMachine & createResetConfirmStore', () => {
     expect(store.getSnapshot()).toBe('idle');
     vi.advanceTimersByTime(5000);
     expect(store.getSnapshot()).toBe('idle');
+  });
+
+  test('keyed confirm store arms a key, switches keys, confirms on second click, and cleans up on unsubscribe', () => {
+    const store = createKeyedResetConfirmStore(3500);
+    const listener = vi.fn();
+    const onDeleteA = vi.fn();
+    const onDeleteB = vi.fn();
+
+    const unsub = store.subscribe(listener);
+    expect(store.getSnapshot()).toBeNull();
+
+    // First click arms item A
+    expect(store.handleClick('a', onDeleteA)).toBe(false);
+    expect(store.getSnapshot()).toBe('a');
+    expect(onDeleteA).not.toHaveBeenCalled();
+
+    // Clicking item B switches arm without confirming A or B
+    expect(store.handleClick('b', onDeleteB)).toBe(false);
+    expect(store.getSnapshot()).toBe('b');
+    expect(onDeleteA).not.toHaveBeenCalled();
+    expect(onDeleteB).not.toHaveBeenCalled();
+
+    // Second click on B confirms B
+    expect(store.handleClick('b', onDeleteB)).toBe(true);
+    expect(onDeleteB).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot()).toBeNull();
+
+    // Timeout clears armed key
+    store.handleClick('a', onDeleteA);
+    expect(store.getSnapshot()).toBe('a');
+    vi.advanceTimersByTime(3500);
+    expect(store.getSnapshot()).toBeNull();
+
+    // Dropping last subscriber cancels timer and resets armed key
+    store.handleClick('a', onDeleteA);
+    expect(store.getSnapshot()).toBe('a');
+    unsub();
+    expect(store.getSnapshot()).toBeNull();
+    vi.advanceTimersByTime(5000);
+    expect(store.getSnapshot()).toBeNull();
   });
 });
 

@@ -63,6 +63,12 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
       ? BUFFER_LABELS[bufferMode]
       : BUFFER_LABELS.exact;
 
+  const showTemporalMeta =
+    activeSubTab === 'upcoming' ||
+    activeSubTab === 'events-db' ||
+    activeSubTab === 'year-slicer';
+  const showUntaggedToggle = activeSubTab !== 'meta-sync';
+
   return (
     <div className="max-w-7xl mx-auto w-full pb-24">
       {/* Sticky Single-Row Pill Tablist + Compact Controls (offset accounts for 2-row mobile header + safe area) */}
@@ -98,33 +104,41 @@ function EventsHubView({ pokemonList, customTagMap, customTags, onLoadSearchStri
             })}
           </div>
 
-          <div className="flex items-center justify-between gap-2 py-1.5 px-1 text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <button
-                type="button"
-                onClick={() => setUntaggedOnly((v) => !v)}
-                aria-pressed={untaggedOnly}
-                className={`compact-inline-chip min-h-[30px] px-3 py-0.5 text-[11px] uppercase cursor-pointer inline-flex items-center gap-1 ${
-                  untaggedOnly ? 'pogo-pill-active' : 'pogo-pill'
-                }`}
-              >
-                <span>{untaggedOnly ? '✓ !# UNTAGGED' : '!# OFF'}</span>
-              </button>
+          {(showUntaggedToggle || showTemporalMeta) && (
+            <div className="flex items-center justify-between gap-2 py-1.5 px-1 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                {showUntaggedToggle && (
+                  <button
+                    type="button"
+                    onClick={() => setUntaggedOnly((v) => !v)}
+                    aria-pressed={untaggedOnly}
+                    className={`compact-inline-chip min-h-[30px] px-3 py-0.5 text-[11px] uppercase cursor-pointer inline-flex items-center gap-1 ${
+                      untaggedOnly ? 'pogo-pill-active' : 'pogo-pill'
+                    }`}
+                  >
+                    <span>{untaggedOnly ? '✓ !# UNTAGGED' : '!# OFF'}</span>
+                  </button>
+                )}
 
-              <span className="text-[11px] font-bold text-[#1b4d60] truncate">
-                {bufferLabel} • Ref {referenceDate}
-              </span>
+                {showTemporalMeta && (
+                  <span className="text-[11px] font-bold text-[#1b4d60] truncate">
+                    {bufferLabel} • Ref {referenceDate}
+                  </span>
+                )}
+              </div>
+
+              {showTemporalMeta && (
+                <button
+                  type="button"
+                  onClick={openOptionsDialog}
+                  className="compact-inline-chip pogo-pill min-h-[30px] px-3 py-0.5 text-[11px] uppercase cursor-pointer shrink-0 inline-flex items-center gap-1"
+                >
+                  <span aria-hidden="true">⚙️</span>
+                  <span>AGE OPTIONS</span>
+                </button>
+              )}
             </div>
-
-            <button
-              type="button"
-              onClick={openOptionsDialog}
-              className="compact-inline-chip pogo-pill min-h-[30px] px-3 py-0.5 text-[11px] uppercase cursor-pointer shrink-0 inline-flex items-center gap-1"
-            >
-              <span aria-hidden="true">⚙️</span>
-              <span>AGE OPTIONS</span>
-            </button>
-          </div>
+          )}
         </div>
       </div>
 

@@ -13,6 +13,7 @@ import {
   resetHydrationProgress,
   resolveTagsList,
   tagStore,
+  tagUiStore,
   toggleHydrationChecked,
   toggleTagEnabled,
   updateTagName,
@@ -72,8 +73,12 @@ export function useTagSystemController(metaSnapshot = null) {
     eventArchiveStore.getSnapshot,
     eventArchiveStore.getServerSnapshot
   );
+  const tagUiState = useSyncExternalStore(
+    tagUiStore.subscribe,
+    tagUiStore.getSnapshot,
+    tagUiStore.getServerSnapshot
+  );
 
-  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const [eventYearScope, setEventYearScope] = useState('ALL');
 
   const eventDb = useMemo(() => buildEventDatabaseSnapshot(rawEventState), [rawEventState]);
@@ -160,7 +165,21 @@ export function useTagSystemController(metaSnapshot = null) {
   }, []);
 
   const toggleWalkthrough = useCallback(() => {
-    setWalkthroughOpen((prev) => !prev);
+    tagUiStore.setState((prev) => ({
+      ...prev,
+      walkthroughOpen: !prev.walkthroughOpen,
+    }));
+  }, []);
+
+  const toggleNamespaceCollapsed = useCallback((nsId) => {
+    if (!nsId) return;
+    tagUiStore.setState((prev) => ({
+      ...prev,
+      collapsedNamespaces: {
+        ...prev.collapsedNamespaces,
+        [nsId]: !prev.collapsedNamespaces?.[nsId],
+      },
+    }));
   }, []);
 
   return useMemo(
@@ -177,7 +196,8 @@ export function useTagSystemController(metaSnapshot = null) {
       hydrationPct,
       setupListText,
       checkedTags,
-      walkthroughOpen,
+      walkthroughOpen: tagUiState.walkthroughOpen,
+      collapsedNamespaces: tagUiState.collapsedNamespaces,
       eventYearScope,
       availableEventYears,
       confirmReset: resetConfirmState === 'armed',
@@ -187,6 +207,7 @@ export function useTagSystemController(metaSnapshot = null) {
       getTagHash,
       handleResetClick,
       toggleWalkthrough,
+      toggleNamespaceCollapsed,
       setEventYearScope,
       toggleCheckedTag: toggleHydrationChecked,
       resetHydrationProgress,
@@ -204,13 +225,15 @@ export function useTagSystemController(metaSnapshot = null) {
       hydrationPct,
       setupListText,
       checkedTags,
-      walkthroughOpen,
+      tagUiState.walkthroughOpen,
+      tagUiState.collapsedNamespaces,
       eventYearScope,
       availableEventYears,
       resetConfirmState,
       getTagHash,
       handleResetClick,
       toggleWalkthrough,
+      toggleNamespaceCollapsed,
     ]
   );
 }

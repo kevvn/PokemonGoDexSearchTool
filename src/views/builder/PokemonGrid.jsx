@@ -71,7 +71,7 @@ const PokemonCard = React.memo(function PokemonCard({
             onClick={handleFamilyClick}
             title={`Select full evolution family (${pokemon.familyDexes.length} species)`}
             aria-label={`Select evolution family for ${pokemon.name}`}
-            className="pointer-events-auto relative z-20 pogo-tile-actions compact-inline-chip text-[9px] bg-white/95 hover:bg-[#0d7da8] text-[#0b698e] hover:text-white font-extrabold px-1.5 py-0.5 rounded-full border border-[#0d7da8]/30 cursor-pointer shadow-2xs leading-none"
+            className="pointer-events-auto relative z-20 pogo-tile-actions compact-inline-chip hidden [@media(hover:hover)]:inline-flex text-[10px] bg-white/95 hover:bg-[#0d7da8] text-[#0b698e] hover:text-white font-extrabold px-1.5 py-0.5 rounded-full border border-[#0d7da8]/30 cursor-pointer shadow-2xs leading-none"
           >
             + Fam
           </button>
@@ -89,7 +89,7 @@ const PokemonCard = React.memo(function PokemonCard({
       </div>
 
       <div className="w-full text-center px-0.5 leading-tight pointer-events-none relative z-10">
-        <div className="text-[10px] sm:text-[11px] font-bold capitalize text-[#194a5d] truncate w-full">
+        <div className="text-[11px] sm:text-xs font-bold capitalize text-[#194a5d] truncate w-full">
           {pokemon.name.replace(/-/g, ' ')}
         </div>
         <div className="font-display text-xs sm:text-[13px] font-bold text-[#255f75] tracking-wider mt-0.5">
@@ -147,31 +147,20 @@ const RegionSection = React.memo(
         />
 
         {!isCollapsed && (
-          <div className="space-y-2 pt-0.5">
-            <div className="flex items-center justify-between px-1">
-              <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#0c749c]">
-                {region}
-              </span>
-              <span className="text-[11px] font-bold text-[#285d72]">
-                {selectedCount} / {totalCount} selected
-              </span>
-            </div>
-
-            <div
-              id={`region-grid-${region}`}
-              className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2 sm:gap-2.5"
-            >
-              {pokemons.map((p) => (
-                <PokemonCard
-                  key={p.id}
-                  pokemon={p}
-                  selected={selectedIds.has(p.id)}
-                  toggle={togglePokemon}
-                  onSelectFamily={onSelectFamily}
-                  familyMode={familyMode}
-                />
-              ))}
-            </div>
+          <div
+            id={`region-grid-${region}`}
+            className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2 sm:gap-2.5 pt-0.5"
+          >
+            {pokemons.map((p) => (
+              <PokemonCard
+                key={p.id}
+                pokemon={p}
+                selected={selectedIds.has(p.id)}
+                toggle={togglePokemon}
+                onSelectFamily={onSelectFamily}
+                familyMode={familyMode}
+              />
+            ))}
           </div>
         )}
       </section>
@@ -461,67 +450,12 @@ function PokemonGrid({
           >
             SELECTED ({selectedIds.size})
           </button>
-
-          <button
-            type="button"
-            onClick={() => toggleQuickAttr('shiny')}
-            aria-pressed={filters?.shiny === true}
-            className={`px-4 py-1.5 text-xs uppercase shrink-0 cursor-pointer ${
-              filters?.shiny === true ? 'pogo-pill-active' : 'pogo-pill'
-            }`}
-          >
-            SHINY
-          </button>
-
-          <button
-            type="button"
-            onClick={() => toggleQuickAttr('lucky')}
-            aria-pressed={filters?.lucky === true}
-            className={`px-4 py-1.5 text-xs uppercase shrink-0 cursor-pointer ${
-              filters?.lucky === true ? 'pogo-pill-active' : 'pogo-pill'
-            }`}
-          >
-            LUCKY
-          </button>
-
-          <button
-            type="button"
-            onClick={() => toggleQuickAttr('xxl')}
-            aria-pressed={filters?.xxl === true}
-            className={`px-4 py-1.5 text-xs uppercase shrink-0 cursor-pointer ${
-              filters?.xxl === true ? 'pogo-pill-active' : 'pogo-pill'
-            }`}
-          >
-            XXL
-          </button>
-
-          <button
-            type="button"
-            onClick={() => toggleQuickAttr('xxs')}
-            aria-pressed={filters?.xxs === true}
-            className={`px-4 py-1.5 text-xs uppercase shrink-0 cursor-pointer ${
-              filters?.xxs === true ? 'pogo-pill-active' : 'pogo-pill'
-            }`}
-          >
-            XXS
-          </button>
-
-          <button
-            type="button"
-            onClick={togglePerfect4Star}
-            aria-pressed={is4StarActive}
-            className={`px-4 py-1.5 text-xs uppercase shrink-0 cursor-pointer ${
-              is4StarActive ? 'pogo-pill-active' : 'pogo-pill'
-            }`}
-          >
-            ★ 100%
-          </button>
         </div>
       </div>
 
       {visibleList.length === 0 && (
         <div className="pogo-summary-card p-10 text-center">
-          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-[#0d7da8]/12 text-[#0b698e] flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-[#0d7da8]/15 text-[#0b698e] flex items-center justify-center">
             <PogoCategoryIcon name="pokedex" className="w-7 h-7" />
           </div>
           <h3 className="font-display text-base font-extrabold text-[#123c4d] uppercase tracking-wider">

@@ -259,7 +259,7 @@ export function PogoSearchInput({
         onBlur={onBlur}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className={`w-full py-2.5 pr-3 bg-transparent text-base sm:text-sm font-semibold text-[#123c4d] placeholder-[#28708c]/75 ${inputClassName}`}
+        className={`w-full py-2.5 pr-3 bg-transparent text-base sm:text-sm font-semibold text-[#123c4d] placeholder-[#285d72] ${inputClassName}`}
       />
       {rightSlot}
       {value && onClear && (
@@ -267,7 +267,7 @@ export function PogoSearchInput({
           type="button"
           onClick={onClear}
           aria-label="Clear search"
-          className="compact-inline-chip mr-2 w-6 h-6 rounded-full bg-[#e6f6fc] hover:bg-[#d0eef9] text-[#1b4d60] flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer"
+          className="compact-inline-chip mr-2 w-8 h-8 rounded-full bg-[#e6f6fc] hover:bg-[#d0eef9] text-[#1b4d60] flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer"
         >
           ✕
         </button>
@@ -361,7 +361,7 @@ export function PogoSummaryCard({ title, pillText, stats = [], rightAction = nul
       </div>
 
       {stats.length > 0 && (
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-3 mt-3 pt-2.5 border-t border-[#0d7da8]/12 text-center">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-3 mt-3 pt-2.5 border-t border-[#0d7da8]/15 text-center">
           {stats.map((st) => {
             const Wrapper = st.onClick ? 'button' : 'div';
             return (
@@ -373,7 +373,7 @@ export function PogoSummaryCard({ title, pillText, stats = [], rightAction = nul
                       onClick: st.onClick,
                       'aria-pressed': st.active,
                       className: `rounded-xl py-1 px-0.5 transition-colors cursor-pointer ${
-                        st.active ? 'bg-[#0d7da8]/14 ring-1 ring-[#0d7da8]/40' : 'hover:bg-white/60'
+                        st.active ? 'bg-[#0d7da8]/15 ring-1 ring-[#0d7da8]/40' : 'hover:bg-white/60'
                       }`,
                     }
                   : { className: 'py-1 px-0.5' })}
@@ -491,14 +491,9 @@ export function PogoRegionBanner({
         </div>
       </div>
 
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-expanded={!isCollapsed}
-        aria-controls={`region-grid-${region}`}
-        aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${region} section`}
-        onClick={onToggleCollapse}
-        className="pogo-region-banner-stage w-[44%] sm:w-[46%] max-w-[290px] flex items-end justify-end pr-2 sm:pr-4 pb-1 cursor-pointer shrink-0 border-0 bg-transparent text-left"
+      <div
+        aria-hidden="true"
+        className="pogo-region-banner-stage w-[44%] sm:w-[46%] max-w-[290px] flex items-end justify-end pr-2 sm:pr-4 pb-1 shrink-0"
       >
         <div className="flex items-end justify-end -space-x-3 sm:-space-x-2">
           {starterIds.map((id, idx) => (
@@ -509,13 +504,13 @@ export function PogoRegionBanner({
               alt=""
               width="76"
               height="76"
-              className={`w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_4px_8px_rgba(4,42,66,0.38)] transition-transform duration-200 hover:scale-105 ${
+              className={`w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_4px_8px_rgba(4,42,66,0.38)] ${
                 idx === 1 ? 'z-20 -translate-y-1' : 'z-10'
               }`}
             />
           ))}
         </div>
-      </button>
+      </div>
     </div>
   );
 }

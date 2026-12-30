@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useArmedConfirm } from '../../controllers/useArmedConfirm';
 import { useCommunityDaysController } from '../../controllers/events/useCommunityDaysController';
 import { ALL_COMMUNITY_DAY_PRE_EVO_IDS } from '../../models/communityDayModel';
 import { NUNDO_EXCLUDE_CLAUSE, PVP_IV_EXCLUDE_CLAUSE } from '../../models/searchEngine';
@@ -24,6 +25,8 @@ function CommunityDaysPanel({ untaggedOnly, tagMap, onLoadSearchString, onSelect
     selectAllCdEvents,
     clearAllCdEvents,
   } = useCommunityDaysController();
+
+  const [confirmClearNone, handleClearNoneClick] = useArmedConfirm(clearAllCdEvents);
 
   const prefix = untaggedOnly ? '!#&' : '';
 
@@ -118,22 +121,26 @@ function CommunityDaysPanel({ untaggedOnly, tagMap, onLoadSearchString, onSelect
           <button
             type="button"
             onClick={selectAllCdEvents}
-            className="compact-inline-chip pogo-pill min-h-[34px] px-3 py-1 text-[11px] uppercase cursor-pointer"
+            className="compact-inline-chip pogo-pill min-h-[36px] px-3 py-1 text-[11px] uppercase cursor-pointer"
           >
             All
           </button>
           <button
             type="button"
-            onClick={clearAllCdEvents}
-            className="compact-inline-chip pogo-pill min-h-[34px] px-3 py-1 text-[11px] uppercase cursor-pointer"
+            onClick={handleClearNoneClick}
+            className={`compact-inline-chip min-h-[36px] px-3 py-1 rounded-full text-[11px] font-extrabold uppercase cursor-pointer border transition-colors ${
+              confirmClearNone
+                ? 'bg-rose-600 text-white border-white shadow-sm'
+                : 'pogo-pill'
+            }`}
           >
-            None
+            {confirmClearNone ? 'Confirm None?' : 'None'}
           </button>
           <button
             type="button"
             onClick={() => toggleAllCdYears(visibleYears)}
             aria-expanded={allYearsExpanded}
-            className="compact-inline-chip pogo-pill-active min-h-[34px] px-3.5 py-1 text-[11px] uppercase cursor-pointer"
+            className="compact-inline-chip pogo-pill-active min-h-[36px] px-3.5 py-1 text-[11px] uppercase cursor-pointer"
           >
             {allYearsExpanded ? 'Collapse All' : 'Expand All'}
           </button>
@@ -161,7 +168,7 @@ function CommunityDaysPanel({ untaggedOnly, tagMap, onLoadSearchString, onSelect
                   </span>
                 </summary>
 
-                <div className="p-2.5 border-t border-[#0d7da8]/12 space-y-2">
+                <div className="p-2.5 border-t border-[#0d7da8]/15 space-y-2">
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
@@ -179,7 +186,7 @@ function CommunityDaysPanel({ untaggedOnly, tagMap, onLoadSearchString, onSelect
                         <label
                           key={ev.id}
                           className={`pogo-dex-tile flex items-center gap-2.5 p-2 cursor-pointer select-none ${
-                            isChecked ? 'pogo-dex-tile-selected' : 'opacity-70'
+                            isChecked ? 'pogo-dex-tile-selected' : 'bg-white/75 border-[#0d7da8]/20'
                           }`}
                         >
                           <input
@@ -197,11 +204,11 @@ function CommunityDaysPanel({ untaggedOnly, tagMap, onLoadSearchString, onSelect
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1">
-                              <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#0d7da8] text-white">
+                              <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#0d7da8] text-white leading-tight">
                                 {ev.month.slice(0, 3)}
                               </span>
                               {ev.isClassic && (
-                                <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-300 text-[#123c4d]">
+                                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-300 text-[#123c4d] leading-tight">
                                   Classic
                                 </span>
                               )}

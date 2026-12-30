@@ -5,56 +5,9 @@ import {
   getNamespaceHashes,
 } from '../../models/tagModel';
 import CopyActionButton from '../shared/CopyActionButton';
-import { BuilderIcon, CheckIcon, CopyIcon } from '../shared/Icons';
+import { BuilderIcon, CheckIcon, ChevronIcon, CopyIcon, ResetIcon } from '../shared/Icons';
+import { TAG_COLOR_SWATCHES } from '../shared/tagColors';
 import TagHydrationWalkthrough from './TagHydrationWalkthrough';
-
-const COLOR_SWATCHES = {
-  purple: {
-    dot: 'bg-[#7c52b5]',
-    badge: 'bg-purple-100/90 text-[#5d3696] border-purple-300/80 hover:bg-purple-200/80',
-    label: 'Purple',
-  },
-  yellow: {
-    dot: 'bg-amber-400',
-    badge: 'bg-amber-100/90 text-amber-900 border-amber-300/90 hover:bg-amber-200/80',
-    label: 'Yellow',
-  },
-  blue: {
-    dot: 'bg-[#0d7da8]',
-    badge: 'bg-[#dff4fb] text-[#0b698e] border-[#0d7da8]/30 hover:bg-[#c8ecf8]',
-    label: 'Blue',
-  },
-  red: {
-    dot: 'bg-rose-600',
-    badge: 'bg-rose-100/90 text-rose-800 border-rose-300/80 hover:bg-rose-200/80',
-    label: 'Red',
-  },
-  pink: {
-    dot: 'bg-pink-500',
-    badge: 'bg-pink-100/90 text-pink-800 border-pink-300/80 hover:bg-pink-200/80',
-    label: 'Pink',
-  },
-  green: {
-    dot: 'bg-[#1d7a4d]',
-    badge: 'bg-emerald-100/90 text-emerald-900 border-emerald-300/80 hover:bg-emerald-200/80',
-    label: 'Green',
-  },
-  orange: {
-    dot: 'bg-orange-500',
-    badge: 'bg-orange-100/90 text-orange-900 border-orange-300/80 hover:bg-orange-200/80',
-    label: 'Orange',
-  },
-  black: {
-    dot: 'bg-[#123c4d] ring-2 ring-[#0d7da8]/35',
-    badge: 'bg-[#123c4d] text-white border-[#0b698e] hover:bg-[#073b50]',
-    label: 'Black',
-  },
-  grey: {
-    dot: 'bg-[#648897]',
-    badge: 'bg-white/95 text-[#285d72] border-[#0d7da8]/25 hover:bg-[#e6f6fc]',
-    label: 'Grey',
-  },
-};
 
 function resolveSynergyQueries(tag, hashPreview) {
   const raw = tag.nativeSearchSynergy || '';
@@ -73,24 +26,6 @@ function resolveSynergyQueries(tag, hashPreview) {
     );
 }
 
-function ResetIcon({ className = 'w-3.5 h-3.5' }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-    </svg>
-  );
-}
-
 function TagSystemView({ metaSnapshot, onLoadQuery }) {
   const {
     tagMap,
@@ -106,6 +41,7 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
     setupListText,
     checkedTags,
     walkthroughOpen,
+    collapsedNamespaces,
     eventYearScope,
     availableEventYears,
     confirmReset,
@@ -114,6 +50,7 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
     getTagHash,
     handleResetClick,
     toggleWalkthrough,
+    toggleNamespaceCollapsed,
     setEventYearScope,
     toggleCheckedTag,
     resetHydrationProgress,
@@ -194,7 +131,7 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
       </section>
 
       <TagHydrationWalkthrough
-        colorSwatches={COLOR_SWATCHES}
+        colorSwatches={TAG_COLOR_SWATCHES}
         walkthroughOpen={walkthroughOpen}
         onToggleWalkthrough={toggleWalkthrough}
         hydrationStagesGrouped={hydrationStagesGrouped}
@@ -266,14 +203,14 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
 
           <ol className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
             {recommendedTop12.map((tag, index) => {
-              const swatch = COLOR_SWATCHES[tag.color] || COLOR_SWATCHES.grey;
+              const swatch = TAG_COLOR_SWATCHES[tag.color] || TAG_COLOR_SWATCHES.grey;
               return (
                 <li
                   key={tag.id}
                   className={`flex items-center gap-2 rounded-2xl px-2.5 py-2 border text-xs shadow-2xs ${
                     tag.enabled
                       ? 'bg-white/90 border-white text-[#123c4d]'
-                      : 'bg-white/45 border-white/60 text-[#396d82] opacity-60 line-through'
+                      : 'bg-white/65 border-white/80 text-[#285d72] line-through'
                   }`}
                 >
                   <span className="font-mono text-[10px] font-extrabold text-[#0b698e] w-5 shrink-0">
@@ -299,7 +236,8 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
           const nsTags = resolvedTags.filter((t) => t.namespace === ns.id);
           const nsEnabled = nsTags.filter((t) => t.enabled).length;
           const nsHashes = getNamespaceHashes(ns.id, tagMap);
-          const nsSwatch = COLOR_SWATCHES[ns.color] || COLOR_SWATCHES.grey;
+          const nsSwatch = TAG_COLOR_SWATCHES[ns.color] || TAG_COLOR_SWATCHES.grey;
+          const isCollapsed = Boolean(collapsedNamespaces?.[ns.id]);
 
           return (
             <section
@@ -308,7 +246,12 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
               className="pogo-summary-card overflow-hidden"
             >
               <div className="px-4 py-3.5 sm:px-5 bg-[#dff5fc]/80 border-b border-white/85 flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-start gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => toggleNamespaceCollapsed?.(ns.id)}
+                  aria-expanded={!isCollapsed}
+                  className="flex items-start gap-2.5 min-w-0 text-left cursor-pointer flex-1"
+                >
                   <span
                     className={`w-3.5 h-3.5 rounded-full mt-1 shrink-0 ring-2 ring-white shadow-2xs ${nsSwatch.dot}`}
                     aria-hidden="true"
@@ -321,10 +264,11 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                       <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/90 text-[#1b4d60] border border-white shadow-2xs">
                         {nsEnabled}/{nsTags.length} active
                       </span>
+                      <ChevronIcon open={!isCollapsed} className="w-4 h-4 text-[#0b698e] shrink-0" />
                     </div>
                     <p className="text-xs text-[#285d72] mt-0.5 font-medium">{ns.description}</p>
                   </div>
-                </div>
+                </button>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {ns.id === 'ev' && (
@@ -381,9 +325,10 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                 </div>
               </div>
 
-              <div className="divide-y divide-[#0d7da8]/12">
+              {!isCollapsed && (
+              <div className="divide-y divide-[#0d7da8]/15">
                 {nsTags.map((tag) => {
-                  const swatch = COLOR_SWATCHES[tag.color] || COLOR_SWATCHES.grey;
+                  const swatch = TAG_COLOR_SWATCHES[tag.color] || TAG_COLOR_SWATCHES.grey;
                   const lint = lintResults?.byId?.[tag.id] || {
                     valid: true,
                     errors: [],
@@ -404,7 +349,7 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                       key={tag.id}
                       className={`p-4 sm:px-5 transition-colors space-y-3 ${
                         !tag.enabled
-                          ? 'bg-[#e6f6fc]/40 opacity-65'
+                          ? 'bg-[#e6f6fc]/75'
                           : hasErrors
                             ? 'bg-rose-50/75'
                             : hasWarnings
@@ -414,31 +359,27 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                     >
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 md:w-[350px] lg:w-[390px] shrink-0">
-                          <div className="flex items-center gap-2.5">
-                            <button
-                              type="button"
-                              role="switch"
-                              aria-checked={tag.enabled}
-                              aria-label={`Toggle ${tag.defaultName} tag`}
-                              onClick={() => toggleTag?.(tag.id)}
-                              className={`compact-inline-chip relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
-                                tag.enabled
-                                  ? 'bg-[#0d7da8] border-[#0b698e]'
-                                  : 'bg-[#c4e4f0] border-[#0d7da8]/25'
-                              }`}
-                            >
-                              <span
-                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform ${
-                                  tag.enabled ? 'translate-x-4' : 'translate-x-0.5'
+                          <div className="flex items-center gap-2">
+                            <span className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center shrink-0">
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={tag.enabled}
+                                aria-label={`Toggle ${tag.defaultName} tag`}
+                                onClick={() => toggleTag?.(tag.id)}
+                                className={`compact-inline-chip relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+                                  tag.enabled
+                                    ? 'bg-[#0d7da8] border-[#0b698e]'
+                                    : 'bg-[#c4e4f0] border-[#0d7da8]/25'
                                 }`}
-                              />
-                            </button>
-
-                            <span
-                              className={`w-3 h-3 rounded-full shrink-0 ring-2 ring-white shadow-2xs ${swatch.dot}`}
-                              title={`Suggested PoGO tag color: ${swatch.label}`}
-                              aria-label={`Color: ${swatch.label}`}
-                            />
+                              >
+                                <span
+                                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+                                    tag.enabled ? 'translate-x-4' : 'translate-x-0.5'
+                                  }`}
+                                />
+                              </button>
+                            </span>
 
                             <div className="relative flex-1 min-w-[140px]">
                               <input
@@ -459,7 +400,38 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5 pl-11 sm:pl-0">
+                          <div className="flex flex-wrap items-center gap-1.5 pl-12 sm:pl-0">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${swatch.badge}`}
+                              title={`Suggested PoGO tag color: ${swatch.label}`}
+                            >
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${swatch.dot}`}
+                                aria-hidden="true"
+                              />
+                              <span>{swatch.label}</span>
+                            </span>
+
+                            <CopyActionButton
+                              text={tag.name || tag.defaultName}
+                              syncToDock={false}
+                              title={`Copy tag name "${tag.name || tag.defaultName}"`}
+                              ariaLabel={`Copy tag name ${tag.name || tag.defaultName}`}
+                              className="compact-inline-chip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-colors bg-white hover:bg-[#e6f6fc] text-[#123c4d] border-[#0d7da8]/25"
+                              idleContent={
+                                <>
+                                  <CopyIcon className="w-3 h-3 opacity-80" />
+                                  <span>Copy Name</span>
+                                </>
+                              }
+                              copiedContent={
+                                <>
+                                  <CheckIcon className="w-3 h-3" />
+                                  <span>✓ Copied</span>
+                                </>
+                              }
+                            />
+
                             {hashPreview && (
                               <CopyActionButton
                                 text={hashPreview}
@@ -569,13 +541,13 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                                           className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide border ${
                                             item.isSecondary
                                               ? 'bg-white/90 text-[#285d72] border-[#0d7da8]/25'
-                                              : 'bg-[#0d7da8]/12 text-[#0b698e] border-[#0d7da8]/30'
+                                              : 'bg-[#0d7da8]/15 text-[#0b698e] border-[#0d7da8]/30'
                                           }`}
                                         >
                                           {item.label}
                                         </span>
                                         <span
-                                          className={`px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wide border ${
+                                          className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide border ${
                                             isSelectAll
                                               ? 'bg-emerald-100/90 text-[#1d7a4d] border-emerald-300'
                                               : 'bg-amber-100/90 text-amber-900 border-amber-300'
@@ -586,7 +558,7 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                                               : 'Sort by # and cherry-pick keepers/spares before applying tag'
                                           }
                                         >
-                                          {isSelectAll ? 'Select All' : 'Sort by # & Pick'}
+                                          {isSelectAll ? '✓ Select All' : '👁 Sort by # & Pick'}
                                         </span>
                                       </div>
                                       <code className="block flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#073b50] text-[#dff6fc] font-mono text-[11px] sm:text-xs font-bold break-all select-all max-h-20 overflow-y-auto shadow-inner">
@@ -666,6 +638,7 @@ function TagSystemView({ metaSnapshot, onLoadQuery }) {
                   );
                 })}
               </div>
+              )}
             </section>
           );
         })}

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useArmedConfirm } from '../../controllers/useArmedConfirm';
 import { useSearchDockController } from '../../controllers/useSearchDockController';
 import SavedSearchMenu from './SavedSearchMenu';
 import CopyActionButton from '../shared/CopyActionButton';
@@ -40,6 +41,8 @@ function SearchStringDock({
     () => createDialogRefHandler(qrDialogRef, closeQrModal),
     [qrDialogRef, closeQrModal]
   );
+
+  const [clearDexArmed, handleClearDexClick] = useArmedConfirm(onClearSelection);
 
   const charBadgeClass =
     validation.charCount > 5000
@@ -106,7 +109,7 @@ function SearchStringDock({
       </dialog>
 
       {/* Frosted Sky-Glass Bottom Dock */}
-      <div className="bg-[#d7f3fc]/92 border-t-2 border-white/85 pt-2 sticky bottom-0 z-40 shadow-[0_-6px_22px_rgba(8,82,114,0.14)] backdrop-blur-lg safe-bottom-dock">
+      <div className="bg-[#d7f3fc]/95 border-t-2 border-white/85 pt-2 sticky bottom-0 z-40 shadow-[0_-6px_22px_rgba(8,82,114,0.14)] backdrop-blur-lg safe-bottom-dock">
         <div className="max-w-7xl mx-auto flex flex-col gap-1.5">
           {precedenceCheck.hasPrecedenceTrap && (
             <div className="flex items-center justify-between gap-2 bg-amber-50/95 border border-amber-300 rounded-2xl px-3 py-1 text-[11px]">
@@ -166,7 +169,7 @@ function SearchStringDock({
                     <button
                       type="button"
                       onClick={() => onRemoveRawClause(idx)}
-                      className="compact-inline-chip text-[#7c52b5] hover:text-rose-600 cursor-pointer font-black"
+                      className="compact-inline-chip w-6 h-6 min-w-[24px] min-h-[24px] inline-flex items-center justify-center rounded-full text-[#7c52b5] hover:text-rose-700 hover:bg-rose-50 cursor-pointer font-black"
                       aria-label={`Remove clause ${clause}`}
                     >
                       ✕
@@ -186,10 +189,14 @@ function SearchStringDock({
                 {selectedCount > 0 && (
                   <button
                     type="button"
-                    onClick={onClearSelection}
-                    className="compact-inline-chip text-[11px] font-extrabold text-rose-700 bg-white/90 hover:bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 cursor-pointer"
+                    onClick={handleClearDexClick}
+                    className={`compact-inline-chip min-h-[36px] text-[11px] font-extrabold px-3 py-1 rounded-full border cursor-pointer transition-colors ${
+                      clearDexArmed
+                        ? 'bg-rose-600 text-white border-white shadow-sm'
+                        : 'text-rose-700 bg-white/95 hover:bg-rose-50 border-rose-200'
+                    }`}
                   >
-                    Clear Dex
+                    {clearDexArmed ? 'Clear Dex?' : 'Clear Dex'}
                   </button>
                 )}
               </div>
@@ -232,12 +239,12 @@ function SearchStringDock({
                 onBlur={commitDraft}
                 aria-label="Active Pokémon GO search string"
                 placeholder="Tap Pokémon, #tags, or paste any PoGO query..."
-                className="w-full pr-20 py-2 bg-transparent text-base sm:text-xs text-[#123c4d] placeholder-[#28708c]/70 font-mono truncate font-bold"
+                className="w-full pr-24 py-2 bg-transparent text-base sm:text-xs text-[#123c4d] placeholder-[#285d72] font-mono truncate font-bold"
               />
               {displayValue && (
-                <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1 select-none">
+                <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 select-none">
                   <span
-                    className={`text-[9px] border font-black px-1.5 py-0.5 rounded-full ${charBadgeClass}`}
+                    className={`text-[11px] border font-black px-1.5 py-0.5 rounded-full leading-none ${charBadgeClass}`}
                     title={`${validation.charCount.toLocaleString()} characters`}
                   >
                     {validation.charCount}c
@@ -247,7 +254,7 @@ function SearchStringDock({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={clearQuery}
                     aria-label="Clear search string"
-                    className="compact-inline-chip mwg-icon-hit text-[#245364] hover:text-[#073b50] bg-[#e6f6fc] border border-[#0d7da8]/30 w-5 h-5 flex items-center justify-center rounded-full cursor-pointer text-[10px] font-bold"
+                    className="compact-inline-chip text-[#245364] hover:text-[#073b50] bg-[#e6f6fc] border border-[#0d7da8]/30 w-8 h-8 flex items-center justify-center rounded-full cursor-pointer text-xs font-bold"
                   >
                     ✕
                   </button>
@@ -301,7 +308,7 @@ function SearchStringDock({
               copiedContent={
                 <>
                   <span aria-hidden="true">✓</span>
-                  <span>COPY</span>
+                  <span>COPIED</span>
                 </>
               }
             />
