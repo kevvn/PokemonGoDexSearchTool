@@ -1,20 +1,35 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { lintTagMap, resolveTagsList } from '../models/tagModel';
 import {
   SAFETY_SHIELD_DEFINITIONS,
   buildTriageFunnels,
   createDefaultSafetyShields,
+  triageUiStore,
 } from '../models/triageFunnelModel';
 
 export function useTriageFunnelsController({ metaSnapshot, customTagMap, customTags }) {
   const effectiveTagMap = customTagMap ?? customTags?.tagMap ?? null;
 
-  const [activeMode, setActiveMode] = useState('modeA');
-  const [ageScope, setAgeScope] = useState('age0');
-  const [pveType, setPveType] = useState('fire');
+  const uiState = useSyncExternalStore(
+    triageUiStore.subscribe,
+    triageUiStore.getSnapshot,
+    triageUiStore.getServerSnapshot
+  );
+
   const [safetyShields, setSafetyShields] = useState(createDefaultSafetyShields);
   const [shieldsOpen, setShieldsOpen] = useState(false);
-  const [emergencyOpen, setEmergencyOpen] = useState(true);
+
+  const setActiveMode = useCallback((mode) => {
+    triageUiStore.setState((prev) => ({ ...prev, activeMode: mode }));
+  }, []);
+
+  const setAgeScope = useCallback((scope) => {
+    triageUiStore.setState((prev) => ({ ...prev, ageScope: scope }));
+  }, []);
+
+  const setPveType = useCallback((typeName) => {
+    triageUiStore.setState((prev) => ({ ...prev, pveType: typeName }));
+  }, []);
 
   const toggleShield = useCallback((shieldId) => {
     setSafetyShields((prev) => ({
@@ -32,12 +47,44 @@ export function useTriageFunnelsController({ metaSnapshot, customTagMap, customT
   }, []);
 
   const toggleEmergencyPanel = useCallback(() => {
-    setEmergencyOpen((v) => !v);
+    triageUiStore.setState((prev) => ({ ...prev, emergencyOpen: !prev.emergencyOpen }));
+  }, []);
+
+  const toggleStepDone = useCallback((stepId) => {
+    if (!stepId) return;
+    triageUiStore.setState((prev) => ({
+      ...prev,
+      completedSteps: {
+        ...prev.completedSteps,
+        [stepId]: !prev.completedSteps?.[stepId],
+      },
+    }));
+  }, []);
+
+  const markStepCopied = useCallback((stepId) => {
+    if (!stepId) return;
+    triageUiStore.setState((prev) => ({
+      ...prev,
+      lastCopiedStepId: stepId,
+    }));
+  }, []);
+
+  const resetStepProgress = useCallback(() => {
+    triageUiStore.setState((prev) => ({
+      ...prev,
+      completedSteps: {},
+      lastCopiedStepId: null,
+    }));
   }, []);
 
   const enabledShieldCount = useMemo(
     () => SAFETY_SHIELD_DEFINITIONS.filter((d) => safetyShields[d.id]).length,
     [safetyShields]
+  );
+
+  const completedStepCount = useMemo(
+    () => Object.values(uiState.completedSteps || {}).filter(Boolean).length,
+    [uiState.completedSteps]
   );
 
   const resolvedTags = useMemo(
@@ -55,24 +102,27 @@ export function useTriageFunnelsController({ metaSnapshot, customTagMap, customT
   const funnels = useMemo(
     () =>
       buildTriageFunnels(metaSnapshot, effectiveTagMap, {
-        ageScope,
+        ageScope: uiState.ageScope,
         safetyShields,
-        pveType,
+        pveType: uiState.pveType,
       }),
-    [metaSnapshot, effectiveTagMap, ageScope, safetyShields, pveType]
+    [metaSnapshot, effectiveTagMap, uiState.ageScope, safetyShields, uiState.pveType]
   );
 
   return useMemo(
     () => ({
-      activeMode,
+      activeMode: uiState.activeMode,
       setActiveMode,
-      ageScope,
+      ageScope: uiState.ageScope,
       setAgeScope,
-      pveType,
+      pveType: uiState.pveType,
       setPveType,
       safetyShields,
       shieldsOpen,
-      emergencyOpen,
+      emergencyOpen: uiState.emergencyOpen,
+      completedSteps: uiState.completedSteps,
+      completedStepCount,
+      lastCopiedStepId: uiState.lastCopiedStepId,
       enabledShieldCount,
       missingCoreLock,
       resolvedTags,
@@ -82,14 +132,23 @@ export function useTriageFunnelsController({ metaSnapshot, customTagMap, customT
       resetShields,
       toggleShieldsPanel,
       toggleEmergencyPanel,
+      toggleStepDone,
+      markStepCopied,
+      resetStepProgress,
     }),
     [
-      activeMode,
-      ageScope,
-      pveType,
+      uiState.activeMode,
+      uiState.ageScope,
+      uiState.pveType,
+      uiState.emergencyOpen,
+      uiState.completedSteps,
+      uiState.lastCopiedStepId,
+      setActiveMode,
+      setAgeScope,
+      setPveType,
       safetyShields,
       shieldsOpen,
-      emergencyOpen,
+      completedStepCount,
       enabledShieldCount,
       missingCoreLock,
       resolvedTags,
@@ -99,6 +158,9 @@ export function useTriageFunnelsController({ metaSnapshot, customTagMap, customT
       resetShields,
       toggleShieldsPanel,
       toggleEmergencyPanel,
+      toggleStepDone,
+      markStepCopied,
+      resetStepProgress,
     ]
   );
 }

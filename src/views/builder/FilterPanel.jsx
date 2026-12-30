@@ -454,7 +454,7 @@ function FilterPanel({
                       title={
                         key === '!@3mov' ? 'Has 2nd Charged Move (!@3mov)' : `Require ${key}`
                       }
-                      className={`compact-inline-chip px-2.5 py-0.5 font-black border-r border-[#0d7da8]/15 cursor-pointer ${
+                      className={`compact-inline-chip min-h-[36px] px-3 py-1.5 font-black border-r border-[#0d7da8]/15 cursor-pointer ${
                         currentVal === true
                           ? 'bg-[#1d7a4d] text-white'
                           : 'text-[#396d82] hover:bg-white'
@@ -469,7 +469,7 @@ function FilterPanel({
                       aria-label={`Ignore ${label} filter`}
                       aria-pressed={currentVal === null}
                       title="Ignore filter"
-                      className={`compact-inline-chip px-2.5 py-0.5 font-bold border-r border-[#0d7da8]/15 cursor-pointer ${
+                      className={`compact-inline-chip min-h-[36px] px-3 py-1.5 font-bold border-r border-[#0d7da8]/15 cursor-pointer ${
                         currentVal === null
                           ? 'bg-white text-[#123c4d] font-black'
                           : 'text-[#396d82] hover:bg-white'
@@ -488,7 +488,7 @@ function FilterPanel({
                       title={
                         key === '!@3mov' ? 'Single-Move Only Shield (@3mov)' : `Exclude ${key}`
                       }
-                      className={`compact-inline-chip px-2.5 py-0.5 font-black cursor-pointer ${
+                      className={`compact-inline-chip min-h-[36px] px-3 py-1.5 font-black cursor-pointer ${
                         currentVal === false
                           ? 'bg-rose-600 text-white'
                           : 'text-[#396d82] hover:bg-white'
@@ -798,9 +798,15 @@ function FilterPanel({
       </div>
 
       <div className="lg:hidden sticky bottom-3 inset-x-0 flex justify-center pointer-events-none pb-[max(0.25rem,env(safe-area-inset-bottom,0px))]">
-        <div className="pointer-events-auto">
-          <PogoCloseButton onClick={onClose} ariaLabel="Done and close filters" size="lg" />
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Done and close filters"
+          className="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-7 py-2.5 rounded-full bg-[#1d7a4d] hover:bg-[#15633d] text-white font-display text-sm font-extrabold uppercase tracking-wider border-2 border-white shadow-[0_8px_20px_rgba(21,99,61,0.38)] cursor-pointer active:scale-95 transition-transform"
+        >
+          <span aria-hidden="true">✓</span>
+          <span>Done</span>
+        </button>
       </div>
     </div>
   );

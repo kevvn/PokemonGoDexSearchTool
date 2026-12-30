@@ -45,6 +45,15 @@
   --brand-color: var(--pogo-cerulean-700);
   --tab-accent: var(--pogo-cerulean-600);
 
+  /* Semantic Status & Code Surface Tokens (WCAG 2.1 AA) */
+  --pogo-emerald-safe: #1d7a4d;
+  --pogo-emerald-hover: #15633d;
+  --pogo-purple-event: #7c52b5;
+  --pogo-purple-deep: #5d3696;
+  --pogo-danger: #e11d48;
+  --pogo-danger-deep: #be123c;
+  --pogo-code-surface: #073b50;
+
   /* Official Pokémon GO Circular Type Medallion Palette */
   --pogo-type-normal: #929aa2;
   --pogo-type-fighting: #d94256;

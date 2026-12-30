@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  buildRaidSimBossUrl,
   parseEventTimestamp,
   sanitizeEventLink,
 } from '../../models/events/upcomingEventsModel';
@@ -144,6 +145,8 @@ function UpcomingEventCard({
   onLoadSearchString,
   onSelectSpeciesInGrid,
 }) {
+  const [showAllFeatured, setShowAllFeatured] = useState(false);
+
   if (!event) return null;
 
   const schedule = formatEventSchedule(event);
@@ -427,7 +430,7 @@ function UpcomingEventCard({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {featuredPokemon.map((mon, idx) => {
+            {(showAllFeatured ? featuredPokemon : featuredPokemon.slice(0, 6)).map((mon, idx) => {
               const bucketLabel =
                 typeof mon.sourceBucket === 'string' &&
                 Object.hasOwn(SOURCE_BUCKET_LABELS, mon.sourceBucket)
@@ -463,6 +466,7 @@ function UpcomingEventCard({
                       </span>
                       {mon.canBeShiny && (
                         <span
+                          role="img"
                           title="Shiny available"
                           aria-label="Shiny available"
                           className="text-[11px] shrink-0"
@@ -472,13 +476,13 @@ function UpcomingEventCard({
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#dff4fb] text-[#0b698e] text-[9px] font-extrabold uppercase">
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#dff4fb] text-[#0b698e] text-[11px] font-extrabold uppercase leading-none">
                         {bucketLabel}
                       </span>
                       {variantTags.map((vTag, vIdx) => (
                         <span
                           key={`${vTag}-${vIdx}`}
-                          className="px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[9px] font-bold"
+                          className="px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[11px] font-bold leading-none"
                         >
                           {vTag}
                         </span>
@@ -486,13 +490,75 @@ function UpcomingEventCard({
                       {metaBadges.map((mBadge, mIdx) => (
                         <span
                           key={`${mBadge}-${mIdx}`}
-                          className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#1d7a4d] border border-emerald-300 text-[9px] font-extrabold"
+                          className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#1d7a4d] border border-emerald-300 text-[11px] font-extrabold leading-none"
                         >
                           {mBadge}
                         </span>
                       ))}
                     </div>
                   </div>
+                </div>
+              );
+            })}
+          </div>
+          {featuredPokemon.length > 6 && (
+            <button
+              type="button"
+              onClick={() => setShowAllFeatured((prev) => !prev)}
+              aria-expanded={showAllFeatured}
+              className="w-full pogo-pill py-1.5 text-xs font-extrabold text-[#0b698e] cursor-pointer"
+            >
+              {showAllFeatured
+                ? 'Show fewer featured Pokémon'
+                : `Show all ${featuredPokemon.length} featured Pokémon`}
+            </button>
+          )}
+        </section>
+      )}
+
+      {/* 3b. Inline Raid Hundo CP & Solo Raid Sim Deep-Link */}
+      {raidDetails.length > 0 && (
+        <section
+          className="p-2.5 rounded-2xl bg-[#dff6fc]/80 border border-[#0d7da8]/25 space-y-2"
+          aria-label="Raid hundo CP and simulator links"
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0b698e]">
+            ⚔️ Raid 100% Hundo CP &amp; Solo Simulator
+          </p>
+          <div className="space-y-1.5">
+            {raidDetails.slice(0, 4).map((raid, idx) => {
+              const normalHundo =
+                typeof raid.combatPower?.normal?.max === 'number' && raid.combatPower.normal.max > 0
+                  ? raid.combatPower.normal.max
+                  : null;
+              const boostedHundo =
+                typeof raid.combatPower?.boosted?.max === 'number' && raid.combatPower.boosted.max > 0
+                  ? raid.combatPower.boosted.max
+                  : null;
+              const simUrl = buildRaidSimBossUrl(raid.name, raid.tier);
+              return (
+                <div
+                  key={`${event.id}-hundo-${idx}`}
+                  className="bg-white/90 border border-white rounded-xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-[#123c4d] truncate">
+                      {raid.name}
+                      {raid.canBeShiny ? ' ✨' : ''}
+                    </div>
+                    <div className="font-mono text-[11px] font-bold text-[#285d72]">
+                      {normalHundo ? `Hundo ${normalHundo}` : 'CP TBA'}
+                      {boostedHundo ? ` • ⚡ ${boostedHundo}` : ''}
+                    </div>
+                  </div>
+                  {simUrl && (
+                    <a
+                      href={simUrl}
+                      className="pogo-pill-active px-3 py-1 text-[11px] font-extrabold whitespace-nowrap shrink-0"
+                    >
+                      ⚔️ Solo Raid Sim
+                    </a>
+                  )}
                 </div>
               );
             })}
@@ -873,8 +939,9 @@ function UpcomingEventCard({
                       key={`${nick.dexId ?? speciesLabel}-${idx}`}
                       className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-[#bfeaf6] text-[11px] text-[#123c4d]"
                     >
+                      <span className="font-sans font-semibold text-[#1b4d60]">{speciesLabel}:</span>
                       <span className="font-mono font-bold">{cleanNick}</span>
-                      <span className="text-[10px] font-semibold text-[#285d72]">
+                      <span className="text-[11px] font-semibold text-[#285d72]">
                         {nickLength}/12
                       </span>
                       <CopyActionButton
@@ -912,7 +979,7 @@ function UpcomingEventCard({
                     >
                       <span className={`w-2 h-2 rounded-full shrink-0 ${swatch.dot}`} aria-hidden="true" />
                       <span className="font-mono font-bold">{cleanTagName}</span>
-                      <span className="text-[10px] opacity-85 hidden sm:inline">• {rec.reason}</span>
+                      <span className="text-[11px]">• {rec.reason}</span>
                       <CopyActionButton
                         text={cleanTagName}
                         syncToDock={false}

@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import { useArmedConfirm } from '../../controllers/useArmedConfirm';
 import { getPixelSpriteUrl } from '../../models/spriteUrls';
+import CopyActionButton from '../shared/CopyActionButton';
+import { CheckIcon, CopyIcon } from '../shared/Icons';
 import PokemonSprite from '../shared/PokemonSprite';
 import EventCopyChip from './EventCopyChip';
 
@@ -15,13 +18,16 @@ function MajorEventCard({
   onSelectSpeciesInGrid,
   onLoadToBar,
 }) {
+  const handleConfirmedDelete = useCallback(() => onDelete(ev.id), [onDelete, ev.id]);
+  const [confirmDelete, handleDeleteClick] = useArmedConfirm(handleConfirmedDelete);
+
   if (!built) return null;
   const spriteIds = built.allSpecialIds.slice(0, 7);
 
   return (
     <div
-      className={`pogo-glass-card p-3.5 space-y-2.5 transition-opacity ${
-        ev.attended ? '' : 'opacity-75'
+      className={`pogo-glass-card p-3.5 space-y-2.5 transition-colors ${
+        ev.attended ? '' : 'bg-white/70 border-[#0d7da8]/20'
       }`}
     >
       {/* Top Meta Row */}
@@ -29,9 +35,9 @@ function MajorEventCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${
+              className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
                 ev.scope === 'in-person'
-                  ? 'bg-[#8d52b5] text-white'
+                  ? 'bg-[#7c52b5] text-white'
                   : ev.scope === 'global'
                     ? 'bg-[#0d7da8] text-white'
                     : 'bg-amber-400 text-[#123c4d]'
@@ -51,15 +57,30 @@ function MajorEventCard({
             <h4 className="font-display text-[13px] font-extrabold text-[#123c4d] leading-snug">
               {ev.name}
             </h4>
-            <span className="px-2 py-0.5 rounded-full bg-[#dff4fb] text-[#0b698e] border border-[#0d7da8]/25 font-mono text-[10px] font-bold">
-              #{ev.tag}
-            </span>
+            <CopyActionButton
+              text={`#${ev.tag}`}
+              syncToDock={false}
+              title={`Copy tag search #${ev.tag}`}
+              ariaLabel={`Copy tag search #${ev.tag}`}
+              className="compact-inline-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#dff4fb] hover:bg-[#c8ecf8] text-[#0b698e] border border-[#0d7da8]/25 font-mono text-[11px] font-bold"
+              idleContent={
+                <>
+                  <CopyIcon className="w-3 h-3 opacity-80" />
+                  <span>#{ev.tag}</span>
+                </>
+              }
+              copiedContent={
+                <>
+                  <CheckIcon className="w-3 h-3" />
+                  <span>Copied</span>
+                </>
+              }
+            />
           </div>
           <p className="text-[11px] text-[#285d72] font-semibold">{ev.location}</p>
         </div>
 
-        {/* Spaced controls so .mwg-icon-hit hitboxes never overlap */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <label className="compact-inline-chip inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1b4d60] bg-white/90 px-2.5 py-1 rounded-full border border-white shadow-2xs cursor-pointer">
             <input
               type="checkbox"
@@ -73,18 +94,22 @@ function MajorEventCard({
             type="button"
             onClick={() => onEdit(ev)}
             aria-label={`Edit ${ev.name}`}
-            className="compact-inline-chip mwg-icon-hit pogo-circle-btn w-7 h-7 text-xs"
+            className="compact-inline-chip pogo-circle-btn min-w-[36px] min-h-[36px] w-9 h-9 text-xs"
           >
             ✏️
           </button>
           {ev.isCustom && (
             <button
               type="button"
-              onClick={() => onDelete(ev.id)}
-              aria-label={`Delete ${ev.name}`}
-              className="compact-inline-chip mwg-icon-hit w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-xs cursor-pointer"
+              onClick={handleDeleteClick}
+              aria-label={confirmDelete ? `Confirm delete ${ev.name}` : `Delete ${ev.name}`}
+              className={`compact-inline-chip min-h-[36px] rounded-full border flex items-center justify-center text-xs font-extrabold cursor-pointer transition-colors ${
+                confirmDelete
+                  ? 'px-2.5 bg-rose-600 text-white border-white shadow-sm'
+                  : 'min-w-[36px] w-9 h-9 bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+              }`}
             >
-              🗑️
+              {confirmDelete ? 'Confirm?' : '🗑️'}
             </button>
           )}
         </div>

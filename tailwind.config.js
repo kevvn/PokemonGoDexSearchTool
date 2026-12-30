@@ -29,6 +29,18 @@ export default {
             secondary: 'var(--pogo-ink-secondary)',
             muted: 'var(--pogo-ink-muted)',
           },
+          emerald: {
+            DEFAULT: 'var(--pogo-emerald-safe)',
+            hover: 'var(--pogo-emerald-hover)',
+          },
+          purple: {
+            DEFAULT: 'var(--pogo-purple-event)',
+            deep: 'var(--pogo-purple-deep)',
+          },
+          danger: {
+            DEFAULT: 'var(--pogo-danger)',
+            deep: 'var(--pogo-danger-deep)',
+          },
         },
         slate: {
           350: '#b0becf',
@@ -46,10 +58,14 @@ export default {
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       boxShadow: {
+        '2xs': '0 1px 2px 0 rgba(9, 88, 120, 0.07)',
         'pogo-pill': '0 3px 10px rgba(8, 88, 120, 0.14)',
         'pogo-pill-active': '0 4px 14px rgba(9, 112, 152, 0.30)',
         'pogo-glass': '0 6px 22px rgba(10, 88, 122, 0.10)',
         'pogo-fab': '0 4px 14px rgba(12, 82, 110, 0.22)',
+      },
+      backdropBlur: {
+        xs: '2px',
       },
       spacing: {
         'safe-area-inset-bottom': 'env(safe-area-inset-bottom)',

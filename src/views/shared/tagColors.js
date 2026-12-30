@@ -1,23 +1,50 @@
 /**
- * Shared Tailwind color swatches & accent classes for Pokémon GO's 9 in-game tag colors.
+ * Canonical WCAG AA color swatches & visible labels for Pokémon GO's 9 in-game tag colors.
  */
 export const TAG_COLOR_SWATCHES = {
-  purple: { dot: 'bg-purple-500', badge: 'bg-purple-100 text-purple-900 border-purple-300' },
-  yellow: { dot: 'bg-amber-400', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
-  blue: { dot: 'bg-sky-500', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
-  red: { dot: 'bg-rose-500', badge: 'bg-rose-100 text-rose-900 border-rose-300' },
-  pink: { dot: 'bg-pink-500', badge: 'bg-pink-100 text-pink-900 border-pink-300' },
-  green: { dot: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
-  orange: { dot: 'bg-orange-500', badge: 'bg-orange-100 text-orange-900 border-orange-300' },
-  black: { dot: 'bg-slate-800', badge: 'bg-slate-200 text-slate-900 border-slate-400' },
-  grey: { dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-700 border-slate-300' },
-};
-
-export const STAGE_ACCENTS = {
-  1: 'bg-purple-100 text-purple-900 border-purple-300',
-  2: 'bg-amber-100 text-amber-900 border-amber-300',
-  3: 'bg-sky-100 text-sky-900 border-sky-300',
-  4: 'bg-rose-100 text-rose-900 border-rose-300',
-  5: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-  6: 'bg-orange-100 text-orange-900 border-orange-300',
+  purple: {
+    dot: 'bg-[#7c52b5]',
+    badge: 'bg-purple-100 text-[#5d3696] border-purple-300 hover:bg-purple-200',
+    label: 'Purple',
+  },
+  yellow: {
+    dot: 'bg-amber-400',
+    badge: 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200',
+    label: 'Yellow',
+  },
+  blue: {
+    dot: 'bg-[#0d7da8]',
+    badge: 'bg-[#dff4fb] text-[#0b698e] border-[#0d7da8]/30 hover:bg-[#c8ecf8]',
+    label: 'Blue',
+  },
+  red: {
+    dot: 'bg-rose-600',
+    badge: 'bg-rose-100 text-rose-800 border-rose-300 hover:bg-rose-200',
+    label: 'Red',
+  },
+  pink: {
+    dot: 'bg-pink-500',
+    badge: 'bg-pink-100 text-pink-800 border-pink-300 hover:bg-pink-200',
+    label: 'Pink',
+  },
+  green: {
+    dot: 'bg-[#1d7a4d]',
+    badge: 'bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200',
+    label: 'Green',
+  },
+  orange: {
+    dot: 'bg-orange-500',
+    badge: 'bg-orange-100 text-orange-900 border-orange-300 hover:bg-orange-200',
+    label: 'Orange',
+  },
+  black: {
+    dot: 'bg-[#123c4d] ring-2 ring-[#0d7da8]/35',
+    badge: 'bg-[#123c4d] text-white border-[#0b698e] hover:bg-[#073b50]',
+    label: 'Black',
+  },
+  grey: {
+    dot: 'bg-[#648897]',
+    badge: 'bg-white text-[#285d72] border-[#0d7da8]/25 hover:bg-[#e6f6fc]',
+    label: 'Grey',
+  },
 };

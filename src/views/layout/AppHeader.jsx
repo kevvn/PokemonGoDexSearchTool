@@ -1,5 +1,6 @@
 import React from 'react';
 import { PogoCategoryIcon } from '../shared/PogoDesignSystem';
+import { attachTablistFadeObserver } from '../shared/tablistRef';
 import RegionSelector from '../builder/RegionSelector';
 import PwaStatusBadge from './PwaStatusBadge';
 
@@ -11,7 +12,6 @@ function AppHeader({
   tagWarnings,
   pwa,
   onSelectTab,
-  onSelectRegionBatch,
 }) {
   return (
     <header className="pogo-pokedex-header z-40 sticky top-0 safe-top-header pb-2">
@@ -26,11 +26,11 @@ function AppHeader({
               <PogoCategoryIcon name="pokedex" className="w-[18px] h-[18px]" />
             </span>
             <div className="min-w-0">
-              <div className="flex items-baseline gap-2.5 flex-wrap">
-                <h1 className="font-display text-base sm:text-lg font-extrabold tracking-wider uppercase text-[#0b698e] leading-tight whitespace-nowrap">
+              <div className="flex items-center gap-2 flex-nowrap min-w-0">
+                <h1 className="font-display text-base sm:text-lg font-extrabold tracking-wider uppercase text-[#0b698e] leading-tight whitespace-nowrap shrink-0">
                   POKÉDEX
                 </h1>
-                <span className="text-xs font-bold text-[#0c749c] tracking-wide whitespace-nowrap">
+                <span className="hidden sm:inline text-xs font-bold text-[#0c749c] tracking-wide whitespace-nowrap shrink-0">
                   Selected: {selectedIds.size} / {pokemonList.length}
                 </span>
                 <PwaStatusBadge
@@ -49,10 +49,11 @@ function AppHeader({
           </div>
         </div>
 
-        {/* 5-Tab Primary Workspace Navigation */}
+        {/* 5-Tab Primary Workspace Navigation + Offline Solo Raid Sim */}
         <nav
+          ref={attachTablistFadeObserver}
           aria-label="Primary workspace navigation"
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0"
+          className="mwg-scroll-strip items-center gap-1.5 py-0.5 min-w-0"
         >
           <button
             type="button"
@@ -90,14 +91,14 @@ function AppHeader({
             <span>Tag System</span>
             {tagErrors > 0 ? (
               <span
-                className="bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white/80"
+                className="bg-rose-600 text-white text-[11px] font-black px-1.5 py-0.5 rounded-full border border-white/80 leading-none"
                 title={`${tagErrors} tag collision error(s)`}
               >
                 {tagErrors}
               </span>
             ) : tagWarnings > 0 ? (
               <span
-                className="bg-amber-400 text-[#123c4d] text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white/80"
+                className="bg-amber-400 text-[#123c4d] text-[11px] font-black px-1.5 py-0.5 rounded-full border border-white/80 leading-none"
                 title={`${tagWarnings} tag warning(s)`}
               >
                 {tagWarnings}
@@ -131,7 +132,7 @@ function AppHeader({
 
           <a
             href="/raid-sim/"
-            className="h-8 sm:h-9 px-3 sm:px-3.5 text-[11px] sm:text-xs uppercase inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer pogo-pill"
+            className="h-8 sm:h-9 px-3 sm:px-3.5 text-xs uppercase inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer pogo-pill ring-1 ring-[#0d7da8]/35 text-[#0b698e]"
           >
             <span aria-hidden="true">⚔️</span>
             <span>Raid Sim</span>
@@ -145,7 +146,6 @@ function AppHeader({
           <RegionSelector
             selectedIds={selectedIds}
             pokemonList={pokemonList}
-            handleRegionSelection={onSelectRegionBatch}
           />
         </div>
       )}

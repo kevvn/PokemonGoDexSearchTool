@@ -78,6 +78,36 @@ export const hydrationProgressStore = createPersistentStore({
   },
 });
 
+export function createDefaultTagUiState() {
+  return {
+    walkthroughOpen: false,
+    collapsedNamespaces: {},
+  };
+}
+
+function normalizeTagUiState(raw) {
+  const defaults = createDefaultTagUiState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults;
+  return {
+    walkthroughOpen:
+      typeof raw.walkthroughOpen === 'boolean' ? raw.walkthroughOpen : defaults.walkthroughOpen,
+    collapsedNamespaces:
+      raw.collapsedNamespaces &&
+      typeof raw.collapsedNamespaces === 'object' &&
+      !Array.isArray(raw.collapsedNamespaces)
+        ? raw.collapsedNamespaces
+        : {},
+  };
+}
+
+export const tagUiStore = createPersistentStore({
+  key: 'pogo_tag_ui_v1',
+  schemaVersion: 1,
+  getDefaultValue: createDefaultTagUiState,
+  deserialize: (raw) => normalizeTagUiState(JSON.parse(raw)),
+  migrate: (oldData) => normalizeTagUiState(oldData),
+});
+
 export function updateTagName(tagId, newName) {
   tagStore.setState((prev) => {
     const merged = mergeTagMap(prev);

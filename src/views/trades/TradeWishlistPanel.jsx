@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
+import { useArmedConfirm, useKeyedArmedConfirm } from '../../controllers/useArmedConfirm';
 import { useTradeWishlistController } from '../../controllers/trades/useTradeWishlistController';
 import { GUARANTEED_LUCKY_CUTOFF_YEAR } from '../../data/speciesConstants';
+import { getPixelSpriteUrl } from '../../models/spriteUrls';
 import {
   POGO_SAFE_CHAR_LIMIT,
   QR_SAFE_CHAR_LIMIT,
@@ -8,7 +10,8 @@ import {
 } from '../../models/trades/tradeWishlistModel';
 import CopyActionButton from '../shared/CopyActionButton';
 import { createDialogRefHandler } from '../shared/dialogRef';
-import { PogoCloseButton } from '../shared/PogoDesignSystem';
+import { PogoCloseButton, PogoSearchInput } from '../shared/PogoDesignSystem';
+import PokemonSprite from '../shared/PokemonSprite';
 import SearchRecipeCard from '../shared/SearchRecipeCard';
 
 function TradeWishlistPanel({
@@ -54,6 +57,14 @@ function TradeWishlistPanel({
   } = useTradeWishlistController({ pokemonList, metaSnapshot });
 
   const trSpecName = tagMap?.tr_spec?.name || 'TR-Spec';
+
+  const [confirmClearWishlist, handleClearWishlistClick] = useArmedConfirm(clearMyWishlist);
+  const [armedFriendDeleteId, triggerFriendDelete] = useKeyedArmedConfirm();
+  const [armedSpeciesDeleteId, triggerSpeciesDelete] = useKeyedArmedConfirm();
+
+  const handleRemoveFriendClick = (friendId) => {
+    triggerFriendDelete(friendId, () => removeFriendWishlist(friendId));
+  };
 
   const attachQrDialogRef = useMemo(
     () => createDialogRefHandler(qrDialogRef, closeWishlistQrModal),
@@ -182,10 +193,14 @@ function TradeWishlistPanel({
             {myWishlist.length > 0 && (
               <button
                 type="button"
-                onClick={clearMyWishlist}
-                className="pogo-pill min-h-[36px] px-3 py-1 text-[11px] uppercase text-rose-700 cursor-pointer"
+                onClick={handleClearWishlistClick}
+                className={`min-h-[36px] px-3 py-1 rounded-full text-[11px] font-extrabold uppercase cursor-pointer border transition-colors ${
+                  confirmClearWishlist
+                    ? 'bg-rose-600 text-white border-white shadow-sm'
+                    : 'pogo-pill text-rose-700'
+                }`}
               >
-                Clear ({myWishlist.length})
+                {confirmClearWishlist ? 'Confirm Clear?' : `Clear (${myWishlist.length})`}
               </button>
             )}
           </div>
@@ -195,13 +210,13 @@ function TradeWishlistPanel({
             <label htmlFor={speciesInputId} className="block text-[11px] font-extrabold text-[#123c4d] uppercase">
               Add Pokémon by Name or Dex #
             </label>
-            <input
+            <PogoSearchInput
               id={speciesInputId}
-              type="text"
               value={speciesSearch}
               onChange={(e) => setSpeciesSearch(e.target.value)}
+              onClear={() => setSpeciesSearch('')}
               placeholder="e.g. Rayquaza, Salandit, 201..."
-              className="w-full text-base sm:text-xs font-bold bg-white/90 text-[#123c4d] px-3.5 py-2 rounded-2xl border border-[#0d7da8]/30 focus:ring-2 focus:ring-[#0b698e]"
+              ariaLabel="Add Pokémon by Name or Dex number"
             />
             {speciesSuggestions.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Matching Pokémon">
@@ -210,9 +225,16 @@ function TradeWishlistPanel({
                     key={p.id}
                     type="button"
                     onClick={() => addSpeciesToWishlist(p.id)}
-                    className="compact-inline-chip pogo-pill min-h-[36px] px-3 py-1 text-[11px] cursor-pointer"
+                    className="compact-inline-chip pogo-pill min-h-[36px] pl-1.5 pr-3 py-1 text-[11px] cursor-pointer inline-flex items-center gap-1.5 capitalize"
                   >
-                    + #{p.id} {p.name}
+                    <PokemonSprite
+                      src={getPixelSpriteUrl(p.id)}
+                      alt=""
+                      width={28}
+                      height={28}
+                      className="w-7 h-7 object-contain rendering-pixelated shrink-0"
+                    />
+                    <span>+ #{p.id} {p.name.replace(/-/g, ' ')}</span>
                   </button>
                 ))}
               </div>
@@ -228,25 +250,47 @@ function TradeWishlistPanel({
             <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
               {myWishlist.map((entry) => {
                 const mon = pokemonById.get(entry.dexId);
+                const formattedName = (mon?.name || `Dex #${entry.dexId}`).replace(/-/g, ' ');
                 return (
                   <div
                     key={entry.dexId}
                     className="bg-white/80 border border-white rounded-2xl p-3 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-xs font-extrabold text-[#123c4d]">
-                        #{entry.dexId} {mon?.name || `Dex #${entry.dexId}`}
+                      <span className="inline-flex items-center gap-2 font-display text-xs font-extrabold text-[#123c4d] capitalize min-w-0">
+                        <PokemonSprite
+                          src={getPixelSpriteUrl(entry.dexId)}
+                          alt=""
+                          width={28}
+                          height={28}
+                          className="w-7 h-7 object-contain rendering-pixelated shrink-0"
+                        />
+                        <span className="truncate">
+                          #{entry.dexId} {formattedName}
+                        </span>
                       </span>
                       <button
                         type="button"
-                        onClick={() => removeSpeciesFromWishlist(entry.dexId)}
-                        aria-label={`Remove ${mon?.name || entry.dexId} from wishlist`}
-                        className="compact-inline-chip pogo-pill min-h-[36px] px-2.5 py-1 text-[11px] text-rose-700 cursor-pointer"
+                        onClick={() =>
+                          triggerSpeciesDelete(entry.dexId, () =>
+                            removeSpeciesFromWishlist(entry.dexId)
+                          )
+                        }
+                        aria-label={
+                          armedSpeciesDeleteId === entry.dexId
+                            ? `Confirm remove ${formattedName} from wishlist`
+                            : `Remove ${formattedName} from wishlist`
+                        }
+                        className={`compact-inline-chip min-h-[36px] px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer shrink-0 transition-colors ${
+                          armedSpeciesDeleteId === entry.dexId
+                            ? 'bg-rose-600 text-white border-white shadow-sm'
+                            : 'pogo-pill text-rose-700'
+                        }`}
                       >
-                        Remove
+                        {armedSpeciesDeleteId === entry.dexId ? 'Confirm?' : 'Remove'}
                       </button>
                     </div>
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Traits for ${mon?.name || entry.dexId}`}>
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Traits for ${formattedName}`}>
                       {WISHLIST_TRAIT_OPTIONS.map((trait) => {
                         const active = entry.traits.includes(trait.id);
                         return (
@@ -426,11 +470,19 @@ function TradeWishlistPanel({
                     </button>
                     <button
                       type="button"
-                      onClick={() => removeFriendWishlist(fw.id)}
-                      aria-label={`Remove ${fw.name}'s wishlist`}
-                      className="compact-inline-chip pogo-pill min-h-[36px] px-2.5 py-1 text-[11px] text-rose-700 cursor-pointer shrink-0"
+                      onClick={() => handleRemoveFriendClick(fw.id)}
+                      aria-label={
+                        armedFriendDeleteId === fw.id
+                          ? `Confirm remove ${fw.name}'s wishlist`
+                          : `Remove ${fw.name}'s wishlist`
+                      }
+                      className={`compact-inline-chip min-h-[36px] px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer shrink-0 transition-colors ${
+                        armedFriendDeleteId === fw.id
+                          ? 'bg-rose-600 text-white border-white shadow-sm'
+                          : 'pogo-pill text-rose-700'
+                      }`}
                     >
-                      Remove
+                      {armedFriendDeleteId === fw.id ? 'Confirm?' : 'Remove'}
                     </button>
                   </div>
                 ))}

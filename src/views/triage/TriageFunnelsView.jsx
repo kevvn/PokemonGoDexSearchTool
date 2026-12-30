@@ -1,7 +1,9 @@
 import React, { useCallback, useId, useRef } from 'react';
+import { useArmedConfirm } from '../../controllers/useArmedConfirm';
 import { useTriageFunnelsController } from '../../controllers/useTriageFunnelsController';
 import { TYPES } from '../../models/searchEngine';
 import { AGE_SCOPES, SAFETY_SHIELD_DEFINITIONS } from '../../models/triageFunnelModel';
+import { ChevronIcon, ResetIcon } from '../shared/Icons';
 import { PogoTypeIcon } from '../shared/PogoDesignSystem';
 import TriageStepCard, { QueryActionRow } from './TriageStepCard';
 
@@ -66,23 +68,6 @@ function BoltIcon({ className = 'w-4 h-4' }) {
   );
 }
 
-function ChevronIcon({ open, className = 'w-4 h-4' }) {
-  return (
-    <svg
-      className={`${className} transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points="6 9 12 15 18 9" />
-    </svg>
-  );
-}
-
 function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery }) {
   const {
     activeMode,
@@ -94,6 +79,9 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
     safetyShields,
     shieldsOpen,
     emergencyOpen,
+    completedSteps,
+    completedStepCount,
+    lastCopiedStepId,
     enabledShieldCount,
     missingCoreLock,
     resolvedTags,
@@ -103,10 +91,17 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
     resetShields,
     toggleShieldsPanel,
     toggleEmergencyPanel,
+    toggleStepDone,
+    markStepCopied,
+    resetStepProgress,
   } = useTriageFunnelsController({ metaSnapshot, customTagMap, customTags });
 
+  const [confirmClearProgress, handleClearProgressClick] = useArmedConfirm(resetStepProgress);
   const modeTabBaseId = useId();
   const modeTabRefs = useRef({});
+
+  const showAgeAndShields =
+    (activeMode !== 'modeC' && activeMode !== 'modeD') || emergencyOpen;
 
   const handleModeTabKeyDown = useCallback(
     (e, idx) => {
@@ -202,6 +197,7 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                   query={step.query}
                   isTrash={step.isTrash}
                   onLoadQuery={onLoadQuery}
+                  onCopied={() => markStepCopied(step.id)}
                   compact
                 />
               </div>
@@ -211,133 +207,153 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
       </section>
 
       {/* Interactive Controls Bar */}
-      <section
-        aria-label="Triage funnel controls"
-        className="pogo-summary-card p-4 sm:p-5 space-y-3.5"
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="space-y-1.5">
-            <div className="font-display text-[11px] font-extrabold uppercase tracking-wider text-[#0c6c91]">
-              Event / Catch Age Scope (Mode A &amp; Emergency Dump)
+      {showAgeAndShields ? (
+        <section
+          aria-label="Triage funnel controls"
+          className="pogo-summary-card p-4 sm:p-5 space-y-3.5"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="font-display text-[11px] font-extrabold uppercase tracking-wider text-[#0c6c91]">
+                Event / Catch Age Scope (Mode A &amp; Emergency Dump)
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Age scope selector">
+                {AGE_SCOPES.map((scope) => {
+                  const active = ageScope === scope.token;
+                  return (
+                    <button
+                      key={scope.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setAgeScope(scope.token)}
+                      className={`px-3.5 py-1.5 text-xs cursor-pointer ${
+                        active ? 'pogo-pill-active' : 'pogo-pill'
+                      }`}
+                    >
+                      {scope.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Age scope selector">
-              {AGE_SCOPES.map((scope) => {
-                const active = ageScope === scope.token;
-                return (
-                  <button
-                    key={scope.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setAgeScope(scope.token)}
-                    className={`px-3.5 py-1.5 text-xs cursor-pointer ${
-                      active ? 'pogo-pill-active' : 'pogo-pill'
-                    }`}
-                  >
-                    {scope.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleShieldsPanel}
-              aria-expanded={shieldsOpen}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs cursor-pointer ${
-                missingCoreLock
-                  ? 'rounded-full bg-rose-600 text-white border-2 border-white font-extrabold shadow-sm'
-                  : shieldsOpen
-                    ? 'pogo-pill-active'
-                    : 'pogo-pill'
-              }`}
-            >
-              <ShieldIcon
-                className={
-                  missingCoreLock
-                    ? 'w-4 h-4 text-white'
-                    : shieldsOpen
-                      ? 'w-4 h-4 text-white'
-                      : 'w-4 h-4 text-[#1d7a4d]'
-                }
-              />
-              <span>
-                Safety Shields ({enabledShieldCount}/{SAFETY_SHIELD_DEFINITIONS.length})
-              </span>
-              <ChevronIcon open={shieldsOpen} />
-            </button>
-
-            {enabledShieldCount < SAFETY_SHIELD_DEFINITIONS.length && (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={resetShields}
-                className="pogo-pill px-3 py-2 text-xs text-[#0b698e] cursor-pointer"
+                onClick={toggleShieldsPanel}
+                aria-expanded={shieldsOpen}
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs cursor-pointer ${
+                  missingCoreLock
+                    ? 'rounded-full bg-rose-600 text-white border-2 border-white font-extrabold shadow-sm'
+                    : shieldsOpen
+                      ? 'pogo-pill-active'
+                      : 'pogo-pill'
+                }`}
               >
-                Restore All
+                <ShieldIcon
+                  className={
+                    missingCoreLock
+                      ? 'w-4 h-4 text-white'
+                      : shieldsOpen
+                        ? 'w-4 h-4 text-white'
+                        : 'w-4 h-4 text-[#1d7a4d]'
+                  }
+                />
+                <span>
+                  Safety Shields ({enabledShieldCount}/{SAFETY_SHIELD_DEFINITIONS.length})
+                </span>
+                <ChevronIcon open={shieldsOpen} />
               </button>
-            )}
-          </div>
-        </div>
 
-        {missingCoreLock && (
-          <div
-            role="alert"
-            className="rounded-2xl bg-rose-50 border border-rose-300 px-3.5 py-2.5 text-xs text-rose-900 font-semibold"
-          >
-            <strong>Warning:</strong> Disabling <code className="font-mono font-black">!#</code>{' '}
-            (Untagged) or <code className="font-mono font-black">!favorite</code> removes Dual-Lock
-            protection from E1/A6/A7/B3/B4 trash queries!
-          </div>
-        )}
-
-        {shieldsOpen && (
-          <div className="pt-3 border-t border-[#0d7da8]/15 space-y-3">
-            <p className="text-xs text-[#285d72] font-medium">
-              Toggle shields to live-update{' '}
-              <strong className="text-[#123c4d]">E1, A6, A7, B3, and B4</strong> mass-transfer strings.
-              Double-moved protection uses{' '}
-              <code className="font-mono font-bold text-[#0b698e]">@3mov</code> (never inverted{' '}
-              <code className="font-mono font-bold text-rose-700">!@3mov</code>).
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {SHIELD_CATEGORIES.map((cat) => {
-                const defs = SAFETY_SHIELD_DEFINITIONS.filter((d) => d.category === cat.id);
-                if (defs.length === 0) return null;
-                return (
-                  <div key={cat.id} className="pogo-glass-card p-3 space-y-2">
-                    <div className="font-display text-[10px] font-extrabold uppercase tracking-wider text-[#0c6c91]">
-                      {cat.label}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {defs.map((def) => {
-                        const on = Boolean(safetyShields[def.id]);
-                        return (
-                          <button
-                            key={def.id}
-                            type="button"
-                            onClick={() => toggleShield(def.id)}
-                            aria-pressed={on}
-                            className={`compact-inline-chip px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer text-left ${
-                              on
-                                ? 'bg-emerald-50 text-[#1d7a4d] border-emerald-400/80 hover:bg-emerald-100'
-                                : 'bg-white/60 text-[#396d82] border-[#0d7da8]/20 line-through hover:bg-white'
-                            }`}
-                            title={def.token}
-                          >
-                            {def.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+              {enabledShieldCount < SAFETY_SHIELD_DEFINITIONS.length && (
+                <button
+                  type="button"
+                  onClick={resetShields}
+                  className="pogo-pill px-3 py-2 text-xs text-[#0b698e] cursor-pointer"
+                >
+                  Restore All
+                </button>
+              )}
             </div>
           </div>
-        )}
-      </section>
+
+          {missingCoreLock && (
+            <div
+              role="alert"
+              className="rounded-2xl bg-rose-50 border border-rose-300 px-3.5 py-2.5 text-xs text-rose-900 font-semibold"
+            >
+              <strong>Warning:</strong> Disabling <code className="font-mono font-black">!#</code>{' '}
+              (Untagged) or <code className="font-mono font-black">!favorite</code> removes Dual-Lock
+              protection from E1/A6/A7/B3/B4 trash queries!
+            </div>
+          )}
+
+          {shieldsOpen && (
+            <div className="pt-3 border-t border-[#0d7da8]/15 space-y-3">
+              <p className="text-xs text-[#285d72] font-medium">
+                Toggle shields to live-update{' '}
+                <strong className="text-[#123c4d]">E1, A6, A7, B3, and B4</strong> mass-transfer strings.
+                Double-moved protection uses{' '}
+                <code className="font-mono font-bold text-[#0b698e]">@3mov</code> (never inverted{' '}
+                <code className="font-mono font-bold text-rose-700">!@3mov</code>).
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {SHIELD_CATEGORIES.map((cat) => {
+                  const defs = SAFETY_SHIELD_DEFINITIONS.filter((d) => d.category === cat.id);
+                  if (defs.length === 0) return null;
+                  return (
+                    <div key={cat.id} className="pogo-glass-card p-3 space-y-2">
+                      <div className="font-display text-[10px] font-extrabold uppercase tracking-wider text-[#0c6c91]">
+                        {cat.label}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {defs.map((def) => {
+                          const on = Boolean(safetyShields[def.id]);
+                          return (
+                            <button
+                              key={def.id}
+                              type="button"
+                              onClick={() => toggleShield(def.id)}
+                              aria-pressed={on}
+                              className={`compact-inline-chip min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer text-left ${
+                                on
+                                  ? 'bg-emerald-50 text-[#1d7a4d] border-emerald-400/80 hover:bg-emerald-100'
+                                  : 'bg-white text-[#285d72] border-[#0d7da8]/25 hover:bg-[#e6f6fc]'
+                              }`}
+                              title={def.token}
+                            >
+                              <span aria-hidden="true" className="font-black">
+                                {on ? '✓' : '✕'}
+                              </span>
+                              <span>{def.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      ) : (
+        <div className="pogo-summary-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#285d72]">
+          <span className="font-semibold">
+            Age scope &amp; safety shields apply to <strong className="text-[#123c4d]">Mode A</strong>,{' '}
+            <strong className="text-[#123c4d]">Mode B</strong>, and the{' '}
+            <strong className="text-[#123c4d]">Emergency Dump</strong>.
+          </span>
+          <button
+            type="button"
+            onClick={toggleEmergencyPanel}
+            className="compact-inline-chip pogo-pill min-h-[34px] px-3 py-1 text-[11px] uppercase cursor-pointer"
+          >
+            Show Emergency Dump
+          </button>
+        </div>
+      )}
 
       {/* 4 Mode Sub-Tabs */}
       <div
@@ -407,12 +423,32 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
               {currentMode.subtitle}
             </p>
           </div>
-          {tagErrorCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs">
-              {tagErrorCount} Tag Linter Error
-              {tagErrorCount === 1 ? '' : 's'} — check Tag System tab
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {completedStepCount > 0 && (
+              <button
+                type="button"
+                onClick={handleClearProgressClick}
+                className={`compact-inline-chip min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase cursor-pointer border transition-colors ${
+                  confirmClearProgress
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white border-white shadow-sm'
+                    : 'bg-white/95 hover:bg-white text-[#285d72] border-[#0d7da8]/25'
+                }`}
+              >
+                <ResetIcon className="w-3 h-3" />
+                <span>
+                  {confirmClearProgress
+                    ? 'Confirm Clear?'
+                    : `Clear Done (${completedStepCount})`}
+                </span>
+              </button>
+            )}
+            {tagErrorCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs">
+                {tagErrorCount} Tag Linter Error
+                {tagErrorCount === 1 ? '' : 's'} — check Tag System tab
+              </span>
+            )}
+          </div>
         </div>
 
         {activeMode !== 'modeC' && Array.isArray(currentMode.steps) && (
@@ -423,6 +459,10 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                 step={step}
                 resolvedTags={resolvedTags}
                 onLoadQuery={onLoadQuery}
+                isDone={Boolean(completedSteps?.[step.id])}
+                isLastCopied={lastCopiedStepId === step.id}
+                onToggleDone={toggleStepDone}
+                onStepCopied={markStepCopied}
               />
             ))}
           </div>
@@ -446,6 +486,10 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                     step={step}
                     resolvedTags={resolvedTags}
                     onLoadQuery={onLoadQuery}
+                    isDone={Boolean(completedSteps?.[step.id])}
+                    isLastCopied={lastCopiedStepId === step.id}
+                    onToggleDone={toggleStepDone}
+                    onStepCopied={markStepCopied}
                   />
                 ))}
               </div>
@@ -456,23 +500,13 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                 <h4 className="font-display text-sm sm:text-base font-extrabold text-rose-700 uppercase tracking-wider">
                   {currentMode.sections.pve.title}
                 </h4>
-                <div className="flex items-center gap-2">
-                  <label htmlFor="pve-type-select" className="text-xs font-extrabold text-[#1b4d60]">
-                    PvE Attacking Type:
-                  </label>
-                  <select
-                    id="pve-type-select"
-                    value={pveType}
-                    onChange={(e) => setPveType(e.target.value)}
-                    className="rounded-full bg-white border-2 border-white shadow-sm px-3.5 py-1.5 text-base sm:text-xs font-extrabold text-[#123c4d] capitalize focus:border-[#0d7da8] cursor-pointer"
-                  >
-                    {TYPES.map((typeName) => (
-                      <option key={typeName} value={typeName} className="capitalize">
-                        {typeName.charAt(0).toUpperCase() + typeName.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <a
+                  href="/raid-sim/"
+                  className="compact-inline-chip pogo-pill-active min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 text-[11px] uppercase w-fit"
+                >
+                  <span aria-hidden="true">⚔️</span>
+                  <span>Open Solo Raid Sim</span>
+                </a>
               </div>
 
               <div
@@ -512,6 +546,10 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                     step={step}
                     resolvedTags={resolvedTags}
                     onLoadQuery={onLoadQuery}
+                    isDone={Boolean(completedSteps?.[step.id])}
+                    isLastCopied={lastCopiedStepId === step.id}
+                    onToggleDone={toggleStepDone}
+                    onStepCopied={markStepCopied}
                   />
                 ))}
               </div>
@@ -533,6 +571,10 @@ function TriageFunnelsView({ metaSnapshot, customTagMap, customTags, onLoadQuery
                     step={step}
                     resolvedTags={resolvedTags}
                     onLoadQuery={onLoadQuery}
+                    isDone={Boolean(completedSteps?.[step.id])}
+                    isLastCopied={lastCopiedStepId === step.id}
+                    onToggleDone={toggleStepDone}
+                    onStepCopied={markStepCopied}
                   />
                 ))}
               </div>

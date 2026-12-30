@@ -96,3 +96,81 @@ export function createResetConfirmStore(timeoutMs = 3500) {
     disarm,
   };
 }
+
+/**
+ * Keyed two-step confirmation store for list-item destructive actions.
+ * Cleans up pending timeout and resets armedKey when the last subscriber detaches.
+ */
+export function createKeyedResetConfirmStore(timeoutMs = 3500) {
+  let armedKey = null;
+  let timerId = null;
+  const listeners = new Set();
+
+  const clearPendingTimer = () => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  };
+
+  const notify = () => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  const disarm = () => {
+    clearPendingTimer();
+    if (armedKey !== null) {
+      armedKey = null;
+      notify();
+    }
+  };
+
+  const handleClick = (key, onConfirmed) => {
+    if (armedKey !== key) {
+      clearPendingTimer();
+      armedKey = key;
+      timerId = setTimeout(() => {
+        timerId = null;
+        if (armedKey !== null) {
+          armedKey = null;
+          notify();
+        }
+      }, timeoutMs);
+      notify();
+      return false;
+    }
+
+    clearPendingTimer();
+    armedKey = null;
+    notify();
+
+    if (typeof onConfirmed === 'function') {
+      onConfirmed();
+    }
+    return true;
+  };
+
+  const getSnapshot = () => armedKey;
+  const getServerSnapshot = () => null;
+
+  const subscribe = (listener) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+      if (listeners.size === 0) {
+        clearPendingTimer();
+        armedKey = null;
+      }
+    };
+  };
+
+  return {
+    getSnapshot,
+    getServerSnapshot,
+    subscribe,
+    handleClick,
+    disarm,
+  };
+}

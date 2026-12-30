@@ -23,7 +23,13 @@ export function useMetaExplorerController({ pokemonList }) {
   );
   const [activeMetaLeagueTab, setActiveMetaLeagueTab] = useState('great_league');
   const [metaSearchFilter, setMetaSearchFilter] = useState('');
+  const [includeTaggedKeepers, setIncludeTaggedKeepers] = useState(true);
+  const [pveTypeFilter, setPveTypeFilter] = useState('all');
   const syncAbortRef = useRef(null);
+
+  const dismissSyncMessage = useCallback(() => {
+    dispatchMetaSync({ type: 'DISMISS_MESSAGE' });
+  }, []);
 
   // Abort any in-flight sync when the panel unmounts.
   const panelRef = useCallback((node) => {
@@ -85,10 +91,15 @@ export function useMetaExplorerController({ pokemonList }) {
       metaSets,
       metaSyncState,
       handleSyncMeta,
+      dismissSyncMessage,
       activeMetaLeagueTab,
       setActiveMetaLeagueTab,
       metaSearchFilter,
       setMetaSearchFilter,
+      includeTaggedKeepers,
+      setIncludeTaggedKeepers,
+      pveTypeFilter,
+      setPveTypeFilter,
     }),
     [
       panelRef,
@@ -96,8 +107,11 @@ export function useMetaExplorerController({ pokemonList }) {
       metaSets,
       metaSyncState,
       handleSyncMeta,
+      dismissSyncMessage,
       activeMetaLeagueTab,
       metaSearchFilter,
+      includeTaggedKeepers,
+      pveTypeFilter,
     ]
   );
 }

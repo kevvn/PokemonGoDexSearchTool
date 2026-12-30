@@ -125,7 +125,7 @@ function YearSlicerPanel({
         {yearSlicerPlan.monthlySlices.map((ms) => (
           <div
             key={ms.monthNum}
-            className={`pogo-glass-card p-3.5 space-y-2 ${ms.isUpcoming ? 'opacity-60' : ''}`}
+            className={`pogo-glass-card p-3.5 space-y-2 ${ms.isUpcoming ? 'bg-white/70 border-[#0d7da8]/20' : ''}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-display text-xs font-extrabold uppercase tracking-wider text-[#123c4d]">
